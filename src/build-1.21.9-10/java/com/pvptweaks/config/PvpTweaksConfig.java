@@ -3,7 +3,6 @@ package com.pvptweaks.config;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import net.fabricmc.loader.api.FabricLoader;
-
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -167,7 +166,14 @@ public class PvpTweaksConfig {
 
     public float getEndCrystalScale()      { return endCrystalScalePct  / 100.0f; }
     public float getFireOverlayScale()     { return fireOverlayScalePct  / 100.0f; }
-    public float getFireEntityScale()      { return (hideFireOnGround || "none".equals(firePreset)) ? 0.0f : fireEntityScalePct / 100.0f; }
+    public float getFireEntityScale()      {
+        if (hideFireOnGround || "none".equals(firePreset)) return 0.0f;
+        if ("vanilla".equals(firePreset)) return 1.0f;
+        if ("mid".equals(firePreset)) return 0.6f;
+        if ("low".equals(firePreset)) return 0.4f;
+        if ("flat".equals(firePreset)) return 0.2f;
+        return fireEntityScalePct / 100.0f;
+    }
     public float getExplosionMultiplier()  { return explosionVolumePct   / 100.0f; }
     public float getHitMultiplier()        { return hitVolumePct         / 100.0f; }
     public float getCrystalPopMultiplier() { return crystalPopVolumePct  / 100.0f; }
