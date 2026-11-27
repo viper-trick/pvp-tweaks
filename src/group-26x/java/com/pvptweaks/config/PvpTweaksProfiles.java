@@ -361,6 +361,8 @@ public class PvpTweaksProfiles {
         cfg.endCrystalScalePct = 100;
 
         cfg.cpsEnabled = false;
+
+        cfg.lungeCounterEnabled = false;
         cfg.durabilityHudEnabled = false;
         cfg.crystalOptimizer = false;
         cfg.anchorOptimizer = false;

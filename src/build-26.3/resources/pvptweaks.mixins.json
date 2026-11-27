@@ -39,7 +39,9 @@
     "DrawContextMixin",
     "ZoomifyMixin",
     "GammaUtilsMixin",
-    "CrosshairMixin"
+    "CrosshairMixin",
+    "LungeJabMixin",
+    "LungeFoodSyncMixin"
   ],
   "injectors": {
     "defaultRequire": 1

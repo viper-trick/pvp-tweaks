@@ -47,6 +47,11 @@ public class PvpTweaksClient implements ClientModInitializer {
             com.pvptweaks.gui.CpsHudRenderer::extractRenderState
         );
 
+        HudElementRegistry.addLast(
+            Identifier.fromNamespaceAndPath("pvptweaks", "lunge_counter"),
+            com.pvptweaks.gui.LungeHudRenderer::extractRenderState
+        );
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.level == null) return;
             

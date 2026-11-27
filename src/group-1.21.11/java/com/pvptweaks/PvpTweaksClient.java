@@ -40,6 +40,8 @@ public class PvpTweaksClient implements ClientModInitializer {
         HudRenderCallback.EVENT.register(DurabilityHudRenderer::render);
         HudRenderCallback.EVENT.register(com.pvptweaks.gui.CpsHudRenderer::render);
 
+        HudRenderCallback.EVENT.register(com.pvptweaks.gui.LungeHudRenderer::render);
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.level == null) return;
             

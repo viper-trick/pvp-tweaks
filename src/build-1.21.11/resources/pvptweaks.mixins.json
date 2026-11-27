@@ -41,7 +41,9 @@
     "ZoomifyMixin",
     "GammaUtilsMixin",
     "CrosshairMixin",
-    "GameOptionsMixin"
+    "GameOptionsMixin",
+    "LungeJabMixin",
+    "LungeFoodSyncMixin"
   ],
   "injectors": {
     "defaultRequire": 1

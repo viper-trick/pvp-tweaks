@@ -207,6 +207,8 @@ public class PvpTweaksHubScreen extends Screen {
             y += 10;
             addTooltipped(x, y, 180, 20, "\u26a1 CPS...",
                 "Open CPS HUD settings", () -> minecraft.setScreenAndShow(new CpsScreen(this))); y += spacing;
+            addTooltipped(x, y, 180, 20, "\u2694 Lunge Counter...",
+                "Show how many spear lunges your hunger still allows", () -> minecraft.setScreenAndShow(new LungeScreen(this))); y += spacing;
             addTooltipped(x, y, 180, 20, "\u2764 Durability HUD...",
                 "Open durability HUD settings", () -> minecraft.setScreenAndShow(new DurabilityScreen(this))); y += spacing;
             addTooltipped(x, y, 180, 20, "\ud83d\udd0d Item Background...",

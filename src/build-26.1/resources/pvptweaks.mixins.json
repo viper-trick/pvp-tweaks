@@ -41,7 +41,9 @@
     "ZoomifyMixin",
     "GammaUtilsMixin",
     "CpsHudMixin",
-    "CrosshairMixin"
+    "CrosshairMixin",
+    "LungeJabMixin",
+    "LungeFoodSyncMixin"
   ],
   "injectors": {
     "defaultRequire": 1

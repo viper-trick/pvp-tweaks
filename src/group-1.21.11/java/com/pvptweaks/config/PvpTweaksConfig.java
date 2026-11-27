@@ -64,6 +64,13 @@ public class PvpTweaksConfig {
     public String  firePreset           = "flat"; // vanilla | mid | low | flat | none
     public int     endCrystalScalePct  = 100;
 
+    // Lunge counter HUD. Until the player moves it, it sits on top of the hunger bar.
+    public boolean lungeCounterEnabled   = false;
+    public boolean lungeCounterCustomPos = false;
+    public float   lungeCounterX         = 0f;   // percent of screen width (custom position only)
+    public float   lungeCounterY         = 0f;   // percent of screen height (custom position only)
+    public int     lungeCounterScalePct  = 100;
+
     // CPS HUD
     public boolean cpsEnabled      = false;
     public float   cpsX            = 5f;
@@ -450,6 +457,8 @@ public class PvpTweaksConfig {
         cfg.endCrystalScalePct = 100;
 
         cfg.cpsEnabled = false;
+
+        cfg.lungeCounterEnabled = false;
         cfg.durabilityHudEnabled = false;
         cfg.crystalOptimizer = false;
         cfg.anchorOptimizer = false;

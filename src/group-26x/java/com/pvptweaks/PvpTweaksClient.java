@@ -7,8 +7,9 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
-// TODO HudElement: import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.KeyMapping;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.minecraft.resources.Identifier;
 import com.mojang.blaze3d.platform.InputConstants;
 import org.lwjgl.glfw.GLFW;
 
@@ -38,8 +39,16 @@ public class PvpTweaksClient implements ClientModInitializer {
                 KeyMapping.Category.MISC
         );
 
-        // TODO HudElement: HudRenderCallback.EVENT.register(DurabilityHudRenderer::render);
-        // TODO HudElement: HudRenderCallback.EVENT.register(com.pvptweaks.gui.CpsHudRenderer::render);
+        // The CPS HUD is drawn by CpsHudMixin, so only the durability HUD is registered here.
+        HudElementRegistry.addLast(
+            Identifier.fromNamespaceAndPath("pvptweaks", "durability_hud"),
+            DurabilityHudRenderer::extractRenderState
+        );
+
+        HudElementRegistry.addLast(
+            Identifier.fromNamespaceAndPath("pvptweaks", "lunge_counter"),
+            com.pvptweaks.gui.LungeHudRenderer::extractRenderState
+        );
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.level == null) return;
