@@ -14,6 +14,10 @@ call gradlew :26_1_x:build
 if %errorlevel% neq 0 exit /b %errorlevel%
 call gradlew :26_2:build
 if %errorlevel% neq 0 exit /b %errorlevel%
+call gradlew :26_3:build
+if %errorlevel% neq 0 exit /b %errorlevel%
+call gradlew :26_4:build
+if %errorlevel% neq 0 exit /b %errorlevel%
 
 REM Move built JARs to final-jars/
 if not exist final-jars mkdir final-jars

@@ -16,7 +16,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(FirstPersonHandsAndItemsRenderer.class)
 public class HeldItemRendererMixin {
 
-    @Inject(method = "submitArmWithItem", at = @At("HEAD"))
+    // Scale right before the item is submitted, after all arm/use/swing transforms
+    // (same point as renderItem HEAD on 26.2). The surrounding push/pop contains it.
+    @Inject(method = "submitArmWithItem", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V"))
     private void pvptweaks$scalePerItem(
             PlayerRenderState playerState,
             FirstPersonHandsAndItemsRenderState renderState,
@@ -33,7 +36,9 @@ public class HeldItemRendererMixin {
     ) {
         if (matrices == null || itemStack == null || itemStack.isEmpty()) return;
 
-        PvpTweaksConfig cfg = PvpTweaksConfig.get();
-        if (cfg == null) return;
+        float scale = PvpTweaksConfig.get().getItemScale(itemStack);
+        if (Float.compare(scale, 1.0f) != 0) {
+            matrices.scale(scale, scale, scale);
+        }
     }
 }

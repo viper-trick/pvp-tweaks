@@ -38,7 +38,8 @@ public class FireOverlayMixin {
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
         float scale = cfg.getFireOverlayScale();
 
-        if ("none".equals(cfg.firePreset) || scale <= 0.0f) return;
+        // Must mirror the HEAD condition, or the pushed pose is never popped
+        if (scale <= 0.0f) return;
         matrices.popPose();
     }
 }

@@ -93,7 +93,7 @@ subprojects {
             }
         }
 
-        impl "net.fabricmc:fabric-loader:${rootProject.loader_version}"
+        impl "net.fabricmc:fabric-loader:${project.loader_version}"
         impl "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
         if (project.hasProperty('modmenu_version') && project.modmenu_version != '') {
             impl "com.terraformersmc:modmenu:${project.modmenu_version}"
