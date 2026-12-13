@@ -1,0 +1,20 @@
+name: 🐛 Bug
+description: Something broke
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened?
+      placeholder: A sentence or two is enough. Screenshots welcome.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Minecraft + PvP Tweaks version
+      placeholder: e.g. 1.21.11, mod 1.9.4
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Crash log (only if the game crashed)
+      placeholder: Paste it or drag the file here

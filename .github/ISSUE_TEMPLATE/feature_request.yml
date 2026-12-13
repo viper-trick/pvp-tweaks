@@ -1,0 +1,10 @@
+name: 💡 Idea
+description: Something you'd like to see
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: What's your idea?
+      placeholder: Tell us in your own words.
+    validations:
+      required: true
