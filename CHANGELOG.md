@@ -1,3 +1,19 @@
+## 1.9.5
+
+### Added
+- **Minecraft 26.4 and 26.4.1** support (requires Fabric Loader 0.20.0 or newer)
+- **Lunge counter** HUD (1.21.11 and newer): shows how many spear lunges your hunger and saturation still allow; can be moved, resized and nudged with the arrow keys
+- Disabled-button styling and fire presets on 1.21.9-1.21.10
+
+### Changed
+- License changed from All Rights Reserved to GNU GPL v3
+
+### Fixed
+- 26.3: the item size sliders had no effect
+- 1.21.4-1.21.8: the Crystal Entity Size slider had no effect
+- 26.1: the durability HUD was not drawn
+- 1.21.4-1.21.11: the fire overlay could leave the render transform unbalanced with the "none" preset
+
 ## 1.9.4
 
 ### Added

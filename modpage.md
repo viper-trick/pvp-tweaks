@@ -35,6 +35,7 @@ Clicking the in-game **"PVP Tweaks"** button opens a dedicated hub screen with i
 *Fully customizable HUD elements with real-time editing:*
 
 * **CPS HUD:** Left/Right CPS tracker with custom scale, position, color, text shadow, and a "Smart Rainbow" mode.
+* **Lunge Counter (1.21.11+):** Shows how many spear lunges your hunger and saturation still allow. Movable and resizable.
 * **Armor Durability HUD:** Tracks worn armor and held items. Includes low-durability blink alerts and custom sound triggers.
 * **Coordinates & Potion Effects:** Displays current position and active status effects with full scale/position adjustments.
 * **Crosshair Editor:** Custom crosshairs with color, size, opacity, outlines, and crosshair code import support (e.g., CS2 codes).
@@ -112,7 +113,7 @@ Clicking the in-game **"PVP Tweaks"** button opens a dedicated hub screen with i
 
 
 <details>
-<summary>🚀 Performance Optimizers (beta)</summary>
+<summary>🚀 Performance Optimizers (Experimental feature)</summary>
 
 *Designed to mitigate ping and latency effects for a smoother combat experience:*
 
@@ -137,7 +138,7 @@ Clicking the in-game **"PVP Tweaks"** button opens a dedicated hub screen with i
 
 | Dependency | Required / Optional | Notes |
 | --- | --- | --- |
-| **Fabric Loader** | **Required** | Version `≥0.18.4` |
+| **Fabric Loader** | **Required** | Version `≥0.18.4` (`≥0.19.5` for 26.3, `≥0.20.0` for 26.4) |
 | **Fabric API** | **Required** | All supported MC versions |
 | **Mod Menu** | *Optional* | Adds a "Configure" button directly in your Mods list |
 | **Cloth Config** | *Optional* | Additional configuration backend support |
@@ -157,7 +158,10 @@ Clicking the in-game **"PVP Tweaks"** button opens a dedicated hub screen with i
 
 * **Direct Contact:** Reach out via email at `yag.fvt@gmail.com`
 
-*Note: AI assistance was utilized during development to optimize workflow; all code has been line-by-line reviewed, tested, and verified for security and stability by a human developer.*
+💡 Notes on AI Development
+
+> AI assistance was utilized during development to optimize workflow; all code has been line-by-line reviewed, tested, and verified for security and stability by a human developer.
+
 
 💡 Notes on Compatibility & Testing
 
@@ -186,8 +190,9 @@ The mod hasn't really been officially released yet, it's still in development. I
 <details>
 <summary>📌 License & Code Usage</summary>
 
-This project is published under **All Rights Reserved**.
+This project is published under **GNU General Public License v3**.
 
-If you would like to use parts of this code in another project or integrate it elsewhere, please contact me first. Requests are generally welcomed! However, reuploading this mod or modified versions of it to any platform (Modrinth, CurseForge, etc.) without explicit prior permission is strictly prohibited.
+Contact me for any further requests.
 
 </details>
+

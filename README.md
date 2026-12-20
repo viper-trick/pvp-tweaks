@@ -1,13 +1,13 @@
-# PVP Tweaks 1.9.4
+# PVP Tweaks 1.9.5
 
-Comprehensive PVP performance and visual optimizations for Modern Minecraft (1.21.4–26.3).
+Comprehensive PVP performance and visual optimizations for Modern Minecraft (1.21.4–26.4).
 
 ## Features
 
 - **Home** - Settings dashboard, mod version info, quick links.
 - **Item Sizes** - Per-item-type scale and offset adjustments (held items, armor, tools, food, etc.).
 - **Visuals** - Fire preset system (entity fire height/opacity, ground fire toggle), fire overlay scaling, fullbright, custom FOV, potion color override, menu background blur toggle.
-- **HUD** - CPS counter, armor durability %, coordinates, potion effects display - all movable and scalable via built-in adjuster screens.
+- **HUD** - CPS counter, spear Lunge counter (1.21.11+), armor durability %, coordinates, potion effects display - all movable and scalable via built-in adjuster screens.
 - **Sounds** - Profile-based sound replacement with a built-in picker GUI, import/export, per-profile sound packs, and pitch/tempo control.
 - **Optimization** - ExplosionTracker suppresses crystal and respawn anchor explosion sounds, particles, and animations through adjustable post-explosion cooldowns.
 - **Profiles** - Save, load, import, and export full config profiles.
@@ -18,12 +18,14 @@ Access settings via the config keybind or the Mod Menu screen (if installed). A 
 
 ## License
 
-All Rights Reserved. The source code is made available for educational and review purposes only. You may not distribute, sublicense, or sell modified or unmodified builds of this mod.
+Copyright (c) 2026 viper-trick.
+
+PVP Tweaks is free software, licensed under the [GNU General Public License v3](LICENSE.md). You may use, modify and redistribute it under the terms of that license. It comes with no warranty.
 
 ## Dependencies
 
 **Required:**
-- Fabric Loader ≥0.18.4
+- Fabric Loader ≥0.18.4 (≥0.19.5 on 26.3, ≥0.20.0 on 26.4)
 - Fabric API (any version matching the Minecraft target)
 
 **Optional:**
@@ -57,7 +59,7 @@ Built JARs are placed in each build group's `build/libs/` directory, e.g. `src/b
 build-all.bat
 ```
 
-These scripts run `./gradlew build` for all 6 groups, then move the resulting JARs (excluding `-sources.jar`) into `final-jars/` at the project root.
+These scripts run `./gradlew build` for all 8 groups, then move the resulting JARs (excluding `-sources.jar`) into `final-jars/` at the project root.
 
 ### Building a single group
 
@@ -71,8 +73,8 @@ The subproject name uses underscores in place of dots and hyphens (`1_21_4_5` fo
 
 ```
 ├── build.gradle              # Root build config (Fabric Loom, shared source logic)
-├── settings.gradle           # Enumerates all 6 multi-version build groups
-├── gradle.properties         # Shared build properties (mod version, loader, loom)
+├── settings.gradle           # Enumerates all 8 multi-version build groups
+├── gradle.properties         # Shared build properties (loader, loom)
 ├── build-all.sh              # Linux/macOS build helper
 ├── build-all.bat             # Windows build helper
 ├── README.md                 # This file
@@ -84,7 +86,7 @@ The subproject name uses underscores in place of dots and hyphens (`1_21_4_5` fo
 │   ├── group-1.21.11/        # Shared source: MC 1.21.11 (newest Identifier/Util API)
 │   │   └── java/             # Shared Mojang-mapped source
 │   │
-│   ├── group-26x/            # Shared source: MC 26.1–26.3 (unobfuscated shared API)
+│   ├── group-26x/            # Shared source: MC 26.1–26.4 (unobfuscated shared API)
 │   │   └── java/             # Shared Mojang-mapped source
 │   │
 │   ├── shared-resources/     # Shared resources for all builds (icon.png, fire preset models)
@@ -99,17 +101,17 @@ The subproject name uses underscores in place of dots and hyphens (`1_21_4_5` fo
 │   ├── build-1.21.11/        # Build group: JAR covers MC 1.21.11
 │   ├── build-26.1/           # Build group: JAR covers MC 26.1, 26.1.1, 26.1.2
 │   ├── build-26.2/           # Build group: JAR covers MC 26.2
-│   │
-│   ├── 1.21.4/ … 26.2/      # Per-version source dirs (kept as reference, not built)
-│   │
-│   └── final-jars/           # Output directory after running build-all.sh
+│   ├── build-26.3/           # Build group: JAR covers MC 26.3
+│   └── build-26.4/           # Build group: JAR covers MC 26.4, 26.4.1
+│
+├── final-jars/               # Output directory after running build-all.sh
 │
 └── build/                    # Gradle build outputs (per build group)
 ```
 
 ### Source organisation
 
-The project uses **shared source groups** to minimise duplication across 12 MC versions, combined into **6 build groups** that each produce one multi-version JAR:
+The project uses **shared source groups** to minimise duplication across 15 MC versions, combined into **8 build groups** that each produce one multi-version JAR:
 
 | Build Group | Shared Source | Covers | Distinguishing API |
 |-------------|--------------|--------|--------------------|
@@ -119,6 +121,8 @@ The project uses **shared source groups** to minimise duplication across 12 MC v
 | `build-1.21.11` | `group-1.21.11` | 1.21.11 | `Identifier`, new `Util`, `onPress` mouse handler |
 | `build-26.1` | `group-26x` | 26.1, 26.1.1, 26.1.2 | Unobfuscated, pre-Vulkan API |
 | `build-26.2` | `group-26x` | 26.2 | Unobfuscated, Vulkan rendering API |
+| `build-26.3` | `group-26x` + overrides | 26.3 | SDL input, new first-person renderer |
+| `build-26.4` | `group-26x` + overrides | 26.4, 26.4.1 | New GUI extract methods (mouse position comes from the graphics object) |
 
 When a build group dir has `.java` files in its `java/` directory, the build automatically merges shared + override source into `build/mergedJava`. Otherwise it uses the shared group directly.
 

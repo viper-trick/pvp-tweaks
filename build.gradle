@@ -125,8 +125,8 @@ subprojects {
     }
 
     jar {
-        from("${rootProject.projectDir}/LICENSE") {
-            rename { "${it}_${project.base.archivesName.get()}" }
+        from("${rootProject.projectDir}/LICENSE.md") {
+            rename { "LICENSE_${project.base.archivesName.get()}.md" }
         }
     }
 }
