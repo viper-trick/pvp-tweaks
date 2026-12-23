@@ -11,7 +11,7 @@ body:
   - type: input
     attributes:
       label: Minecraft + PvP Tweaks version
-      placeholder: e.g. 1.21.11, mod 1.9.8
+      placeholder: e.g. 1.21.11, mod 1.9.9
     validations:
       required: true
   - type: textarea

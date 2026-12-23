@@ -389,7 +389,7 @@ public class PvpTweaksConfig {
         separateHuds(LEGACY_INSTANCE);
     }
 
-    /** Up to 1.9.5 the CPS counter started on top of the durability HUD. Positions the player changed are kept. */
+    /** Up to 1.9.8 the CPS counter started on top of the durability HUD. Positions the player changed are kept. */
     private static void separateHuds(PvpTweaksConfig c) {
         if (c.cpsEnabled && c.durabilityHudEnabled && c.cpsX == 5f && c.cpsY == 15f && c.durabilityHudX == 5f && c.durabilityHudY == 5f) c.cpsX = 20f;
     }
