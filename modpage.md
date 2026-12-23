@@ -63,8 +63,6 @@ Drag the CPS, durability and Lunge displays to wherever you want them. The arrow
 - Trim a sound and change its speed and pitch inside the game
 - Separate volume for hits, totems, crystals, anchors, TNT, creepers, beds, ghasts and wind charges
 
-*(Versions 1.4.8 and older need [ffmpeg](https://ffmpeg.org) to import sounds.)*
-
 </details>
 
 <details>
@@ -92,7 +90,6 @@ Other mods can add their own settings and HUD elements to the PvP Tweaks menu. W
 
 | What | Needed? | Notes |
 |---|---|---|
-| **Fabric Loader** | Required | 0.18.4 or newer (0.19.5 for Minecraft 26.3, 0.20.0 for 26.4) |
 | **Fabric API** | Required | The version for your Minecraft |
 | **Mod Menu** | Optional | Adds a button to open the settings from the mods list |
 
@@ -114,7 +111,7 @@ I need beta testers! Please contact me on Discord.
 
 **Testing:** primary testing is done on Minecraft **1.21.11 to 26.3** (Ubuntu). All other supported versions are in beta: the core features should work, but there may be small differences.
 
-**AI:** AI assistance was utilized during development to optimize workflow; all code has been line-by-line reviewed, tested, and verified for stability by a human developer and by beta testers.
+**AI:** AI assistance was utilized during development to optimize workflow; all code has been reviewed, tested, and verified for stability by a human developer and by beta testers.
 
 </details>
 
