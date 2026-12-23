@@ -8,6 +8,7 @@
 
 ### Fixed
 - The Durability HUD size setting had no effect
+- Four-digit numbers in the horizontal Durability HUD touched the number next to them
 - The CPS counter started on top of the Durability HUD
 - Some sliders showed and saved one less than the chosen value
 

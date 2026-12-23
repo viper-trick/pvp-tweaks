@@ -99,11 +99,20 @@ public class DurabilityAdjusterScreen extends Screen {
     private void refresh() { this.clearWidgets(); this.init(); }
 
     private int hudItemCount() {
-        return sampleItems != null ? sampleItems.size() : 6;
+        return sampleItems != null ? sampleItems.size() : DurabilityHudRenderer.drawnCount;
+    }
+
+    private int hudStep(PvpTweaksConfig cfg) {
+        return sampleItems != null ? DurabilityHudRenderer.step(font, sampleItems, cfg) : DurabilityHudRenderer.drawnStep;
+    }
+
+    /** How far the numbers may stick out next to the first and last item of a row. */
+    private int hudSide(PvpTweaksConfig cfg) {
+        return hudTop(cfg) == 0 ? 0 : 4 * cfg.durabilityHudScalePct / 100;
     }
 
     private int hudWidth(PvpTweaksConfig cfg) {
-        int w = "vertical".equals(cfg.durabilityHudAlign) ? 44 : hudItemCount() * 20 - 4;
+        int w = "vertical".equals(cfg.durabilityHudAlign) ? 44 : (hudItemCount() - 1) * hudStep(cfg) + 16;
         return w * cfg.durabilityHudScalePct / 100;
     }
 
@@ -129,7 +138,8 @@ public class DurabilityAdjusterScreen extends Screen {
         int hw = hudWidth(cfg);
         int hh = hudHeight(cfg);
         int top = hudTop(cfg);
-        RenderUtils.drawOutline(context, hudX - 5, hudY - top - 5, hw + 10, hh + top + 10, 1, dragging ? UiPalette.ACCENT_BLUE : 0x80FFFFFF);
+        int side = hudSide(cfg);
+        RenderUtils.drawOutline(context, hudX - side - 5, hudY - top - 5, hw + side * 2 + 10, hh + top + 10, 1, dragging ? UiPalette.ACCENT_BLUE : 0x80FFFFFF);
 
         if (sampleItems != null) {
             HudScale.push(context, hudX, hudY, cfg.durabilityHudScalePct / 100.0f);
@@ -141,6 +151,7 @@ public class DurabilityAdjusterScreen extends Screen {
     }
 
     private void renderSampleItems(GuiGraphics context, int x, int y, PvpTweaksConfig cfg) {
+        int step = hudStep(cfg);
         int offset = 0;
         for (ItemStack stack : sampleItems) {
             int ix = x;
@@ -180,7 +191,7 @@ public class DurabilityAdjusterScreen extends Screen {
                 context.drawString(minecraft.font, text, tx, ty, col);
             }
 
-            offset += 20;
+            offset += step;
         }
     }
 

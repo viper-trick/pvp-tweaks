@@ -53,7 +53,11 @@ public class DurabilityHudRenderer {
             if (stack != null && !stack.isEmpty()) items.add(stack);
         }
 
-        if (items.isEmpty()) return;
+        if (items.isEmpty()) {
+            drawnCount = 6;
+            drawnStep = 20;
+            return;
+        }
 
         // ── Durability alert sound-once logic ────────────────────────────────
         Set<String> currentlyLow = new HashSet<>();
@@ -83,6 +87,9 @@ public class DurabilityHudRenderer {
         int y = (int) (height * (cfg.durabilityHudY / 100.0f));
 
         HudScale.push(context, x, y, cfg.durabilityHudScalePct / 100.0f);
+        int step = step(client.font, items, cfg);
+        drawnCount = items.size();
+        drawnStep = step;
         int offset = 0;
         for (ItemStack stack : items) {
             int ix = 0;
@@ -142,9 +149,22 @@ public class DurabilityHudRenderer {
                 context.text(client.font, text, tx, ty, col);
             }
 
-            offset += 20;
+            offset += step;
         }
         HudScale.pop(context);
+    }
+
+    /** What was drawn last, so the adjuster can frame it. */
+    static int drawnCount = 6, drawnStep = 20;
+
+    /** Distance between two items. In a row it grows with the numbers, so four digits do not touch the next item's. */
+    static int step(net.minecraft.client.gui.Font font, List<ItemStack> items, PvpTweaksConfig cfg) {
+        int step = 20;
+        if ("vertical".equals(cfg.durabilityHudAlign) || !cfg.durabilityHudShowExact) return step;
+        for (ItemStack stack : items) {
+            if (stack.isDamageableItem()) step = Math.max(step, font.width(String.valueOf(stack.getMaxDamage() - stack.getDamageValue())) + 3);
+        }
+        return step;
     }
 
     private static void playSound(SoundProfile p) {
