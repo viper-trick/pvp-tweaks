@@ -5,6 +5,7 @@ import net.minecraft.client.gui.GuiGraphics;
 public class RenderUtils {
 
     public static void drawRoundedRect(GuiGraphics ctx, int x, int y, int width, int height, int radius, int color) {
+        if (!UiStyle.isModern()) radius = 0;
         if (radius <= 0) {
             ctx.fill(x, y, x + width, y + height, color);
             return;
@@ -29,6 +30,7 @@ public class RenderUtils {
     }
 
     public static void drawRoundedFill(GuiGraphics ctx, int x, int y, int totalWidth, int height, int radius, int fillWidth, int color) {
+        if (!UiStyle.isModern()) radius = 0;
         if (fillWidth <= 0 || height <= 0) return;
         fillWidth = Math.min(fillWidth, totalWidth);
         radius = Math.min(radius, height / 2);
@@ -58,6 +60,15 @@ public class RenderUtils {
     }
 
     public static void drawGradientRect(GuiGraphics context, int x, int y, int width, int height, int startColor, int endColor) {
+        if (startColor == UiPalette.GRADIENT_START) {
+            if (UiStyle.isMc()) {
+                startColor = 0x90000000;
+                endColor = 0x90000000;
+            } else if (UiStyle.isColorful()) {
+                startColor = 0xE62A1C52;
+                endColor = 0xF0080A18;
+            }
+        }
         context.fillGradient(x, y, x + width, y + height, startColor, endColor);
     }
     
@@ -69,6 +80,7 @@ public class RenderUtils {
     }
 
     public static void drawRoundedOutline(GuiGraphics ctx, int x, int y, int width, int height, int radius, int thickness, int color) {
+        if (!UiStyle.isModern()) radius = 0;
         if (radius <= 0 || radius >= Math.min(width / 2, height / 2)) {
             drawOutline(ctx, x, y, width, height, thickness, color);
             return;

@@ -41,7 +41,6 @@ public class PvpTweaksHubScreen extends Screen {
         categories.add(new Category("Visuals", "\ud83d\udc41"));
         categories.add(new Category("HUD", "\ud83d\udcca"));
         categories.add(new Category("Sounds", "\ud83d\udd0a"));
-        categories.add(new Category("Optimization", "\u26a1"));
 
         categories.add(new Category("Profiles", "\ud83d\udcc1"));
         categories.add(new Category("Info", "\u2139"));
@@ -63,8 +62,16 @@ public class PvpTweaksHubScreen extends Screen {
 
     private void refreshCategoryWidgets() {
         this.clearWidgets();
+        UiStyle.accent = UiStyle.categoryColor(activeCategory.name);
         tooltips.clear();
         
+        var uiBtn = addRenderableWidget(new ModernButtonWidget(this.width - 142, 12, 72, 20, Component.literal("UI: " + UiStyle.label()), () -> {
+            UiStyle.cycle();
+            PvpTweaksConfig.save();
+            refreshCategoryWidgets();
+        }));
+        tooltips.put(uiBtn, "Change the menu look: Modern, MC like or Colorful");
+
         addTooltipped(this.width - 65, 12, 55, 20, "Done",
             "Save configuration and close", () -> {
             PvpTweaksConfig.save();
@@ -79,30 +86,31 @@ public class PvpTweaksHubScreen extends Screen {
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
         int x = sidebarWidth + 25;
         int y = 65 - (int)contentScroll;
-        int spacing = 44;
-        int colWidth = 200;
+        int spacing = UiStyle.isModern() ? 44 : 26;
+        int colWidth = Math.min(200, (this.width - x - 4) / 2);
+        int bw = Math.min(180, colWidth - 4);
 
         if (activeCategory.name.equals("Home")) {
             y += 10;
-            addTooltipped(x, y, 180, 20, "\u2694 Apply Competitive Preset",
+            addTooltipped(x, y, bw, 20, "\u2694 Apply Competitive Preset",
                 "Apply competitive PVP settings preset", () -> { PvpTweaksProfiles.applyCompetitive(); refreshCategoryWidgets(); });
             y += spacing;
             
             String keyName = com.pvptweaks.PvpTweaksClient.openMenuKeyBinding.getTranslatedKeyMessage().getString();
             Component btnText = listeningForKeybind ? Component.literal("> \u00a7e???\u00a7r <") : Component.literal("Menu Key: " + keyName);
             String keyTip = listeningForKeybind ? "Press a key to bind, Escape to unbind" : "Click to rebind the menu key";
-            var keyBtn = addRenderableWidget(new ModernButtonWidget(x, y, 180, 20, btnText, () -> {
+            var keyBtn = addRenderableWidget(new ModernButtonWidget(x, y, bw, 20, btnText, () -> {
                 listeningForKeybind = true;
                 refreshCategoryWidgets();
             }));
             tooltips.put(keyBtn, keyTip);
             y += spacing;
             
-            addTooltipped(x, y, 180, 20, "\u21ba Reset to Vanilla",
+            addTooltipped(x, y, bw, 20, "\u21ba Reset to Vanilla",
                 "Restore all vanilla Minecraft defaults", () -> { PvpTweaksProfiles.applyVanilla(); refreshCategoryWidgets(); });
             y += spacing;
             this.contentHeight = y + (int)contentScroll;
-            addTooltipped(x, y, 180, 20, "\u26ef Reset to Profile Defaults",
+            addTooltipped(x, y, bw, 20, "\u26ef Reset to Profile Defaults",
                 "Reset to the saved profile defaults", () -> { PvpTweaksProfiles.applyDefault(); refreshCategoryWidgets(); });
         } else if (activeCategory.name.equals("Item Sizes")) {
             int x1 = x;
@@ -116,12 +124,12 @@ public class PvpTweaksHubScreen extends Screen {
             if (modeIdx < 0) modeIdx = 3;
             final int fModeIdx = modeIdx;
 
-            addTooltippedSlider(x1, y, 155, "Global", cfg.itemScaleGlobalPct, 25, 300, true,
+            addTooltippedSlider(x1, y, sliderWidth(), "Global", cfg.itemScaleGlobalPct, 25, 300, true,
                 v -> { cfg.itemScaleGlobalPct = v.intValue(); refreshCategoryWidgets(); },
                 "Master scale for all items (25-300%)");
             y += spacing;
 
-            addTooltipped(x1, y, 180, 20, "Mode: " + modeLabels[fModeIdx],
+            addTooltipped(x1, y, bw, 20, "Mode: " + modeLabels[fModeIdx],
                 "Switch item scaling mode (Listed/Unlisted/Custom/Off)", () -> {
                 int next = (fModeIdx + 1) % 4;
                 cfg.itemScaleGlobalMode = modes[next];
@@ -138,7 +146,7 @@ public class PvpTweaksHubScreen extends Screen {
             addItemScaleSlider(x1, y, "Shield", "shield", cfg, v -> cfg.shieldScalePct = v.intValue(), cfg.shieldScalePct, "Scale for shields (25-300%)"); y += spacing;
             addItemScaleSlider(x1, y, "Armor", "armor", cfg, v -> cfg.armorScalePct = v.intValue(), cfg.armorScalePct, "Scale for armor pieces (25-300%)"); y += spacing;
             int leftColEndItems = y;
-            addTooltipped(x1, y, 180, 20, "\ud83d\udd0d Search Items...",
+            addTooltipped(x1, y, bw, 20, "\ud83d\udd0d Search Items...",
                 "Search and customize scale for individual items", () -> {
                 PvpTweaksConfig.save();
                 minecraft.setScreen(new com.pvptweaks.gui.ItemSearchScreen(this, false));
@@ -156,7 +164,7 @@ public class PvpTweaksHubScreen extends Screen {
             for (String id : customs) {
                 String label = id.contains(":") ? id.substring(id.lastIndexOf(':') + 1) : id;
                 addSlider(x2, y, label, cfg.customItemScales.get(id), 25, 300, 100, v -> cfg.customItemScales.put(id, v.intValue()), "Custom item scale (25-300%)");
-                var delBtn = addRenderableWidget(new ModernButtonWidget(x2 + 185, y - 10, 20, 20, Component.literal("\u2716"), () -> { cfg.customItemScales.remove(id); refreshCategoryWidgets(); }));
+                var delBtn = addRenderableWidget(new ModernButtonWidget(x2 + sliderWidth() + 28, y - 10, 20, 20, Component.literal("\u2716"), () -> { cfg.customItemScales.remove(id); refreshCategoryWidgets(); }));
                 tooltips.put(delBtn, "Remove this custom item entry");
                 y += spacing;
             }
@@ -167,7 +175,7 @@ public class PvpTweaksHubScreen extends Screen {
             int startY = y;
 
             y += 5;
-            addTooltipped(x1, y, 180, 20, "Fire Block Height: " + cfg.firePreset.toUpperCase(),
+            addTooltipped(x1, y, bw, 20, "Fire Block Height: " + cfg.firePreset.toUpperCase(),
                 "Cycle through fire height presets (vanilla/mid/low/flat/none)", () -> {
                 int idx = (java.util.Arrays.asList("vanilla", "mid", "low", "flat", "none").indexOf(cfg.firePreset) + 1) % 5;
                 cfg.firePreset = new String[]{"vanilla", "mid", "low", "flat", "none"}[idx];
@@ -176,7 +184,7 @@ public class PvpTweaksHubScreen extends Screen {
             }); y += spacing;
 
             if (fireChanged) {
-                addTooltipped(x1, y, 180, 20, "\u00a7aSave Fire",
+                addTooltipped(x1, y, bw, 20, "\u00a7aSave Fire",
                     "Apply fire changes immediately", () -> {
                     PvpTweaksConfig.save();
                     if (minecraft.levelRenderer != null) minecraft.levelRenderer.allChanged();
@@ -186,40 +194,40 @@ public class PvpTweaksHubScreen extends Screen {
                 }); y += spacing;
             }
             addSlider(x1, y, "Fire Overlay", cfg.fireOverlayScalePct, 0, 200, 100, v -> { cfg.fireOverlayScalePct = v.intValue(); fireChanged = true; }, "Scale of the fire overlay effect (0-200%)"); y += spacing;
-            addTooltipped(x1, y, 180, 20, "\ud83d\udca1 Fullbright...",
+            addTooltipped(x1, y, bw, 20, "\ud83d\udca1 Fullbright...",
                 "Open fullbright and gamma settings screen", () -> minecraft.setScreen(new FullbrightScreen(this))); y += spacing;
-            addTooltipped(x1, y, 180, 20, "Pumpkin Blur: " + (cfg.disablePumpkinBlur ? "HIDDEN" : "SHOWN"),
+            addTooltipped(x1, y, bw, 20, "Pumpkin Blur: " + (cfg.disablePumpkinBlur ? "HIDDEN" : "SHOWN"),
                 "Toggle pumpkin overlay effect", () -> { cfg.disablePumpkinBlur = !cfg.disablePumpkinBlur; refreshCategoryWidgets(); }); y += spacing;
-            addTooltipped(x1, y, 180, 20, "\u2728 Particles...",
+            addTooltipped(x1, y, bw, 20, "\u2728 Particles...",
                 "Configure particle effects (crit, totem, crystal, explosions)", () -> minecraft.setScreen(new ParticlesScreen(this))); y += spacing;
-            addTooltipped(x1, y, 180, 20, "\u2756 Shield Adjuster...",
+            addTooltipped(x1, y, bw, 20, "\u2756 Shield Adjuster...",
                 "Configure shield rendering and position", () -> minecraft.setScreen(new ShieldConfigScreen(this))); y += spacing;
-            addTooltipped(x1, y, 180, 20, "\ud83d\udd0e Zoom Settings...",
+            addTooltipped(x1, y, bw, 20, "\ud83d\udd0e Zoom Settings...",
                 "Configure zoom controls and speed", () -> minecraft.setScreen(new ZoomScreen(this)));
             int leftColEndVisuals = y;
 
             y = startY + 5;
-            addTooltipped(x2, y, 180, 20, "\ud83c\udf3f Plants Control...",
+            addTooltipped(x2, y, bw, 20, "\ud83c\udf3f Plants Control...",
                 "Adjust plant and tall grass rendering", () -> minecraft.setScreen(new com.pvptweaks.gui.PlantsControlScreen(this))); y += spacing;
             addSlider(x2, y, "Totem Anim Size", cfg.totemPopAnimScalePct, 0, 200, 100, v -> cfg.totemPopAnimScalePct = v.intValue(), "Size of totem pop animation (0-200%)"); y += spacing;
             addSlider(x2, y, "Crystal Entity Size", cfg.endCrystalScalePct, 25, 300, 100, v -> cfg.endCrystalScalePct = v.intValue(), "Scale of end crystal entities (25-300%)"); y += spacing;
             this.contentHeight = Math.max(leftColEndVisuals, y) + (int)contentScroll;
         } else if (activeCategory.name.equals("HUD")) {
             y += 10;
-            addTooltipped(x, y, 180, 20, "\u26a1 CPS...",
+            addTooltipped(x, y, bw, 20, "\u26a1 CPS...",
                 "Open CPS HUD settings", () -> minecraft.setScreen(new CpsScreen(this))); y += spacing;
-            addTooltipped(x, y, 180, 20, "\u2764 Durability HUD...",
+            addTooltipped(x, y, bw, 20, "\u2764 Durability HUD...",
                 "Open durability HUD settings", () -> minecraft.setScreen(new DurabilityScreen(this))); y += spacing;
-            addTooltipped(x, y, 180, 20, "\ud83d\udd0d Item Background...",
+            addTooltipped(x, y, bw, 20, "\ud83d\udd0d Item Background...",
                 "Configure item background rendering in inventory", () -> minecraft.setScreen(new ItemBackgroundScreen(this))); y += spacing;
-            addTooltipped(x, y, 180, 20, "\u271c Crosshair...",
+            addTooltipped(x, y, bw, 20, "\u271c Crosshair...",
                 "Open crosshair customization screen", () -> minecraft.setScreen(new CrosshairAdjusterScreen(this))); y += spacing;
             String[] lbModes = {"keybinds", "numbers", "off"};
             String[] lbLabels = {"\u00a7eKeybinds", "\u00a7eNumbers", "\u00a77Off"};
             int lbIdx = java.util.Arrays.asList(lbModes).indexOf(cfg.hotbarSlotLabelMode);
             if (lbIdx < 0) lbIdx = 2;
             final int fLbIdx = lbIdx;
-            addTooltipped(x, y, 180, 20, "Slot Labels: " + lbLabels[fLbIdx],
+            addTooltipped(x, y, bw, 20, "Slot Labels: " + lbLabels[fLbIdx],
                 "Toggle hotbar slot label display mode", () -> {
                 int next = (fLbIdx + 1) % 3;
                 cfg.hotbarSlotLabelMode = lbModes[next];
@@ -244,16 +252,9 @@ public class PvpTweaksHubScreen extends Screen {
             addTooltipped(x, y, 200, 20, "\ud83d\udd14 Durability Alert...",
                 "Configure the durability low alert sound", () -> minecraft.setScreen(new ModernSoundPickerScreen(this, cfg.soundDurabilityLow, "Durability Low", PvpTweaksConfig::save)));
             this.contentHeight = y + (int)contentScroll;
-        } else if (activeCategory.name.equals("Optimization")) {
-            y += 10;
-            addTooltipped(x, y, 180, 20, "Crystal Opt: " + (cfg.crystalOptimizer ? "ON" : "OFF"),
-                "Toggle end crystal performance optimization", () -> { cfg.crystalOptimizer = !cfg.crystalOptimizer; refreshCategoryWidgets(); }); y += spacing;
-            this.contentHeight = y + (int)contentScroll;
-            addTooltipped(x, y, 180, 20, "Anchor Opt: " + (cfg.anchorOptimizer ? "ON" : "OFF"),
-                "Toggle respawn anchor performance optimization", () -> { cfg.anchorOptimizer = !cfg.anchorOptimizer; refreshCategoryWidgets(); });
         } else if (activeCategory.name.equals("Profiles")) {
             y += 10;
-            addTooltipped(x, y, 160, 20, "\u00a7a+ Create Profile",
+            addTooltipped(x, y, Math.min(160, bw), 20, "\u00a7a+ Create Profile",
                 "Save current settings as a new profile", () -> minecraft.setScreen(new ProfileNameScreen(this, null, name -> { PvpTweaksProfiles.save(name); minecraft.execute(() -> minecraft.setScreen(new PvpTweaksHubScreen(parent, "Profiles"))); })));
             y += spacing;
             List<String> profiles = PvpTweaksProfiles.list();
@@ -270,15 +271,15 @@ public class PvpTweaksHubScreen extends Screen {
             this.contentHeight = y + (int)contentScroll;
             int x2 = x + colWidth;
             int y2 = 65 + 10 - (int)contentScroll;
-            addTooltipped(x2, y2, 160, 20, "\ud83d\udce4 Export Mod Settings",
+            addTooltipped(x2, y2, Math.min(160, bw), 20, "\ud83d\udce4 Export Mod Settings",
                 "Export mod settings as a shareable string", () -> promptExport(true, false)); y2 += spacing;
-            addTooltipped(x2, y2, 160, 20, "\ud83d\udce5 Import Mod Settings",
+            addTooltipped(x2, y2, Math.min(160, bw), 20, "\ud83d\udce5 Import Mod Settings",
                 "Import mod settings from clipboard", () -> handleImport(true, false)); y2 += (int)(spacing * 1.5);
-            addTooltipped(x2, y2, 160, 20, "\ud83d\udce4 Export Keybinds",
+            addTooltipped(x2, y2, Math.min(160, bw), 20, "\ud83d\udce4 Export Keybinds",
                 "Export keybindings as a shareable string", () -> promptExport(false, true)); y2 += spacing;
-            addTooltipped(x2, y2, 160, 20, "\ud83d\udce5 Import Keybinds",
+            addTooltipped(x2, y2, Math.min(160, bw), 20, "\ud83d\udce5 Import Keybinds",
                 "Import keybindings from clipboard", () -> handleImport(false, true)); y2 += (int)(spacing * 1.5);
-            addTooltipped(x2, y2, 160, 20, "\ud83d\udcc1 Profiles Folder",
+            addTooltipped(x2, y2, Math.min(160, bw), 20, "\ud83d\udcc1 Profiles Folder",
                 "Open the profiles folder in file manager", () -> {
                 try { net.minecraft.Util.getPlatform().openFile(PvpTweaksProfiles.PROFILES_DIR.toFile()); } catch (Exception ignored) {}
             });
@@ -310,11 +311,16 @@ public class PvpTweaksHubScreen extends Screen {
         return btn;
     }
 
+    /** Sliders shrink with the window so both columns stay on screen. */
+    private int sliderWidth() {
+        return Math.min(155, Math.min(200, (this.width - sidebarWidth - 29) / 2) - 26);
+    }
+
     private void addSlider(int x, int y, String label, double val, double min, double max, double defVal, java.util.function.Consumer<Double> setter, String tip) {
         if (y < 40 || y > height - 10) return;
-        var slider = addRenderableWidget(new CustomSliderWidget(x, y, 155, 20, label, val, min, max, true, setter));
+        var slider = addRenderableWidget(new CustomSliderWidget(x, y, sliderWidth(), 20, label, val, min, max, true, setter));
         tooltips.put(slider, tip);
-        var resetBtn = addRenderableWidget(new ModernButtonWidget(x + 160, y, 20, 20, Component.literal("\u21ba"), () -> {
+        var resetBtn = addRenderableWidget(new ModernButtonWidget(x + sliderWidth() + 5, y, 20, 20, Component.literal("\u21ba"), () -> {
             setter.accept(defVal);
             refreshCategoryWidgets();
         }));
@@ -334,7 +340,7 @@ public class PvpTweaksHubScreen extends Screen {
             || ("unlisted".equals(cfg.itemScaleGlobalMode) && "otherItems".equals(key)));
         int displayVal = forced ? cfg.itemScaleGlobalPct : currentVal;
         java.util.function.Consumer<Double> s = forced ? v -> {} : setter;
-        CustomSliderWidget slider = new CustomSliderWidget(x, y, 155, 20, label, displayVal, 25, 300, true, s);
+        CustomSliderWidget slider = new CustomSliderWidget(x, y, sliderWidth(), 20, label, displayVal, 25, 300, true, s);
         slider.forced = forced;
         addRenderableWidget(slider);
         tooltips.put(slider, forced ? "Currently controlled by Global slider" : tip);
@@ -352,7 +358,7 @@ public class PvpTweaksHubScreen extends Screen {
             }));
             tooltips.put(resetBtn, "Reset " + label + " to default (100%)");
         } else {
-            var resetBtn = addRenderableWidget(new ModernButtonWidget(x + 160, y, 20, 20, Component.literal("\u21ba"), () -> {
+            var resetBtn = addRenderableWidget(new ModernButtonWidget(x + sliderWidth() + 5, y, 20, 20, Component.literal("\u21ba"), () -> {
                 setter.accept((double)100);
                 refreshCategoryWidgets();
             }));
@@ -406,6 +412,11 @@ public class PvpTweaksHubScreen extends Screen {
             boolean hovered = mouseX < sidebarWidth && mouseY >= y && mouseY < y + 40;
             boolean selected = activeCategory == cat;
             int color = selected ? UiPalette.ACCENT_BLUE : (hovered ? UiPalette.TEXT_PRIMARY : UiPalette.TEXT_SECONDARY);
+            if (!UiStyle.isModern()) {
+                ModernButtonWidget.drawCategory(context, cat.name, cat.icon, 8, y, sidebarWidth - 16, 36, selected, mouseX, mouseY, delta);
+                y += 44;
+                continue;
+            }
             if (selected) { RenderUtils.drawRoundedRect(context, 8, y, sidebarWidth - 16, 36, 6, 0x4000A3FF); RenderUtils.drawRoundedOutline(context, 8, y, sidebarWidth - 16, 36, 6, 1, UiPalette.ACCENT_BLUE); }
             else if (hovered) RenderUtils.drawRoundedRect(context, 8, y, sidebarWidth - 16, 36, 6, 0x20FFFFFF);
             context.drawCenteredString(font, cat.icon, sidebarWidth / 2, y + 6, color);
@@ -418,16 +429,7 @@ public class PvpTweaksHubScreen extends Screen {
         context.drawString(font, Component.literal(" / " + activeCategory.name.toUpperCase()), sidebarWidth + 20 + font.width("PVP TWEAKS "), 18, UiPalette.TEXT_SECONDARY);
         RenderUtils.drawOutline(context, sidebarWidth + 20, 32, width - sidebarWidth - 45, 1, 1, 0x30FFFFFF);
         
-        if (activeCategory.name.equals("Optimization")) {
-            int textX = sidebarWidth + 20;
-            int textY = 65 + 10 + 44 + 44 - (int)contentScroll;
-            if (textY > 40 && textY < height - 15) {
-                context.drawString(font, Component.literal("\u00a7e\u26a0 Experimental Features"), textX, textY, 0xFFFFB300);
-                context.drawString(font, Component.literal("\u00a77Optimizers are disabled by default as they modify"), textX, textY + 15, 0xFFAAAAAA);
-                context.drawString(font, Component.literal("\u00a77entity interactions and may be disallowed by some"), textX, textY + 27, 0xFFAAAAAA);
-                context.drawString(font, Component.literal("\u00a77multiplayer servers. Toggle with caution."), textX, textY + 39, 0xFFAAAAAA);
-            }
-        } else if (activeCategory.name.equals("Info")) {
+        if (activeCategory.name.equals("Info")) {
             int textX = sidebarWidth + 25;
             int iy = 65 - (int)contentScroll;
             int lh = 12;
@@ -442,13 +444,13 @@ public class PvpTweaksHubScreen extends Screen {
 
             context.drawString(font, Component.literal("\u00a7lDescription"), textX, iy, UiPalette.ACCENT_BLUE);
             iy += 16;
-            context.drawString(font, Component.literal("\u00a77A comprehensive PVP optimization and visual customization mod"), textX, iy, 0xFFAAAAAA);
+            context.drawString(font, Component.literal("\u00a77A comprehensive PVP visual customization mod"), textX, iy, 0xFFAAAAAA);
             iy += lh;
             context.drawString(font, Component.literal("\u00a77for Minecraft 1.21+. Features item scaling, crosshair"), textX, iy, 0xFFAAAAAA);
             iy += lh;
             context.drawString(font, Component.literal("\u00a77editor, shield adjuster, CPS counter, durability HUD,"), textX, iy, 0xFFAAAAAA);
             iy += lh;
-            context.drawString(font, Component.literal("\u00a77fire presets, fullbright, particle controls, optimizers,"), textX, iy, 0xFFAAAAAA);
+            context.drawString(font, Component.literal("\u00a77fire presets, fullbright, particle controls,"), textX, iy, 0xFFAAAAAA);
             iy += lh;
             context.drawString(font, Component.literal("\u00a77explosion sounds, zoom, and more."), textX, iy, 0xFFAAAAAA);
             iy += lh + 10;

@@ -2,7 +2,7 @@
 
 **PVP Tweaks** consolidates essential combat, HUD, and visual utilities into one high-performance, client-side mod for Minecraft **1.21.4–26.X**.
 
-Clicking the in-game **"PVP Tweaks"** button opens a dedicated hub screen with intuitive tabs for *Item Sizes, Visuals, HUD, Sounds, Optimization, Profiles,* and *Info*. Fine-tune totems, shield positioning, fire overlays, crystals, respawn anchors, animations, particles, sounds, custom crosshairs, and more-all from one clean interface.
+Clicking the in-game **"PVP Tweaks"** button opens a dedicated hub screen with intuitive tabs for *Item Sizes, Visuals, HUD, Sounds, Profiles,* and *Info*. Fine-tune totems, shield positioning, fire overlays, crystals, respawn anchors, animations, particles, sounds, custom crosshairs, and more-all from one clean interface.
 
 > ⚠️ **Note to Players & Server Admins:**
 > This mod is designed purely for Quality-of-Life (QoL). It does **not** provide any cheats, automation, or unfair advantages. It simply allows you to fine-tune your client's visuals and responsiveness to ensure your game runs smoothly in competitive environments.
@@ -110,20 +110,6 @@ Clicking the in-game **"PVP Tweaks"** button opens a dedicated hub screen with i
 
 
 </details>
-
-
-<details>
-<summary>🚀 Performance Optimizers (Experimental feature)</summary>
-
-*Designed to mitigate ping and latency effects for a smoother combat experience:*
-
-* **Crystal Optimizer:** Client-side immediate removal of End Crystal entities upon attack, allowing for zero-delay re-placement.
-* **Anchor Optimizer:** Instantly replaces exploded Respawn Anchors with a client-side placeholder (Fern) to keep the coordinate clear for immediate placement before server confirmation.
-* **Fairness Guarantee:** Strictly visual and client-side collision tweaks that do not interfere with server-side logic.
-
-
-</details>
-
 
 ---
 

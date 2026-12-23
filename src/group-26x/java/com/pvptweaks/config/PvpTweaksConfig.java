@@ -93,8 +93,6 @@ public class PvpTweaksConfig {
     public SoundProfile soundDurabilityLow = new SoundProfile();
 
     // Competitive / Client-Side
-    public boolean crystalOptimizer = false;
-    public boolean anchorOptimizer  = false;
 
     public int explosionVolumePct  = 0;
     public int hitVolumePct        = 100;
@@ -165,7 +163,6 @@ public class PvpTweaksConfig {
     public java.util.Set<String> hiddenPlants  = new java.util.HashSet<>();
     public java.util.Set<String> outlinePlants = new java.util.HashSet<>();
 
-    // Optimizers
 
     // Durability alert
     public boolean durabilityAlertSoundOnce = false;
@@ -314,6 +311,7 @@ public class PvpTweaksConfig {
 
     private static class Preferences {
         public boolean useLegacyMenu = false;
+        public String uiStyle = "modern";
     }
 
     public static void load() {
@@ -324,6 +322,7 @@ public class PvpTweaksConfig {
                 Preferences prefs = GSON.fromJson(r, Preferences.class);
                 if (prefs != null) {
                     useLegacyMenu = prefs.useLegacyMenu;
+                    if (prefs.uiStyle != null) com.pvptweaks.gui.UiStyle.current = prefs.uiStyle;
                 }
             } catch (Exception ignored) {}
         }
@@ -400,6 +399,7 @@ public class PvpTweaksConfig {
             Path prefsFile = FabricLoader.getInstance().getConfigDir().resolve("pvptweaks/preferences.json");
             Preferences prefs = new Preferences();
             prefs.useLegacyMenu = useLegacyMenu;
+            prefs.uiStyle = com.pvptweaks.gui.UiStyle.current;
             try (Writer w = Files.newBufferedWriter(prefsFile)) {
                 GSON.toJson(prefs, w);
             }
@@ -458,8 +458,6 @@ public class PvpTweaksConfig {
 
         cfg.lungeCounterEnabled = false;
         cfg.durabilityHudEnabled = false;
-        cfg.crystalOptimizer = false;
-        cfg.anchorOptimizer = false;
 
         cfg.explosionVolumePct = 100;
         cfg.hitVolumePct = 100;

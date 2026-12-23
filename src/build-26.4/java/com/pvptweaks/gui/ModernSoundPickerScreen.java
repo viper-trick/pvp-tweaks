@@ -72,34 +72,36 @@ public class ModernSoundPickerScreen extends Screen {
         }));
 
         int btnY = height - 36;
-        addRenderableWidget(new ModernButtonWidget(20, btnY, 70, 20, Component.literal("Default"), () -> {
+        // seven buttons share the row, whatever the window width
+        int bw = (width - 32) / 7;
+        addRenderableWidget(new ModernButtonWidget(10 + 0 * (bw + 2), btnY, bw, 20, Component.literal("Default"), () -> {
             profile.mode = "default";
             onSave.run();
             onClose();
         }));
 
-        addRenderableWidget(new ModernButtonWidget(width / 2 - 120, btnY, 75, 20, Component.literal("\u25b6 Preview"), () -> {
+        addRenderableWidget(new ModernButtonWidget(10 + 2 * (bw + 2), btnY, bw, 20, Component.literal("\u25b6 Preview"), () -> {
             SoundListWidget.SoundEntry selected = (SoundListWidget.SoundEntry)list.getSelected();
             if (selected != null) previewSound(selected.id);
         }));
 
-        addRenderableWidget(new ModernButtonWidget(width / 2 - 40, btnY, 75, 20, Component.literal("\u00a7a+ Add"), () -> {
+        addRenderableWidget(new ModernButtonWidget(10 + 3 * (bw + 2), btnY, bw, 20, Component.literal("\u00a7a+ Add"), () -> {
             minecraft.setScreenAndShow(new AddSoundScreen(this));
         }));
 
-        addRenderableWidget(new ModernButtonWidget(width / 2 + 40, btnY, 75, 20, Component.literal("\u2699 Edit"), () -> {
+        addRenderableWidget(new ModernButtonWidget(10 + 4 * (bw + 2), btnY, bw, 20, Component.literal("\u2699 Edit"), () -> {
             SoundListWidget.SoundEntry selected = (SoundListWidget.SoundEntry)list.getSelected();
             if (selected != null && tab == 2) {
                 minecraft.setScreenAndShow(new SoundEditorScreen(this, selected.name, selected.id));
             }
         }));
 
-        addRenderableWidget(new ModernButtonWidget(width / 2 + 120, btnY, 75, 20, Component.literal("\u2714 Apply"), () -> {
+        addRenderableWidget(new ModernButtonWidget(10 + 5 * (bw + 2), btnY, bw, 20, Component.literal("\u2714 Apply"), () -> {
             SoundListWidget.SoundEntry selected = (SoundListWidget.SoundEntry)list.getSelected();
             if (selected != null) saveEntry(selected);
         }));
 
-        addRenderableWidget(new ModernButtonWidget(width / 2 - 200, btnY, 70, 20, Component.literal("§cRemove"), () -> {
+        addRenderableWidget(new ModernButtonWidget(10 + 1 * (bw + 2), btnY, bw, 20, Component.literal("§cRemove"), () -> {
             SoundListWidget.SoundEntry selected = (SoundListWidget.SoundEntry)list.getSelected();
             if (selected != null && tab == 2) {
                 minecraft.setScreenAndShow(new ConfirmRemoveScreen(this, () -> {
@@ -113,7 +115,7 @@ public class ModernSoundPickerScreen extends Screen {
                 }));
             }
         }));
-        addRenderableWidget(new ModernButtonWidget(width - 90, btnY, 70, 20, Component.literal("Cancel"), this::onClose));
+        addRenderableWidget(new ModernButtonWidget(10 + 6 * (bw + 2), btnY, bw, 20, Component.literal("Cancel"), this::onClose));
     }
 
     private void openSoundsFolder() {

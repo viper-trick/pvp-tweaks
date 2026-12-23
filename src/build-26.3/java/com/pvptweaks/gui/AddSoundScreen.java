@@ -49,7 +49,7 @@ public class AddSoundScreen extends Screen {
             String clip = minecraft.keyboardHandler.getClipboard();
             if (clip != null && !clip.isEmpty()) {
                 pathField.setValue(clip.trim());
-                setStatus("\u00a7eReady. MouseButtonEvent Import & Save.");
+                setStatus("\u00a7eReady. Click Import & Save.");
             }
         }));
 
@@ -78,7 +78,7 @@ public class AddSoundScreen extends Screen {
     public void onFilesDrop(List<Path> paths) {
         if (!paths.isEmpty()) {
             pathField.setValue(paths.get(0).toAbsolutePath().toString());
-            setStatus("\u00a7eFile dropped. MouseButtonEvent Import & Save.");
+            setStatus("\u00a7eFile dropped. Click Import & Save.");
         }
     }
 
@@ -130,7 +130,7 @@ public class AddSoundScreen extends Screen {
             Minecraft.getInstance().execute(() -> {
                 if (result != null && !result.isEmpty()) {
                     pathField.setValue(result);
-                    setStatus("\u00a7eSelected. MouseButtonEvent Import & Save.");
+                    setStatus("\u00a7eSelected. Click Import & Save.");
                 } else {
                     setStatus("\u00a77No file selected. You can paste a path manually.");
                 }

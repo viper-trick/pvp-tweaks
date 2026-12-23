@@ -62,6 +62,10 @@ public abstract class SoundRedirectMixin {
         } else if (path.contains("totem"))                          pvptweaks$matchedProfile = cfg.soundTotem;
         else if (path.contains("hurt") || path.contains("damage"))  pvptweaks$matchedProfile = cfg.soundHit;
         else if (path.contains("shield") && path.contains("break")) pvptweaks$matchedProfile = cfg.soundShieldBreak;
+
+        // Sounds the user added by id
+        com.pvptweaks.config.SoundProfile extra = cfg.extraSounds.get(current.toString());
+        if (extra != null) pvptweaks$matchedProfile = extra;
     }
 
     @Inject(method = "resolve", at = @At("RETURN"), cancellable = true)

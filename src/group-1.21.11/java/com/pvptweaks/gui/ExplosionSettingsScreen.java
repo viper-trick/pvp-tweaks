@@ -17,8 +17,9 @@ public class ExplosionSettingsScreen extends Screen {
     protected void init() {
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
         int x = width / 2 - 190;
-        int y = 60;
-        int spacing = 36;
+        int top = 40;
+        int y = top;
+        int spacing = Math.min(36, Math.max(22, (height - 101) / 5));
         int x2 = width / 2 + 10;
 
         // Column 1: Volume
@@ -30,7 +31,7 @@ public class ExplosionSettingsScreen extends Screen {
         addSlider(x, y, "Anchor Volume", cfg.respawnAnchorExplosionPct, 0, 200, v -> cfg.respawnAnchorExplosionPct = v.intValue());
 
         // Column 2: Particles
-        y = 60;
+        y = top;
         addSlider(x2, y, "TNT Particles", cfg.tntExplosionParticlePct, 0, 200, v -> cfg.tntExplosionParticlePct = v.intValue()); y += spacing;
         addSlider(x2, y, "Creeper Particles", cfg.creeperExplosionParticlePct, 0, 200, v -> cfg.creeperExplosionParticlePct = v.intValue()); y += spacing;
         addSlider(x2, y, "Bed Particles", cfg.bedExplosionParticlePct, 0, 200, v -> cfg.bedExplosionParticlePct = v.intValue()); y += spacing;

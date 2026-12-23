@@ -20,10 +20,11 @@ public class ParticlesScreen extends Screen {
     protected void init() {
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
         int x = this.width - PANEL_W + 20;
-        int y = 45;
-        int spacing = 26;
+        boolean compact = this.height < 340;
+        int y = compact ? 28 : 45;
+        int spacing = compact ? 19 : 26;
 
-        addRenderableWidget(new ModernButtonWidget(x, y, 180, 20,
+        addRenderableWidget(new ModernButtonWidget(x, y, 180, compact ? 18 : 20,
             Component.literal("Crit Particles: " + (cfg.showHitParticles ? "ON" : "OFF")), () -> {
             cfg.showHitParticles = !cfg.showHitParticles;
             refresh();
@@ -66,7 +67,7 @@ public class ParticlesScreen extends Screen {
             v -> cfg.windChargeParticlePct = v.intValue());
         y += spacing;
 
-        addRenderableWidget(new ModernButtonWidget(this.width - PANEL_W + 20, height - 35, 60, 20,
+        addRenderableWidget(new ModernButtonWidget(this.width - PANEL_W + 20, height - (compact ? 22 : 35), 60, 20,
             Component.literal("Done"), () -> {
             PvpTweaksConfig.save();
             minecraft.setScreen(parent);
@@ -74,8 +75,8 @@ public class ParticlesScreen extends Screen {
     }
 
     private void addSlider(int x, int y, String label, double val, double min, double max, double defVal, java.util.function.Consumer<Double> setter) {
-        addRenderableWidget(new CustomSliderWidget(x, y, 115, 20, label, val, min, max, true, setter));
-        addRenderableWidget(new ModernButtonWidget(x + 120, y, 20, 20, Component.literal("\u21ba"), () -> {
+        addRenderableWidget(new CustomSliderWidget(x, y, 115, this.height < 340 ? 18 : 20, label, val, min, max, true, setter));
+        addRenderableWidget(new ModernButtonWidget(x + 120, y, 20, this.height < 340 ? 18 : 20, Component.literal("\u21ba"), () -> {
             setter.accept(defVal);
             refresh();
         }));

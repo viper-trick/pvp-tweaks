@@ -30,7 +30,7 @@ public class PlantsControlScreen extends Screen {
     private String statusMsg = "";
 
     private static final int ROW_H  = 14;
-    private static final int LIST_Y = 80;
+    private static final int LIST_Y = 100;
 
     // Keywords that suggest a block is a plant (not a full solid block)
     private static final String[] PLANT_KEYWORDS = {
@@ -187,7 +187,7 @@ public class PlantsControlScreen extends Screen {
             4, LIST_Y - 32, 0xFFAAAAAA);
 
         if (!statusMsg.isEmpty())
-            ctx.drawString(font, Component.literal(statusMsg), 4, LIST_Y - 22, 0xFFFFFFFF);
+            ctx.drawString(font, Component.literal(statusMsg), 256, LIST_Y - 16, 0xFFFFFFFF);
 
         int maxRows = (height - LIST_Y - 30) / ROW_H;
         ctx.fill(4, LIST_Y, width - 4, LIST_Y + maxRows * ROW_H, 0x88000000);

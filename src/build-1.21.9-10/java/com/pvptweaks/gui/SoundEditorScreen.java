@@ -85,7 +85,7 @@ public class SoundEditorScreen extends Screen {
         int by = height - 45;
         addRenderableWidget(new ModernButtonWidget(cx - 150, by - 30, 300, 20, Component.literal("\u25b6 Preview Edits"), () -> previewEdits()));
         addRenderableWidget(new ModernButtonWidget(cx - 150, by, 95, 20, Component.literal("\u2714 Save As"), () -> applyEdits(false)));
-        addRenderableWidget(new ModernButtonWidget(cx - 45, by, 95, 20, Component.literal("\ud83d\udbe0 Overwrite"), () -> applyEdits(true)));
+        addRenderableWidget(new ModernButtonWidget(cx - 45, by, 95, 20, Component.literal("\ud83d\udcbe Overwrite"), () -> applyEdits(true)));
         addRenderableWidget(new ModernButtonWidget(cx + 60, by, 90, 20, Component.literal("Cancel"), () -> closeScreen()));
     }
     

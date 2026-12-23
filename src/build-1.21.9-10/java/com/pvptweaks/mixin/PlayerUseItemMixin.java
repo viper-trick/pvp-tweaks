@@ -26,12 +26,4 @@ public class PlayerUseItemMixin {
             cir.setReturnValue(InteractionHand.OFF_HAND);
         }
     }
-
-    @Inject(method = "isBlocking", remap = true, at = @At("RETURN"), cancellable = true)
-    private void pvptweaks$sampleIsBlocking(CallbackInfoReturnable<Boolean> cir) {
-        PvpTweaksConfig cfg = PvpTweaksConfig.get();
-        if (cfg.shieldSampleShield && cfg.shieldSampleActive && PvpTweaksConfig.adjusterOpen) {
-            cir.setReturnValue(true);
-        }
-    }
 }

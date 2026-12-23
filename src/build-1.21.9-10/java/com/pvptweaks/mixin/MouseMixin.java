@@ -53,7 +53,7 @@ public class MouseMixin {
     private void pvptweaks$preUpdateMouse(double delta, CallbackInfo ci) {
         if (this.minecraft != null && this.minecraft.options != null) {
             pvptweaks$originalSmoothCameraState = this.minecraft.options.smoothCamera;
-            if (ZoomManager.isZooming()) {
+            if (ZoomManager.isZooming() && com.pvptweaks.config.PvpTweaksConfig.get().zoomSmoothCamera) {
                 this.minecraft.options.smoothCamera = true;
             }
         }

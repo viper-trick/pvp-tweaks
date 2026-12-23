@@ -170,7 +170,14 @@ public class PvpTweaksDynamicPack implements PackResources {
         return type == PackType.CLIENT_RESOURCES ? Set.of("minecraft", "pvptweaks") : Set.of();
     }
 
-    @Override public <T> T getMetadataSection(MetadataSectionType<T> s) throws IOException { return null; }
+    // Without this section the game refuses to add the pack ("Missing metadata")
+    @Override
+    @SuppressWarnings("unchecked")
+    public <T> T getMetadataSection(MetadataSectionType<T> type) throws IOException {
+        if (!net.minecraft.server.packs.metadata.pack.PackMetadataSection.TYPE.equals(type)) return null;
+        return (T) new net.minecraft.server.packs.metadata.pack.PackMetadataSection(INFO.title(),
+            net.minecraft.SharedConstants.RESOURCE_PACK_FORMAT, java.util.Optional.empty());
+    }
     @Override public PackLocationInfo location() { return INFO; }
     @Override public void close() {}
 

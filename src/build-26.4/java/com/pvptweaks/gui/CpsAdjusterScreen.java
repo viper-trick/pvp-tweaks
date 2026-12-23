@@ -42,7 +42,7 @@ public class CpsAdjusterScreen extends Screen {
         RenderUtils.drawGradientRect(context, 0, 0, width, 40, 0x88000000, 0x00000000);
         RenderUtils.drawGradientRect(context, 0, height - 50, width, 50, 0x00000000, 0x88000000);
         context.text(font, Component.literal("\u00a7lCPS ADJUSTER"), width / 2, 10, UiPalette.ACCENT_BLUE);
-        context.text(font, Component.literal("MouseButtonEvent and drag to move"), width / 2, 22, UiPalette.TEXT_SECONDARY);
+        context.text(font, Component.literal("Click and drag to move"), width / 2, 22, UiPalette.TEXT_SECONDARY);
         int renderX = (int) (width * (config.cpsX / 100.0f));
         int renderY = (int) (height * (config.cpsY / 100.0f));
         String text = config.cpsShowLabel ? "L: 0  R: 0" : "0 | 0";

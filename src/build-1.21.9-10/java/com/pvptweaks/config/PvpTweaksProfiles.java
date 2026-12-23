@@ -270,9 +270,6 @@ public class PvpTweaksProfiles {
         // Durability HUD
         c.durabilityHudEnabled = true;
 
-        // Optimizers
-        c.crystalOptimizer = true;
-        c.anchorOptimizer  = true;
 
         // Sounds - Silent Explosions
         c.explosionVolumePct       = 0;
@@ -351,8 +348,6 @@ public class PvpTweaksProfiles {
 
         cfg.cpsEnabled = false;
         cfg.durabilityHudEnabled = false;
-        cfg.crystalOptimizer = false;
-        cfg.anchorOptimizer = false;
 
         cfg.explosionVolumePct = 100;
         cfg.hitVolumePct = 100;

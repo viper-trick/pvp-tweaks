@@ -92,7 +92,7 @@ public class ItemSearchScreen extends Screen {
         RenderUtils.drawOutline(ctx, 20, 20, width - 40, height - 40, 1, UiPalette.BORDER);
         
         ctx.centeredText(font, Component.literal("\u00a7lADD CUSTOM ITEM"), width / 2, 15, UiPalette.ACCENT_BLUE);
-        ctx.centeredText(font, Component.literal("MouseButtonEvent the + button to add an item to " + (forBackgrounds ? "Item Backgrounds" : "Item Sizes")), width / 2, 30, UiPalette.TEXT_SECONDARY);
+        ctx.centeredText(font, Component.literal("Click the + button to add an item to " + (forBackgrounds ? "Item Backgrounds" : "Item Sizes")), width / 2, 30, UiPalette.TEXT_SECONDARY);
 
         int maxRows = (height - LIST_Y - 40) / ROW_H;
         RenderUtils.drawRoundedRect(ctx, width / 2 - 150, LIST_Y, 300, maxRows * ROW_H, 4, 0x50000000);

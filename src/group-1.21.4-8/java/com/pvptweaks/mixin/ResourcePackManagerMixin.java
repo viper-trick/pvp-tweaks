@@ -19,8 +19,11 @@ public class ResourcePackManagerMixin {
 
     @Inject(method = "discoverAvailable", at = @At("RETURN"), cancellable = true)
     private void pvptweaks$injectDynamicPack(org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<java.util.Map<String, net.minecraft.server.packs.repository.Pack>> cir) {
+        // Resource packs only: the world's data pack repository uses this class too
+        if ((Object) this != net.minecraft.client.Minecraft.getInstance().getResourcePackRepository()) return;
+
         java.util.Map<String, net.minecraft.server.packs.repository.Pack> original = cir.getReturnValue();
-        java.util.Map<String, net.minecraft.server.packs.repository.Pack> mutable = new java.util.HashMap<>(original);
+        java.util.Map<String, net.minecraft.server.packs.repository.Pack> mutable = new java.util.LinkedHashMap<>(original);
 
         net.minecraft.server.packs.PackLocationInfo info = new net.minecraft.server.packs.PackLocationInfo(
             "pvptweaks:dynamic",

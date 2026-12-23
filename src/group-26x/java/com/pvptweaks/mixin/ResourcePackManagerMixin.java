@@ -1,63 +1,54 @@
 package com.pvptweaks.mixin;
 
 import com.pvptweaks.resources.PvpTweaksDynamicPack;
-import net.minecraft.server.packs.repository.PackRepository;
-import net.minecraft.server.packs.repository.Pack;
-import net.minecraft.server.packs.PackSelectionConfig;
-import net.minecraft.server.packs.PackLocationInfo;
-import net.minecraft.server.packs.repository.PackSource;
-import net.minecraft.server.packs.PackType;
-import net.minecraft.server.packs.PackResources;
-import net.minecraft.server.packs.repository.KnownPack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.Optional;
+import net.minecraft.server.packs.repository.PackRepository;
 
-/**
- * Injects the PVP Tweaks dynamic resource pack into PackRepository after reload.
- * In 26.1, providePackProfiles was removed; we use the reload() hook instead.
- */
+/** Adds the pack to the repository's available list; addPack() alone cannot add an unknown id. */
 @Mixin(PackRepository.class)
 public class ResourcePackManagerMixin {
 
-    @Inject(method = "reload", at = @At("RETURN"), require = 0)
-    private void pvptweaks$injectDynamicPack(CallbackInfo ci) {
-        PackRepository self = (PackRepository)(Object)this;
-        if (self.getPack("pvptweaks:dynamic") != null) return;
+    @Inject(method = "discoverAvailable", at = @At("RETURN"), cancellable = true)
+    private void pvptweaks$injectDynamicPack(org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<java.util.Map<String, net.minecraft.server.packs.repository.Pack>> cir) {
+        // Resource packs only: the world's data pack repository uses this class too
+        if ((Object) this != net.minecraft.client.Minecraft.getInstance().getResourcePackRepository()) return;
 
-        PackLocationInfo info = new PackLocationInfo(
+        java.util.Map<String, net.minecraft.server.packs.repository.Pack> original = cir.getReturnValue();
+        java.util.Map<String, net.minecraft.server.packs.repository.Pack> mutable = new java.util.LinkedHashMap<>(original);
+
+        net.minecraft.server.packs.PackLocationInfo info = new net.minecraft.server.packs.PackLocationInfo(
             "pvptweaks:dynamic",
             net.minecraft.network.chat.Component.literal("PVP Tweaks Dynamic"),
-            PackSource.BUILT_IN,
-            Optional.<KnownPack>empty()
+            net.minecraft.server.packs.repository.PackSource.BUILT_IN,
+            java.util.Optional.empty()
         );
-        PackSelectionConfig pos = new PackSelectionConfig(
-            true,
-            Pack.Position.BOTTOM,
-            true
+        net.minecraft.server.packs.PackSelectionConfig pos = new net.minecraft.server.packs.PackSelectionConfig(
+            true, // required
+            net.minecraft.server.packs.repository.Pack.Position.BOTTOM,
+            true  // fixedPosition
         );
-
-        Pack.ResourcesSupplier factory = new Pack.ResourcesSupplier() {
-            @Override public PackResources openPrimary(PackLocationInfo info) {
-                return new PvpTweaksDynamicPack();
+        net.minecraft.server.packs.repository.Pack.ResourcesSupplier factory = new net.minecraft.server.packs.repository.Pack.ResourcesSupplier() {
+            @Override public net.minecraft.server.packs.PackResources openPrimary(net.minecraft.server.packs.PackLocationInfo info) {
+                return new com.pvptweaks.resources.PvpTweaksDynamicPack();
             }
-            @Override public PackResources openFull(PackLocationInfo info, Pack.Metadata metadata) {
+            @Override public net.minecraft.server.packs.PackResources openFull(net.minecraft.server.packs.PackLocationInfo info, net.minecraft.server.packs.repository.Pack.Metadata metadata) {
                 return openPrimary(info);
             }
         };
-
-        Pack profile = Pack.readMetaAndCreate(
+        
+        net.minecraft.server.packs.repository.Pack profile = net.minecraft.server.packs.repository.Pack.readMetaAndCreate(
             info,
             factory,
-            PackType.CLIENT_RESOURCES,
+            net.minecraft.server.packs.PackType.CLIENT_RESOURCES,
             pos
         );
 
         if (profile != null) {
-            self.addPack(profile.getId());
+            mutable.put(profile.getId(), profile);
+            cir.setReturnValue(java.util.Collections.unmodifiableMap(mutable));
         }
     }
 }

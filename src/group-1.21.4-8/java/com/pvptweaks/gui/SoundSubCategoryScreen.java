@@ -89,8 +89,8 @@ public class SoundSubCategoryScreen extends Screen {
         RenderUtils.drawGradientRect(context, 0, 0, this.width, this.height, UiPalette.GRADIENT_START, UiPalette.GRADIENT_END);
         RenderUtils.drawOutline(context, 20, 20, width - 40, height - 40, 1, UiPalette.BORDER);
         
-        context.drawCenteredString(font, Component.literal("\u00a7l" + category.toUpperCase() + " SOUNDS"), width / 2, 25, UiPalette.ACCENT_BLUE);
-        context.drawCenteredString(font, Component.literal("Customize pitch and advanced sound overrides"), width / 2, 38, UiPalette.TEXT_SECONDARY);
+        context.drawCenteredString(font, Component.literal("\u00a7l" + category.toUpperCase() + " SOUNDS"), width / 2 - font.width(Component.literal("\u00a7l" + category.toUpperCase() + " SOUNDS")) / 2, 25, UiPalette.ACCENT_BLUE);
+        context.drawCenteredString(font, Component.literal("Customize pitch and advanced sound overrides"), width / 2 - font.width(Component.literal("Customize pitch and advanced sound overrides")) / 2, 38, UiPalette.TEXT_SECONDARY);
         
         super.render(context, mouseX, mouseY, delta);
     }

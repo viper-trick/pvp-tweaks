@@ -21,8 +21,9 @@ public class ShieldConfigScreen extends Screen {
         PvpTweaksConfig.adjusterOpen = true;
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
         int x = this.width - PANEL_W + 20;
-        int y = 45;
-        int spacing = 26;
+        boolean compact = this.height < 310;
+        int y = compact ? 38 : 45;
+        int spacing = compact ? 20 : 26;
 
         addSlider(x, y, "Offset X", cfg.shieldOffsetX, -100, 100, 0, v -> cfg.shieldOffsetX = v.intValue()); y += spacing;
         addSlider(x, y, "Offset Y", cfg.shieldOffsetY, -100, 100, 0, v -> cfg.shieldOffsetY = v.intValue()); y += spacing;
@@ -34,43 +35,43 @@ public class ShieldConfigScreen extends Screen {
 
         addSlider(x, y, "Scale", cfg.shieldScalePct, 25, 300, 100, v -> cfg.shieldScalePct = v.intValue());
         
-        y += 26;
-        addRenderableWidget(new ModernButtonWidget(x, y, 180, 20, Component.literal("Show Sample Shield: " + (cfg.shieldSampleShield ? "ON" : "OFF")), () -> {
+        y += spacing;
+        addRenderableWidget(new ModernButtonWidget(x, y, compact ? 88 : 180, compact ? 18 : 20, Component.literal((compact ? "Sample: " : "Show Sample Shield: ") + (cfg.shieldSampleShield ? "ON" : "OFF")), () -> {
             cfg.shieldSampleShield = !cfg.shieldSampleShield;
             clearWidgets();
             init();
         }));
         
-        y += 26;
-        addRenderableWidget(new ModernButtonWidget(x, y, 180, 20, Component.literal("Active Pose: " + (cfg.shieldSampleActive ? "ON" : "OFF")), () -> {
+        if (!compact) y += spacing;
+        addRenderableWidget(new ModernButtonWidget(compact ? x + 92 : x, y, compact ? 88 : 180, compact ? 18 : 20, Component.literal((compact ? "Pose: " : "Active Pose: ") + (cfg.shieldSampleActive ? "ON" : "OFF")), () -> {
             cfg.shieldSampleActive = !cfg.shieldSampleActive;
             clearWidgets();
             init();
         }));
         
-        addRenderableWidget(new ModernButtonWidget(this.width - PANEL_W + 20, height - 35, 50, 20, Component.literal("Vanilla"), () -> {
+        addRenderableWidget(new ModernButtonWidget(this.width - PANEL_W + 20, height - (compact ? 22 : 35), 50, 20, Component.literal("Vanilla"), () -> {
             cfg.shieldOffsetX = 0; cfg.shieldOffsetY = 0; cfg.shieldOffsetZ = 0;
             cfg.shieldRotX = 0; cfg.shieldRotY = 0; cfg.shieldRotZ = 0;
             cfg.shieldScalePct = 100;
             refresh();
         }));
 
-        addRenderableWidget(new ModernButtonWidget(this.width - PANEL_W + 75, height - 35, 60, 20, Component.literal("Profile"), () -> {
+        addRenderableWidget(new ModernButtonWidget(this.width - PANEL_W + 75, height - (compact ? 22 : 35), 60, 20, Component.literal("Profile"), () -> {
             cfg.shieldOffsetX = -55; cfg.shieldOffsetY = -1; cfg.shieldOffsetZ = 10;
             cfg.shieldRotX = 0; cfg.shieldRotY = 0; cfg.shieldRotZ = 0;
             cfg.shieldScalePct = 70;
             refresh();
         }));
 
-        addRenderableWidget(new ModernButtonWidget(this.width - PANEL_W + 140, height - 35, 60, 20, Component.literal("Done"), () -> {
+        addRenderableWidget(new ModernButtonWidget(this.width - PANEL_W + 140, height - (compact ? 22 : 35), 60, 20, Component.literal("Done"), () -> {
             PvpTweaksConfig.save();
             minecraft.setScreen(parent);
         }));
     }
 
     private void addSlider(int x, int y, String label, double val, double min, double max, double defVal, java.util.function.Consumer<Double> setter) {
-        addRenderableWidget(new CustomSliderWidget(x, y, 115, 20, label, val, min, max, true, setter));
-        addRenderableWidget(new ModernButtonWidget(x + 120, y, 20, 20, Component.literal("\u21ba"), () -> {
+        addRenderableWidget(new CustomSliderWidget(x, y, 115, this.height < 310 ? 18 : 20, label, val, min, max, true, setter));
+        addRenderableWidget(new ModernButtonWidget(x + 120, y, 20, this.height < 310 ? 18 : 20, Component.literal("\u21ba"), () -> {
             setter.accept(defVal);
             refresh();
         }));

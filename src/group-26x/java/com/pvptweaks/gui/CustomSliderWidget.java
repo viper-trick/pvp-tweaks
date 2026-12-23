@@ -114,6 +114,26 @@ public class CustomSliderWidget extends AbstractSliderButton {
 
     @Override
     public void extractWidgetRenderState(GuiGraphicsExtractor ctx, int mouseX, int mouseY, float delta) {
+        if (UiStyle.isMc()) {
+            super.extractWidgetRenderState(ctx, mouseX, mouseY, delta);
+            return;
+        }
+        if (UiStyle.isColorful()) {
+            int x = this.getX(), y = this.getY();
+            int accent = this.active && !forced ? UiStyle.accent : 0xFF555566;
+            ctx.fill(x, y, x + this.width, y + this.height, 0xFF000000);
+            ctx.fill(x + 1, y + 1, x + this.width - 1, y + this.height - 1, this.isHovered() ? accent : 0xFF33334A);
+            ctx.fill(x + 2, y + 2, x + this.width - 2, y + this.height - 2, 0xFF141422);
+            int fill = (int) (this.value * (this.width - 4));
+            ctx.fill(x + 2, y + 2, x + 2 + fill, y + this.height - 2, (accent & 0x00FFFFFF) | 0x99000000);
+            int knob = x + (int) (this.value * (this.width - 6));
+            ctx.fill(knob, y, knob + 6, y + this.height, 0xFF000000);
+            ctx.fill(knob + 1, y + 1, knob + 5, y + this.height - 1, 0xFFEEEEEE);
+            var font = net.minecraft.client.Minecraft.getInstance().font;
+            ctx.text(font, this.getMessage(), x + (this.width - font.width(this.getMessage())) / 2,
+                    y + (this.height - 8) / 2, this.active ? 0xFFFFFFFF : 0xFF888888);
+            return;
+        }
         net.minecraft.client.gui.Font tr = net.minecraft.client.Minecraft.getInstance().font;
 
         if (!this.active) {

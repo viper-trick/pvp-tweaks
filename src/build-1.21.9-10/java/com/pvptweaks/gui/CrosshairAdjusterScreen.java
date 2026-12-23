@@ -57,78 +57,63 @@ public class CrosshairAdjusterScreen extends Screen {
             () -> { cfg.crosshairOutline = !cfg.crosshairOutline; init(); });
 
         // ── SLIDERS ──
-        addSlider(cx - 190, 62, 160, "Size", cfg.crosshairSize, 0.0, 10.0, false,
+        addSlider(cx - 190, 56, 160, "Size", cfg.crosshairSize, 0.0, 30.0, false,
             v -> cfg.crosshairSize = v.floatValue(), "Arm length in pixels (at 1080p)");
-        addTooltipped(cx - 28, 62, 22, sldH, "↺",
+        addTooltipped(cx - 28, 56, 22, sldH, "↺",
             "Reset Size to default (3.0)",
             () -> { cfg.crosshairSize = 3.0f; init(); });
 
-        addSlider(cx - 190, 86, 160, "Gap", cfg.crosshairGap, -5.0, 5.0, false,
+        addSlider(cx - 190, 78, 160, "Gap", cfg.crosshairGap, -10.0, 30.0, false,
             v -> cfg.crosshairGap = v.floatValue(), "Arm offset from center (negative = overlap)");
-        addTooltipped(cx - 28, 86, 22, sldH, "↺",
+        addTooltipped(cx - 28, 78, 22, sldH, "↺",
             "Reset Gap to default (1.0)",
             () -> { cfg.crosshairGap = 1.0f; init(); });
 
-        addSlider(cx - 190, 110, 160, "Thickness", cfg.crosshairThickness, 0.0, 6.0, false,
+        addSlider(cx - 190, 100, 160, "Thickness", cfg.crosshairThickness, 0.0, 15.0, false,
             v -> cfg.crosshairThickness = v.floatValue(), "Arm width in pixels");
-        addTooltipped(cx - 28, 110, 22, sldH, "↺",
+        addTooltipped(cx - 28, 100, 22, sldH, "↺",
             "Reset Thickness to default (1.0)",
             () -> { cfg.crosshairThickness = 1.0f; init(); });
 
-        addSlider(cx - 190, 134, 160, "Split", cfg.crosshairSplitDistance, 0.0, 10.0, false,
+        addSlider(cx - 190, 122, 160, "Split", cfg.crosshairSplitDistance, 0.0, 10.0, false,
             v -> cfg.crosshairSplitDistance = v.floatValue(), "Extra outward offset for each arm");
-        addTooltipped(cx - 28, 134, 22, sldH, "↺",
+        addTooltipped(cx - 28, 122, 22, sldH, "↺",
             "Reset Split to default (0.0)",
             () -> { cfg.crosshairSplitDistance = 0.0f; init(); });
 
         if (cfg.crosshairOutline) {
-            addSlider(cx - 190, 158, 160, "Outline px", cfg.crosshairOutlineThickness, 0.5, 3.5, false,
+            addSlider(cx - 190, 144, 160, "Outline px", cfg.crosshairOutlineThickness, 0.5, 3.5, false,
                 v -> cfg.crosshairOutlineThickness = v.floatValue(), "Outline border thickness in pixels");
-            addTooltipped(cx - 28, 158, 22, sldH, "↺",
+            addTooltipped(cx - 28, 144, 22, sldH, "↺",
                 "Reset Outline to default (1.0)",
                 () -> { cfg.crosshairOutlineThickness = 1.0f; init(); });
         }
 
         // RIGHT Column (Colors)
-        addSlider(cx + 5, 62, 185, "Red", cfg.crosshairRed, 0, 255, true,
+        addSlider(cx + 5, 56, 185, "Red", cfg.crosshairRed, 0, 255, true,
             v -> cfg.crosshairRed = v.intValue(), "Red color component (0\u2013255)");
-        addSlider(cx + 5, 86, 185, "Green", cfg.crosshairGreen, 0, 255, true,
+        addSlider(cx + 5, 78, 185, "Green", cfg.crosshairGreen, 0, 255, true,
             v -> cfg.crosshairGreen = v.intValue(), "Green color component (0\u2013255)");
-        addSlider(cx + 5, 110, 185, "Blue", cfg.crosshairBlue, 0, 255, true,
+        addSlider(cx + 5, 100, 185, "Blue", cfg.crosshairBlue, 0, 255, true,
             v -> cfg.crosshairBlue = v.intValue(), "Blue color component (0\u2013255)");
-        addSlider(cx + 5, 134, 185, "Alpha", cfg.crosshairAlpha, 0, 255, true,
+        addSlider(cx + 5, 122, 185, "Alpha", cfg.crosshairAlpha, 0, 255, true,
             v -> cfg.crosshairAlpha = v.intValue(), "Opacity (255 = fully opaque)");
 
-        // ── TOGGLE ROW (Y = 184) ──
-        int toggleRowY = 184;
-        addTooltipped(cx - 190, toggleRowY, 75, btnH,
-            "Recoil: " + (cfg.crosshairFollowRecoil ? "§aON" : "§7OFF"),
-            "Crosshair follows weapon recoil pattern",
-            () -> { cfg.crosshairFollowRecoil = !cfg.crosshairFollowRecoil; init(); });
-        addTooltipped(cx - 110, toggleRowY, 60, btnH,
-            "FixGap: " + (cfg.crosshairFixedGap ? "§aON" : "§7OFF"),
-            "Lock gap to a fixed value regardless of weapon",
-            () -> { cfg.crosshairFixedGap = !cfg.crosshairFixedGap; init(); });
-        addTooltipped(cx - 45, toggleRowY, 75, btnH,
-            "WpnGap: " + (cfg.crosshairGapUseWeapon ? "§aON" : "§7OFF"),
-            "Adjust gap based on the equipped weapon",
-            () -> { cfg.crosshairGapUseWeapon = !cfg.crosshairGapUseWeapon; init(); });
-
         // ── IMPORT/EXPORT ──
-        int bottomY = 210;
-        codeField = new EditBox(font, cx - 120, bottomY + 2, 195, 18, Component.literal(""));
+        int bottomY = 190;
+        codeField = new EditBox(font, cx - 190, bottomY + 2, 220, 18, Component.literal(""));
         codeField.setMaxLength(200);
-        codeField.setHint(Component.literal("PVP1;size;gap;thick;outline;r;g;b;a;style;dot;split"));
+        codeField.setHint(Component.literal("CS2 code (CSGO-... / CS...) or PVP1;..."));
         codeField.setValue(existingText);
         if (wasFocused) {
             codeField.setFocused(true);
         }
         addRenderableWidget(codeField);
 
-        int btnY = bottomY + 24;
-        addTooltipped(cx - 120, btnY, 100, btnH,
+        int btnY = bottomY + 1;
+        addTooltipped(cx + 35, btnY, 75, btnH,
             "⬇ Import",
-            "Parse PVP format from the text field above",
+            "Import a CS2 share code or a PVP1 string",
             () -> {
                 String raw = codeField.getValue().trim();
                 if (raw.isEmpty()) { importStatus = "§cNothing to import"; return; }
@@ -137,7 +122,7 @@ public class CrosshairAdjusterScreen extends Screen {
                 init();
             });
 
-        addTooltipped(cx - 15, btnY, 90, btnH,
+        addTooltipped(cx + 115, btnY, 75, btnH,
             "📋 Export",
             "Copy current settings as a PVP format string",
             () -> {
@@ -146,7 +131,7 @@ public class CrosshairAdjusterScreen extends Screen {
                 importStatus = "§aCopied to clipboard!";
             });
 
-        addTooltipped(cx + 80, btnY, 110, btnH,
+        addTooltipped(cx - 160, this.height - 24, 100, btnH,
             "↺ Reset All",
             "Restore all crosshair settings to defaults",
             () -> {
@@ -172,11 +157,11 @@ public class CrosshairAdjusterScreen extends Screen {
 
         // ── SAVE & CANCEL ──
         int bY = this.height - 24;
-        addTooltipped(cx - 105, bY, 100, btnH,
+        addTooltipped(cx - 50, bY, 100, btnH,
             "Save & Close",
             "Save crosshair config to disk and close",
             () -> { PvpTweaksConfig.save(); minecraft.setScreen(parent); });
-        addTooltipped(cx + 5, bY, 100, btnH,
+        addTooltipped(cx + 60, bY, 100, btnH,
             "Cancel",
             "Close without saving changes",
             () -> minecraft.setScreen(parent));
@@ -194,6 +179,28 @@ public class CrosshairAdjusterScreen extends Screen {
     }
 
     private static boolean importPvpFormat(String text, PvpTweaksConfig cfg) {
+        if (CrosshairCodes.looksLikeShareCode(text)) {
+            CrosshairCodes.Result r = CrosshairCodes.decode(text);
+            if (r == null) return false;
+            cfg.crosshairSize = Math.min(r.size, 30f);
+            cfg.crosshairGap = Math.max(-10f, Math.min(r.gap, 30f));
+            cfg.crosshairThickness = Math.min(r.thickness, 15f);
+            cfg.crosshairOutline = r.outline;
+            cfg.crosshairOutlineThickness = Math.max(0.5f, Math.min(r.outlineThickness, 3.5f));
+            cfg.crosshairRed = r.red;
+            cfg.crosshairGreen = r.green;
+            cfg.crosshairBlue = r.blue;
+            cfg.crosshairAlpha = r.alpha;
+            cfg.crosshairDot = r.dot;
+            cfg.crosshairStyle = r.tShape ? 2 : 0;
+            cfg.crosshairSplitDistance = 0f;
+            cfg.crosshairSplitSizeRatio = 0f;
+            cfg.crosshairFollowRecoil = r.followRecoil;
+            cfg.crosshairFixedGap = false;
+            cfg.crosshairGapUseWeapon = false;
+            cfg.customCrosshairEnabled = true;
+            return true;
+        }
         String[] parts = text.trim().split(";");
         if (parts.length < 12 || !parts[0].equals("PVP1")) return false;
         try {
@@ -253,12 +260,12 @@ public class CrosshairAdjusterScreen extends Screen {
 
         if (!importStatus.isEmpty()) {
             ctx.drawCenteredString(font,
-                Component.literal(importStatus), this.width / 2, this.height - 46, 0xFFFFFFFF);
+                Component.literal(importStatus), this.width / 2, 22, 0xFFFFFFFF);
         }
 
-        int prevW = 60, prevH = 60;
-        int px = this.width / 2 - 190;
-        int py = 210;
+        int prevW = 150, prevH = 42;
+        int px = this.width / 2 + 40;
+        int py = 146;
         RenderUtils.drawRoundedRect(ctx, px, py, prevW, prevH, 4, 0xA0101020);
         RenderUtils.drawOutline(ctx, px, py, prevW, prevH, 1, UiPalette.BORDER);
 
@@ -266,6 +273,7 @@ public class CrosshairAdjusterScreen extends Screen {
 
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
         float s = (float) this.minecraft.getWindow().getGuiScale();
+        ctx.enableScissor(px + 1, py + 1, px + prevW - 1, py + prevH - 1);
         ctx.pose().pushMatrix();
         ctx.pose().scale(1.0f / s, 1.0f / s);
         int cx = Math.round((px + prevW / 2.0f) * s);
@@ -273,6 +281,7 @@ public class CrosshairAdjusterScreen extends Screen {
         float pixelScale = (float) minecraft.getWindow().getHeight() / 1080.0f;
         CrosshairRenderer.drawNative(ctx, cx, cy, cfg, pixelScale);
         ctx.pose().popMatrix();
+        ctx.disableScissor();
 
         int swatchColor = (cfg.crosshairAlpha << 24) | (cfg.crosshairRed << 16) |
                           (cfg.crosshairGreen << 8) | cfg.crosshairBlue;

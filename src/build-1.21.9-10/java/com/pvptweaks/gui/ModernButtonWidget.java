@@ -17,6 +17,48 @@ public class ModernButtonWidget extends AbstractWidget {
         this.onPress = onPress;
     }
 
+    private net.minecraft.client.gui.components.Button vanilla;
+
+    private net.minecraft.client.gui.components.Button newVanilla() {
+        return net.minecraft.client.gui.components.Button.builder(this.getMessage(), b -> {})
+                .bounds(this.getX(), this.getY(), this.width, this.height).build();
+    }
+
+    private static void box(GuiGraphics context, int x, int y, int w, int h, int accent, boolean lit) {
+        context.fill(x, y, x + w, y + h, 0xFF000000);
+        context.fill(x + 1, y + 1, x + w - 1, y + h - 1, accent);
+        context.fill(x + 2, y + 2, x + w - 2, y + h - 2, 0xFF141422);
+        if (lit) context.fill(x + 2, y + 2, x + w - 2, y + h - 2, (accent & 0x00FFFFFF) | 0x66000000);
+    }
+
+    /** Sidebar entry of the hub for the two non modern styles. */
+    static void drawCategory(GuiGraphics context, String name, String glyph, int x, int y, int w, int h,
+                             boolean selected, int mouseX, int mouseY, float delta) {
+        var font = Minecraft.getInstance().font;
+        boolean hovered = mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
+        int color = UiStyle.categoryColor(name);
+        if (UiStyle.isMc()) {
+            var vanilla = net.minecraft.client.gui.components.Button.builder(Component.empty(), b -> {})
+                    .bounds(x, y, w, h).build();
+            vanilla.setFocused(selected);
+            vanilla.render(context, mouseX, mouseY, delta);
+            context.drawString(font, glyph, x + (w - font.width(glyph)) / 2, y + 6, color);
+        } else {
+            box(context, x, y, w, h, selected || hovered ? color : 0xFF33334A, selected);
+            String[] icon = UiStyle.icon(name);
+            int left = x + (w - 18) / 2;
+            int top = y + 3 + (18 - icon.length * 2) / 2;
+            for (int row = 0; row < icon.length; row++) {
+                for (int col = 0; col < icon[row].length(); col++) {
+                    int c = UiStyle.iconColor(icon[row].charAt(col));
+                    if (c != 0) context.fill(left + col * 2, top + row * 2, left + col * 2 + 2, top + row * 2 + 2, c);
+                }
+            }
+        }
+        context.drawString(font, name, x + (w - font.width(name)) / 2, y + 23,
+                UiStyle.isMc() || selected ? color : 0xFFC8C8D8);
+    }
+
     public void setOnDisabledClick(Runnable r) { this.onDisabledClick = r; }
 
     @Override
@@ -36,6 +78,25 @@ public class ModernButtonWidget extends AbstractWidget {
     @Override
     public void renderWidget(GuiGraphics context, int mouseX, int mouseY, float delta) {
         if (!this.visible) return;
+
+        if (UiStyle.isMc()) {
+            if (vanilla == null) vanilla = newVanilla();
+            vanilla.setPosition(this.getX(), this.getY());
+            vanilla.setWidth(this.width);
+            vanilla.setMessage(this.active ? UiStyle.tint(this.getMessage()) : this.getMessage());
+            vanilla.active = this.active;
+            vanilla.setFocused(this.isFocused());
+            vanilla.render(context, mouseX, mouseY, delta);
+            return;
+        }
+        if (UiStyle.isColorful()) {
+            box(context, this.getX(), this.getY(), this.width, this.height,
+                    this.active ? UiStyle.accent : 0xFF555566, this.active && (this.isHovered() || this.isFocused()));
+            var font = Minecraft.getInstance().font;
+            context.drawString(font, this.getMessage(), this.getX() + (this.width - font.width(this.getMessage())) / 2,
+                    this.getY() + (this.height - 8) / 2, this.active ? 0xFFFFFFFF : 0xFF888888);
+            return;
+        }
 
         if (!this.active) {
             RenderUtils.drawRoundedRect(context, this.getX(), this.getY(), this.width, this.height, 8, 0x30000000);

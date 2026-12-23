@@ -20,8 +20,11 @@ public class ResourcePackManagerMixin {
 
     @Inject(method = "discoverAvailable", at = @At("RETURN"), cancellable = true)
     private void pvptweaks$injectDynamicPack(CallbackInfoReturnable<Map<String, Pack>> cir) {
+        // Resource packs only: the world's data pack repository uses this class too
+        if ((Object) this != net.minecraft.client.Minecraft.getInstance().getResourcePackRepository()) return;
+
         Map<String, Pack> original = cir.getReturnValue();
-        Map<String, Pack> mutable = new java.util.HashMap<>(original);
+        Map<String, Pack> mutable = new java.util.LinkedHashMap<>(original);
 
         PackLocationInfo info = new PackLocationInfo(
             "pvptweaks:dynamic",
