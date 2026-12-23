@@ -26,17 +26,19 @@ public class SoundSubCategoryScreen extends Screen {
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
 
         if (category.equals("Explosions")) {
+            addRenderableWidget(new ModernButtonWidget(x, y, 200, 20, Component.literal("Volume by Type..."), () -> minecraft.setScreenAndShow(new ExplosionSettingsScreen(this)))); y += spacing;
             addSoundRow(x, y, "Crystal", cfg.soundCrystal); y += spacing;
             addSoundRow(x, y, "TNT", cfg.soundTnt); y += spacing;
             addSoundRow(x, y, "Bed", cfg.soundBed); y += spacing;
             addSoundRow(x, y, "Creeper", cfg.soundCreeper); y += spacing;
-            addSlider(x, y, "Global Vol", cfg.explosionVolumePct, 0, 200, 100, v -> cfg.explosionVolumePct = v.intValue());
+            addSlider(x, y, "Other Explosions", cfg.explosionVolumePct, 0, 200, 100, v -> cfg.explosionVolumePct = v.intValue());
         } else if (category.equals("Combat")) {
             addSoundRow(x, y, "Hit", cfg.soundHit); y += spacing;
             addSoundRow(x, y, "Totem", cfg.soundTotem); y += spacing;
             addSoundRow(x, y, "Shield Brk", cfg.soundShieldBreak); y += spacing;
             addSoundRow(x, y, "Anchor", cfg.soundAnchor); y += spacing;
-            addSlider(x, y, "Hit Vol", cfg.hitVolumePct, 0, 200, 100, v -> cfg.hitVolumePct = v.intValue());
+            addSlider(x, y, "Hit Vol", cfg.hitVolumePct, 0, 200, 100, v -> cfg.hitVolumePct = v.intValue()); y += spacing;
+            addSlider(x, y, "Totem Vol", cfg.totemPopVolumePct, 0, 200, 100, v -> cfg.totemPopVolumePct = v.intValue());
         } else if (category.equals("Misc")) {
             addSoundRow(x, y, "Durability Low", cfg.soundDurabilityLow); y += spacing;
             addSoundRow(x, y, "Ghast", cfg.soundGhast); y += spacing;

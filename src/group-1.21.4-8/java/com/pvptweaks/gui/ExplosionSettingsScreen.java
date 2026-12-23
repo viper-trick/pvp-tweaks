@@ -19,10 +19,11 @@ public class ExplosionSettingsScreen extends Screen {
         int x = width / 2 - 190;
         int top = 40;
         int y = top;
-        int spacing = Math.min(36, Math.max(22, (height - 101) / 5));
+        int spacing = Math.min(36, Math.max(22, (height - 101) / 6));
         int x2 = width / 2 + 10;
 
         // Column 1: Volume
+        addSlider(x, y, "Crystal Volume", cfg.crystalPopVolumePct, 0, 200, v -> cfg.crystalPopVolumePct = v.intValue()); y += spacing;
         addSlider(x, y, "TNT Volume", cfg.tntExplosionVolumePct, 0, 200, v -> cfg.tntExplosionVolumePct = v.intValue()); y += spacing;
         addSlider(x, y, "Creeper Volume", cfg.creeperExplosionVolumePct, 0, 200, v -> cfg.creeperExplosionVolumePct = v.intValue()); y += spacing;
         addSlider(x, y, "Bed Volume", cfg.bedExplosionVolumePct, 0, 200, v -> cfg.bedExplosionVolumePct = v.intValue()); y += spacing;
@@ -32,6 +33,7 @@ public class ExplosionSettingsScreen extends Screen {
 
         // Column 2: Particles
         y = top;
+        addSlider(x2, y, "Crystal Particles", cfg.enderExplosionParticlePct, 0, 200, v -> cfg.enderExplosionParticlePct = v.intValue()); y += spacing;
         addSlider(x2, y, "TNT Particles", cfg.tntExplosionParticlePct, 0, 200, v -> cfg.tntExplosionParticlePct = v.intValue()); y += spacing;
         addSlider(x2, y, "Creeper Particles", cfg.creeperExplosionParticlePct, 0, 200, v -> cfg.creeperExplosionParticlePct = v.intValue()); y += spacing;
         addSlider(x2, y, "Bed Particles", cfg.bedExplosionParticlePct, 0, 200, v -> cfg.bedExplosionParticlePct = v.intValue()); y += spacing;
@@ -39,11 +41,22 @@ public class ExplosionSettingsScreen extends Screen {
         addSlider(x2, y, "Wind Particles", cfg.windChargeParticlePct, 0, 200, v -> cfg.windChargeParticlePct = v.intValue()); y += spacing;
         addSlider(x2, y, "Anchor Particles", cfg.anchorExplosionParticlePct, 0, 200, v -> cfg.anchorExplosionParticlePct = v.intValue());
 
-        addRenderableWidget(new ModernButtonWidget(width / 2 - 50, height - 35, 100, 20, Component.literal("Done"), () -> minecraft.setScreen(parent)));
+        addRenderableWidget(new ModernButtonWidget(width / 2 - 50, height - 35, 100, 20, Component.literal("Done"), this::onClose));
     }
 
     private void addSlider(int x, int y, String label, double val, double min, double max, java.util.function.Consumer<Double> setter) {
-        addRenderableWidget(new CustomSliderWidget(x, y, 180, 20, label, val, min, max, true, setter));
+        addRenderableWidget(new CustomSliderWidget(x, y, 155, 20, label, val, min, max, true, setter));
+        addRenderableWidget(new ModernButtonWidget(x + 160, y, 20, 20, Component.literal("\u21ba"), () -> {
+            setter.accept(100.0);
+            clearWidgets();
+            init();
+        }));
+    }
+
+    @Override
+    public void onClose() {
+        PvpTweaksConfig.save();
+        minecraft.setScreen(parent);
     }
 
     /** Part of the background, so 1.21.4-1.21.5 does not blur it. */

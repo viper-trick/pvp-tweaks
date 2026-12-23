@@ -17,6 +17,7 @@
 - "Reset to Profile Defaults" did nothing; "Reset to Vanilla" missed several settings
 - Profiles: names in non-Latin letters could overwrite each other, and hotbar keys were not saved
 - Sounds: custom volume replaced the category volume, the Wind Charge volume had no effect
+- Sounds: the Competitive Preset muted crystal and anchor explosions and lowered the totem sound, with no way to turn them back up. **Sounds → Explosions → Volume by Type** and **Sounds → Combat → Totem Vol** now control them
 - Torch flames and ordinary smoke were hidden, and some explosions were recognized as the wrong type
 - 1.21.4-1.21.5: blurred menu, search lists and sound import screen
 - Escape and Cancel now go back without applying changes, long lists scroll, and overlapping buttons and titles were separated
