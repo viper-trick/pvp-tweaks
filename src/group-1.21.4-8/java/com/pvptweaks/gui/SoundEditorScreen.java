@@ -45,13 +45,13 @@ public class SoundEditorScreen extends Screen {
 
     @Override
     protected void init() {
-        origPath = PvpTweaksConfig.SOUNDS_DIR.resolve(originalId.replace(".ogg", ".orig"));
+        origPath = PvpTweaksConfig.SOUNDS_DIR.resolve(baseName(originalId) + ".orig");
         Path sourcePath = Files.exists(origPath) ? origPath : Path.of(absolutePath);
         
         duration = AudioEditor.getDuration(sourcePath);
         if (duration <= 0) duration = 1.0; 
 
-        Path jsonPath = PvpTweaksConfig.SOUNDS_DIR.resolve(originalId.replace(".ogg", ".json"));
+        Path jsonPath = PvpTweaksConfig.SOUNDS_DIR.resolve(baseName(originalId) + ".json");
         if (firstInit && Files.exists(jsonPath)) {
             try {
                 String json = Files.readString(jsonPath);
@@ -113,7 +113,8 @@ public class SoundEditorScreen extends Screen {
                 double speed = speedVal;
 
                 Path sourcePath = Files.exists(origPath) ? origPath : Path.of(absolutePath);
-                Path tempOutput = PvpTweaksConfig.SOUNDS_DIR.resolve("temp_preview.wav");
+                Path tempOutput = Files.createTempFile("pvptweaks-preview", ".wav");
+                tempOutput.toFile().deleteOnExit();
 
                 if (AudioEditor.processAudio(sourcePath, tempOutput, start, end, speed)) {
                     previewClip = AudioSystem.getClip();
@@ -145,12 +146,17 @@ public class SoundEditorScreen extends Screen {
                 
                 String newName = nameField.getValue().trim();
                 if (newName.isEmpty()) newName = originalId;
-                if (!newName.endsWith(".ogg")) newName += ".ogg";
+                newName = baseName(newName.replaceAll("[\\/]", "_"));
+                // Overwrite keeps the file's own name; Save As never replaces it
+                if (overwrite) newName = baseName(originalId);
+                else if (newName.equals(baseName(originalId))) newName += "_edit";
+                String base = newName;
+                newName = base + ".ogg";
 
                 Path sourcePath = Files.exists(origPath) ? origPath : Path.of(absolutePath);
                 Path output = PvpTweaksConfig.SOUNDS_DIR.resolve(newName);
-                Path backup = PvpTweaksConfig.SOUNDS_DIR.resolve(newName.replace(".ogg", ".orig"));
-                Path jsonPath = PvpTweaksConfig.SOUNDS_DIR.resolve(newName.replace(".ogg", ".json"));
+                Path backup = PvpTweaksConfig.SOUNDS_DIR.resolve(base + ".orig");
+                Path jsonPath = PvpTweaksConfig.SOUNDS_DIR.resolve(base + ".json");
 
                 if (!sourcePath.equals(backup)) {
                     Files.copy(sourcePath, backup, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
@@ -188,8 +194,10 @@ public class SoundEditorScreen extends Screen {
         }).start();
     }
 
+    /** Part of the background, so 1.21.4-1.21.5 does not blur it. */
     @Override
-    public void render(GuiGraphics ctx, int mx, int my, float delta) {
+    public void renderBackground(GuiGraphics ctx, int mx, int my, float delta) {
+        super.renderBackground(ctx, mx, my, delta);
         RenderUtils.drawGradientRect(ctx, 0, 0, width, height, UiPalette.GRADIENT_START, UiPalette.GRADIENT_END);
         RenderUtils.drawOutline(ctx, 20, 20, width - 40, height - 40, 1, UiPalette.BORDER);
         
@@ -199,7 +207,6 @@ public class SoundEditorScreen extends Screen {
         if (!statusMsg.isEmpty()) {
             ctx.drawCenteredString(font, Component.literal(statusMsg), width / 2, height - 85, 0xFFFFFFFF);
         }
-        super.render(ctx, mx, my, delta);
     }
 
     private static class RangeSliderWidget extends AbstractWidget {
@@ -272,4 +279,11 @@ public class SoundEditorScreen extends Screen {
         @Override
         protected void updateWidgetNarration(net.minecraft.client.gui.narration.NarrationElementOutput builder) {}
     }
+
+    private static String baseName(String fileName) {
+        return fileName.replaceFirst("(?i)\\.(ogg|mp3|wav)$", "");
+    }
+
+    @Override
+    public void onClose() { closeScreen(); }
 }

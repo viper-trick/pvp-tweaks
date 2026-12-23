@@ -1,3 +1,26 @@
+## 1.9.8
+
+### Added
+- **Addon API**: other mods can add their own settings page and movable HUD elements to PvP Tweaks. Addon settings are saved with profiles, exports and resets. Guide: `docs/ADDONS.md`, example: `examples/cps-graph-addon`
+- **Addons** tab in the menu, shown when at least one addon is installed
+- **UI styles**: Modern, MC like and Colorful, with a settings screen for accent color, text color, background, icons, spacing and borders
+- **CS2 crosshair codes** can be imported
+- Reset buttons next to settings
+
+### Removed
+- Plants Control
+- The Optimization option
+
+### Fixed
+- Fullbright did not brighten the game
+- 26.x: zoom, scrolling while zoomed, custom item backgrounds and changing the menu key did not work
+- "Reset to Profile Defaults" did nothing; "Reset to Vanilla" missed several settings
+- Profiles: names in non-Latin letters could overwrite each other, and hotbar keys were not saved
+- Sounds: custom volume replaced the category volume, the Wind Charge volume had no effect
+- Torch flames and ordinary smoke were hidden, and some explosions were recognized as the wrong type
+- 1.21.4-1.21.5: blurred menu, search lists and sound import screen
+- Escape and Cancel now go back without applying changes, long lists scroll, and overlapping buttons and titles were separated
+
 ## 1.9.5
 
 ### Added

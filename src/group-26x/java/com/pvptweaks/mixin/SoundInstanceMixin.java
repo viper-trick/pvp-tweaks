@@ -1,5 +1,7 @@
 package com.pvptweaks.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+
 import com.pvptweaks.ExplosionTracker;
 import com.pvptweaks.config.PvpTweaksConfig;
 import net.minecraft.client.resources.sounds.AbstractSoundInstance;
@@ -13,36 +15,36 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(AbstractSoundInstance.class)
 public class SoundInstanceMixin {
 
-    @Inject(method = "getVolume", at = @At("RETURN"), cancellable = true)
-    private void pvptweaks$modifyVolume(CallbackInfoReturnable<Float> cir) {
+    @ModifyReturnValue(method = "getVolume", at = @At("RETURN"))
+    private float pvptweaks$modifyVolume(float original) {
         SoundInstance self = (SoundInstance)(Object) this;
         Identifier id = self.getIdentifier();
-        if (id == null) return;
+        if (id == null) return original;
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
-        float original = cir.getReturnValue();
         String path = id.getPath();
 
         // entity.generic.explode - identify by position what kind of explosion this is
+        if (path.contains("wind_burst")) return original * cfg.getWindChargeMultiplier();
         if (path.equals("entity.generic.explode") || path.contains("explode") || path.contains("explosion")) {
             double x = self.getX(), y = self.getY(), z = self.getZ();
             if (ExplosionTracker.isNearCrystal(x, y, z)) {
-                cir.setReturnValue(original * cfg.getCrystalPopMultiplier());
+                return original * cfg.getCrystalPopMultiplier();
             } else if (ExplosionTracker.isNearAnchor(x, y, z)) {
-                cir.setReturnValue(original * cfg.getRespawnAnchorMultiplier());
+                return original * cfg.getRespawnAnchorMultiplier();
             } else {
                 // Per-type "Other Explosions" volume
                 ExplosionTracker.OtherType type = ExplosionTracker.getOtherType(x, y, z);
                 float mult = otherTypeVolumeMultiplier(cfg, type);
-                cir.setReturnValue(original * mult);
+                return original * mult;
             }
-            return;
         }
 
         if (path.contains("totem")) {
-            cir.setReturnValue(original * cfg.getTotemPopMultiplier());
+            return original * cfg.getTotemPopMultiplier();
         } else if (path.contains("hurt") || path.contains("damage")) {
-            cir.setReturnValue(original * cfg.getHitMultiplier());
+            return original * cfg.getHitMultiplier();
         }
+        return original;
     }
 
     private static float otherTypeVolumeMultiplier(PvpTweaksConfig cfg,

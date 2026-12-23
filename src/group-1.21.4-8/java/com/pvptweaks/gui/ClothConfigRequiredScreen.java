@@ -29,7 +29,7 @@ public class ClothConfigRequiredScreen extends Screen {
     public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
         super.render(context, mouseX, mouseY, delta);
         
-        context.drawCenteredString(font, Component.literal("\u00a7cCloth Config API is Missing!"), width / 2, height / 2 - 40, 0xFFFFFF);
-        context.drawCenteredString(font, Component.literal("\u00a77The Legacy Menu requires Cloth Config API to function."), width / 2, height / 2 - 20, 0xFFFFFF);
+        context.drawCenteredString(font, Component.literal("\u00a7cCloth Config API is Missing!"), width / 2, height / 2 - 40, 0xFFFFFFFF);
+        context.drawCenteredString(font, Component.literal("\u00a77The Legacy Menu requires Cloth Config API to function."), width / 2, height / 2 - 20, 0xFFFFFFFF);
     }
 }

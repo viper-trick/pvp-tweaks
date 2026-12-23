@@ -100,7 +100,7 @@ public class ColorPickerScreen extends Screen {
         }
         
         // hexField position
-        int yField = startY + 55 + 20;
+        int yField = startY + 55 + 26;
         hexField = new EditBox(font, cx - 50, yField, 100, 20, Component.literal("Hex Code"));
         String initHex = Integer.toHexString(initialColor).toUpperCase();
         while (initHex.length() < 8) initHex = "0" + initHex;
@@ -134,10 +134,10 @@ public class ColorPickerScreen extends Screen {
         super.extractRenderState(context);
         
         int cx = width / 2;
-        context.text(font, Component.literal("\u00a7lColor Picker"), cx, height / 2 - 100, 0xFFFFFF);
+        context.centeredText(font, Component.literal("\u00a7lColor Picker"), cx, height / 2 - 100, 0xFFFFFFFF);
         
         // Preview box aligned with hex field
-        int yField = height / 2 - 80 + 55 + 20;
+        int yField = height / 2 - 80 + 55 + 26;
         try {
             String hex = hexField.getValue();
             if (hex.length() == 6) hex = "FF" + hex;
@@ -148,9 +148,12 @@ public class ColorPickerScreen extends Screen {
         } catch (Exception ignored) {}
 
         if (!errorMsg.isEmpty()) {
-            context.text(font, Component.literal("\u00a7c" + errorMsg), cx, yField + 60, 0xFFFFFF);
+            context.centeredText(font, Component.literal("\u00a7c" + errorMsg), cx, yField + 60, 0xFFFFFFFF);
         }
 
         hexField.extractRenderState(context);
     }
+
+    @Override
+    public void onClose() { minecraft.setScreenAndShow(parent); }
 }

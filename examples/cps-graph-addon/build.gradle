@@ -1,0 +1,48 @@
+buildscript {
+    repositories {
+        maven { url = "https://maven.fabricmc.net/" }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    dependencies {
+        classpath "net.fabricmc:fabric-loom:1.19.7"
+    }
+}
+
+// 26.x is not obfuscated, so this is the Loom plugin without remapping.
+apply plugin: 'net.fabricmc.fabric-loom'
+
+base { archivesName = 'cps-graph-addon' }
+
+repositories {
+    // Every mod published on Modrinth can be used as a Maven dependency from here.
+    exclusiveContent {
+        forRepository { maven { url = "https://api.modrinth.com/maven" } }
+        filter { includeGroup "maven.modrinth" }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+    // PvP Tweaks is installed by the player, so the addon only compiles against it.
+    // -Ppvptweaks_jar=/path/to/pvp-tweaks.jar uses a local build instead of Modrinth.
+    if (project.hasProperty('pvptweaks_jar')) {
+        compileOnly files(project.pvptweaks_jar)
+    } else {
+        compileOnly "maven.modrinth:pvptweak:${project.pvptweaks_version}"
+    }
+}
+
+processResources {
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    // Java 21 bytecode loads on every Minecraft version from 1.21.4 on.
+    it.options.release = 21
+}

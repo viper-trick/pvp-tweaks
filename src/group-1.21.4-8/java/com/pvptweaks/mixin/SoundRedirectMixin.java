@@ -1,5 +1,7 @@
 package com.pvptweaks.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+
 import com.pvptweaks.ExplosionTracker;
 import com.pvptweaks.PvpTweaksMod;
 import com.pvptweaks.config.PvpTweaksConfig;
@@ -22,8 +24,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class SoundRedirectMixin {
 
     @Shadow @Mutable protected Sound sound;
-    @Shadow @Mutable protected float volume;
-    @Shadow @Mutable protected float pitch;
 
     @Unique
     private SoundProfile pvptweaks$matchedProfile;
@@ -36,7 +36,9 @@ public abstract class SoundRedirectMixin {
         String path = current.getPath();
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
 
-        if (path.contains("explode") || path.contains("explosion")) {
+        if (path.contains("wind_burst")) {
+            pvptweaks$matchedProfile = cfg.soundWindCharge;
+        } else if (path.contains("explode") || path.contains("explosion")) {
             double x = self.getX(), y = self.getY(), z = self.getZ();
             if      (ExplosionTracker.isNearCrystal(x, y, z)) pvptweaks$matchedProfile = cfg.soundCrystal;
             else if (ExplosionTracker.isNearAnchor(x, y, z))  pvptweaks$matchedProfile = cfg.soundAnchor;
@@ -74,14 +76,6 @@ public abstract class SoundRedirectMixin {
 
         if (pvptweaks$matchedProfile == null || pvptweaks$matchedProfile.isDefault()) return;
 
-        // Apply pitch/volume overrides if they are set (not default 100)
-        if (pvptweaks$matchedProfile.pitchPct != 100) {
-            this.pitch = pvptweaks$matchedProfile.pitchPct / 100.0f;
-        }
-        if (pvptweaks$matchedProfile.volumePct != 100) {
-            this.volume = pvptweaks$matchedProfile.volumePct / 100.0f;
-        }
-
         // Custom mode: absolute file path
         if (pvptweaks$matchedProfile.isCustom()) {
             if (pvptweaks$matchedProfile.customPath == null || pvptweaks$matchedProfile.customPath.isBlank()) return;
@@ -118,17 +112,15 @@ public abstract class SoundRedirectMixin {
         cir.setReturnValue(newSet);
     }
 
-    @Inject(method = "getVolume", at = @At("RETURN"), cancellable = true)
-    private void pvptweaks$overrideVolume(CallbackInfoReturnable<Float> cir) {
-        if (pvptweaks$matchedProfile != null && pvptweaks$matchedProfile.volumePct != 100) {
-            cir.setReturnValue(pvptweaks$matchedProfile.volumePct / 100.0f);
-        }
+    @ModifyReturnValue(method = "getVolume", at = @At("RETURN"))
+    private float pvptweaks$overrideVolume(float original) {
+        if (pvptweaks$matchedProfile == null) return original;
+        return original * (pvptweaks$matchedProfile.volumePct / 100.0f);
     }
 
-    @Inject(method = "getPitch", at = @At("RETURN"), cancellable = true)
-    private void pvptweaks$overridePitch(CallbackInfoReturnable<Float> cir) {
-        if (pvptweaks$matchedProfile != null && pvptweaks$matchedProfile.pitchPct != 100) {
-            cir.setReturnValue(pvptweaks$matchedProfile.pitchPct / 100.0f);
-        }
+    @ModifyReturnValue(method = "getPitch", at = @At("RETURN"))
+    private float pvptweaks$overridePitch(float original) {
+        if (pvptweaks$matchedProfile == null) return original;
+        return original * (pvptweaks$matchedProfile.pitchPct / 100.0f);
     }
 }

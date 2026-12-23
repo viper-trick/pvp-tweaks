@@ -27,7 +27,7 @@ public class DrawContextMixin {
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
         if (!shouldShowBackground(cfg.itemBackgroundMode)) return;
         Item item = stack.getItem();
-        String itemPath = Integer.toString(net.minecraft.core.registries.BuiltInRegistries.ITEM.getId(item));
+        String itemPath = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).toString();
 
         int color = 0;
         boolean drawBg = false;

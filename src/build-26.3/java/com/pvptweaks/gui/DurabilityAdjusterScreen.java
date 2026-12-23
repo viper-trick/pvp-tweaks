@@ -36,15 +36,15 @@ public class DurabilityAdjusterScreen extends Screen {
     protected void init() {
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
         int btnY = height - 35;
-        addRenderableWidget(new ModernButtonWidget(20, btnY, 70, 20, Component.literal("Align: " + cfg.durabilityHudAlign), () -> {
+        addRenderableWidget(new ModernButtonWidget(20, btnY - 23, 70, 20, Component.literal("Align: " + cfg.durabilityHudAlign), () -> {
             cfg.durabilityHudAlign = "vertical".equals(cfg.durabilityHudAlign) ? "horizontal" : "vertical";
             refresh();
         }));
-        addRenderableWidget(new ModernButtonWidget(95, btnY, 70, 20, Component.literal("Frame: " + (cfg.durabilityHudBackground ? "ON" : "OFF")), () -> {
+        addRenderableWidget(new ModernButtonWidget(95, btnY - 23, 70, 20, Component.literal("Frame: " + (cfg.durabilityHudBackground ? "ON" : "OFF")), () -> {
             cfg.durabilityHudBackground = !cfg.durabilityHudBackground;
             refresh();
         }));
-        addRenderableWidget(new ModernButtonWidget(170, btnY, 70, 20, Component.literal("Exact: " + (cfg.durabilityHudShowExact ? "ON" : "OFF")), () -> {
+        addRenderableWidget(new ModernButtonWidget(170, btnY - 23, 70, 20, Component.literal("Exact: " + (cfg.durabilityHudShowExact ? "ON" : "OFF")), () -> {
             cfg.durabilityHudShowExact = !cfg.durabilityHudShowExact;
             refresh();
         }));
@@ -115,8 +115,8 @@ public class DurabilityAdjusterScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         RenderUtils.drawGradientRect(context, 0, 0, width, 40, 0x88000000, 0x00000000);
         RenderUtils.drawGradientRect(context, 0, height - 50, width, 50, 0x00000000, 0x88000000);
-        context.text(font, Component.literal("\u00a7lDURABILITY HUD ADJUSTER"), width / 2, 10, UiPalette.ACCENT_BLUE);
-        context.text(font, Component.literal("Drag to move, arrows for precise nudging"), width / 2, 22, UiPalette.TEXT_SECONDARY);
+        context.centeredText(font, Component.literal("\u00a7lDURABILITY HUD ADJUSTER"), width / 2, 10, UiPalette.ACCENT_BLUE);
+        context.centeredText(font, Component.literal("Drag to move, arrows for precise nudging"), width / 2, 22, UiPalette.TEXT_SECONDARY);
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
         int hudX = (int) (width * (cfg.durabilityHudX / 100.0f));
         int hudY = (int) (height * (cfg.durabilityHudY / 100.0f));

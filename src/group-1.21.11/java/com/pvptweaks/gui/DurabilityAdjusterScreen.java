@@ -36,15 +36,15 @@ public class DurabilityAdjusterScreen extends Screen {
     protected void init() {
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
         int btnY = height - 35;
-        addRenderableWidget(new ModernButtonWidget(20, btnY, 70, 20, (Component)Component.literal("Align: " + cfg.durabilityHudAlign), () -> {
+        addRenderableWidget(new ModernButtonWidget(20, btnY - 23, 70, 20, (Component)Component.literal("Align: " + cfg.durabilityHudAlign), () -> {
             cfg.durabilityHudAlign = "vertical".equals(cfg.durabilityHudAlign) ? "horizontal" : "vertical";
             refresh();
         }));
-        addRenderableWidget(new ModernButtonWidget(95, btnY, 70, 20, (Component)Component.literal("Frame: " + (cfg.durabilityHudBackground ? "ON" : "OFF")), () -> {
+        addRenderableWidget(new ModernButtonWidget(95, btnY - 23, 70, 20, (Component)Component.literal("Frame: " + (cfg.durabilityHudBackground ? "ON" : "OFF")), () -> {
             cfg.durabilityHudBackground = !cfg.durabilityHudBackground;
             refresh();
         }));
-        addRenderableWidget(new ModernButtonWidget(170, btnY, 70, 20, (Component)Component.literal("Exact: " + (cfg.durabilityHudShowExact ? "ON" : "OFF")), () -> {
+        addRenderableWidget(new ModernButtonWidget(170, btnY - 23, 70, 20, (Component)Component.literal("Exact: " + (cfg.durabilityHudShowExact ? "ON" : "OFF")), () -> {
             cfg.durabilityHudShowExact = !cfg.durabilityHudShowExact;
             refresh();
         }));

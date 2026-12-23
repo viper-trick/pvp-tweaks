@@ -38,7 +38,7 @@ public class CpsHudRenderer {
         if (cfg.cpsShadow) {
             context.text(client.font, text, (int)scaledX, (int)scaledY, color);
         } else {
-            context.text(client.font, text, (int)scaledX, (int)scaledY, color);
+            context.text(client.font, text, (int)scaledX, (int)scaledY, color, false);
         }
         matrices.popMatrix();
     }

@@ -84,12 +84,14 @@ public class ItemSearchScreen extends Screen {
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
+    /** Part of the background, so 1.21.4-1.21.5 does not blur it. */
     @Override
-    public void render(GuiGraphics ctx, int mx, int my, float delta) {
+    public void renderBackground(GuiGraphics ctx, int mx, int my, float delta) {
+        super.renderBackground(ctx, mx, my, delta);
         RenderUtils.drawGradientRect(ctx, 0, 0, width, height, UiPalette.GRADIENT_START, UiPalette.GRADIENT_END);
         RenderUtils.drawOutline(ctx, 20, 20, width - 40, height - 40, 1, UiPalette.BORDER);
         
-        ctx.drawCenteredString(font, Component.literal("\u00a7lADD CUSTOM ITEM"), width / 2, 15, UiPalette.ACCENT_BLUE);
+        ctx.drawCenteredString(font, Component.literal("\u00a7lADD CUSTOM ITEM"), width / 2, 9, UiPalette.ACCENT_BLUE);
         ctx.drawCenteredString(font, Component.literal("Click the + button to add an item to " + (forBackgrounds ? "Item Backgrounds" : "Item Sizes")), width / 2, 30, UiPalette.TEXT_SECONDARY);
 
         int maxRows = (height - LIST_Y - 40) / ROW_H;
@@ -123,6 +125,8 @@ public class ItemSearchScreen extends Screen {
         }
 
         ctx.drawString(font, Component.literal("\u00a78" + filtered.size() + " items found"), width / 2 - 150, height - 45, UiPalette.TEXT_SECONDARY);
-        super.render(ctx, mx, my, delta);
     }
+
+    @Override
+    public void onClose() { minecraft.setScreen(originalParent); }
 }

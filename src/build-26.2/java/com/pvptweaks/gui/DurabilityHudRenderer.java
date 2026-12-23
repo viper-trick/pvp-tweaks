@@ -166,12 +166,7 @@ public class DurabilityHudRenderer {
         }
 
         if (ev != null) {
-            SimpleSoundInstance inst = SimpleSoundInstance.forUI(ev, p.pitchPct / 100f);
-            try {
-                java.lang.reflect.Field f = SimpleSoundInstance.class.getSuperclass().getDeclaredField("volume");
-                f.setAccessible(true);
-                f.setFloat(inst, p.volumePct / 100f);
-            } catch (Exception ignored) {}
+            SimpleSoundInstance inst = SimpleSoundInstance.forUI(ev, p.pitchPct / 100f, p.volumePct / 100f);
             mc.getSoundManager().play(inst);
         }
     }

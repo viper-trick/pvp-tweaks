@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 public class SoundSubCategoryScreen extends Screen {
     private final Screen parent;
     private final String category;
+    private int scroll = 0;
 
     public SoundSubCategoryScreen(Screen parent, String category) {
         super(Component.literal(category + " Settings"));
@@ -20,7 +21,7 @@ public class SoundSubCategoryScreen extends Screen {
         this.clearWidgets();
         
         int x = width / 2 - 100;
-        int y = 60;
+        int y = 60 - scroll;
         int spacing = 26;
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
 
@@ -62,6 +63,16 @@ public class SoundSubCategoryScreen extends Screen {
             }));
         }
 
+        int maxScroll = Math.max(0, y + 20 + scroll - (height - 40));
+        if (scroll > maxScroll) {
+            scroll = maxScroll;
+            init();
+            return;
+        }
+        for (var child : java.util.List.copyOf(this.children())) {
+            if (child instanceof net.minecraft.client.gui.components.AbstractWidget w
+                    && (w.getY() < 48 || w.getY() > height - 60)) removeWidget(w);
+        }
         addRenderableWidget(new ModernButtonWidget(width / 2 - 50, height - 35, 100, 20, Component.literal("Back"), () -> {
             PvpTweaksConfig.save();
             minecraft.setScreenAndShow(parent);
@@ -99,5 +110,12 @@ public class SoundSubCategoryScreen extends Screen {
     }
 
     @Override
-    public void onClose() { this.minecraft.setScreenAndShow(parent); }
+    public void onClose() { PvpTweaksConfig.save(); this.minecraft.setScreenAndShow(parent); }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double hx, double vy) {
+        scroll = Math.max(0, scroll - (int)(vy * 15));
+        init();
+        return true;
+    }
 }

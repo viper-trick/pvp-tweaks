@@ -47,11 +47,12 @@ public class ProfileNameScreen extends Screen {
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
+    /** Part of the background, so 1.21.4-1.21.5 does not blur it. */
     @Override
-    public void render(GuiGraphics ctx, int mx, int my, float delta) {
+    public void renderBackground(GuiGraphics ctx, int mx, int my, float delta) {
+        super.renderBackground(ctx, mx, my, delta);
         RenderUtils.drawGradientRect(ctx, 0, 0, width, height, 0xAA101010, 0xCC101010);
         RenderUtils.drawOutline(ctx, width / 2 - 120, height / 2 - 50, 240, 100, 1, UiPalette.BORDER);
         ctx.drawCenteredString(font, Component.literal("\u00a7lSAVE PROFILE"), this.width / 2, this.height / 2 - 40, UiPalette.ACCENT_BLUE);
-        super.render(ctx, mx, my, delta);
     }
 }

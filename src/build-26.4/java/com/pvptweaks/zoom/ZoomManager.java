@@ -8,6 +8,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 public class ZoomManager {
     public static float currentZoomProgress = 1.0f;
     private static boolean isZoomToggled = false;
+    private static long lastUpdate = System.nanoTime();
 
     public static boolean isZooming() {
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
@@ -36,11 +37,14 @@ public class ZoomManager {
         }
     }
 
-    public static float getSmoothZoom(float tickDelta) {
+    public static float getSmoothZoom() {
         float target = isZooming() ? (float) PvpTweaksConfig.get().zoomLevel : 1.0f;
-        
-        // Smoothly interpolate currentZoomProgress towards target
-        currentZoomProgress += (target - currentZoomProgress) * (0.25f * tickDelta);
+
+        // Ease towards the target by elapsed time, so the speed doesn't depend on frame rate
+        long now = System.nanoTime();
+        float seconds = Math.min((now - lastUpdate) / 1_000_000_000f, 0.25f);
+        lastUpdate = now;
+        currentZoomProgress += (target - currentZoomProgress) * (1.0f - (float) Math.exp(-14.0f * seconds));
         if (Math.abs(currentZoomProgress - target) < 0.01f) {
             currentZoomProgress = target;
         }

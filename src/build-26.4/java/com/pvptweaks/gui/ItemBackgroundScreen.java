@@ -79,7 +79,6 @@ public class ItemBackgroundScreen extends Screen {
 
         List<String> customIds = new ArrayList<>(cfg.customItemBackgrounds.keySet());
         for (String id : customIds) {
-            if (y > height - 40) break;
             
             String label = id.contains(":") ? id.substring(id.lastIndexOf(':') + 1) : id;
             if (label.length() > 15) label = label.substring(0, 15) + "...";
@@ -100,6 +99,16 @@ public class ItemBackgroundScreen extends Screen {
             y += spacing;
         }
 
+        int maxScroll = Math.max(0, y + contentScroll - (height - 40));
+        if (contentScroll > maxScroll) {
+            contentScroll = maxScroll;
+            refreshWidgets();
+            return;
+        }
+        for (var child : java.util.List.copyOf(this.children())) {
+            if (child instanceof net.minecraft.client.gui.components.AbstractWidget w
+                    && (w.getY() < 32 || w.getY() > height - 55)) removeWidget(w);
+        }
         addRenderableWidget(new ModernButtonWidget(cx - 75, height - 30, 150, 20, Component.literal("Back"), () -> {
             PvpTweaksConfig.save();
             minecraft.setScreenAndShow(parent);
@@ -119,6 +128,12 @@ public class ItemBackgroundScreen extends Screen {
         int mouseY = context.mouseY();
         float delta = context.partialTicks();
         super.extractRenderState(context);
-        context.text(font, Component.literal("\u00a7lItem Backgrounds"), width / 2, 20, 0xFFFFFF);
+        context.centeredText(font, Component.literal("\u00a7lItem Backgrounds"), width / 2, 20, 0xFFFFFFFF);
+    }
+
+    @Override
+    public void onClose() {
+        PvpTweaksConfig.save();
+        minecraft.setScreenAndShow(parent);
     }
 }

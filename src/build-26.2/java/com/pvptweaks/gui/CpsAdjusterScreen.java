@@ -11,6 +11,7 @@ import org.joml.Matrix3x2fStack;
 public class CpsAdjusterScreen extends Screen {
     private final Screen parent;
     private final PvpTweaksConfig config;
+    private final float oldX, oldY, oldScale;
     private boolean dragging = false;
     private double dragOffsetX, dragOffsetY;
 
@@ -18,6 +19,9 @@ public class CpsAdjusterScreen extends Screen {
         super(Component.literal("CPS Adjuster"));
         this.parent = parent;
         this.config = PvpTweaksConfig.get();
+        this.oldX = config.cpsX;
+        this.oldY = config.cpsY;
+        this.oldScale = config.cpsScale;
     }
 
     @Override
@@ -30,7 +34,7 @@ public class CpsAdjusterScreen extends Screen {
             PvpTweaksConfig.save(); minecraft.setScreenAndShow(parent);
         }));
         addRenderableWidget(new ModernButtonWidget(width / 2 + 45, btnY, 80, 20, Component.literal("Cancel"), () -> {
-            minecraft.setScreenAndShow(parent);
+            onClose();
         }));
     }
 
@@ -38,8 +42,8 @@ public class CpsAdjusterScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         RenderUtils.drawGradientRect(context, 0, 0, width, 40, 0x88000000, 0x00000000);
         RenderUtils.drawGradientRect(context, 0, height - 50, width, 50, 0x00000000, 0x88000000);
-        context.text(font, Component.literal("\u00a7lCPS ADJUSTER"), width / 2, 10, UiPalette.ACCENT_BLUE);
-        context.text(font, Component.literal("Click and drag to move"), width / 2, 22, UiPalette.TEXT_SECONDARY);
+        context.centeredText(font, Component.literal("\u00a7lCPS ADJUSTER"), width / 2, 10, UiPalette.ACCENT_BLUE);
+        context.centeredText(font, Component.literal("Click and drag to move"), width / 2, 22, UiPalette.TEXT_SECONDARY);
         int renderX = (int) (width * (config.cpsX / 100.0f));
         int renderY = (int) (height * (config.cpsY / 100.0f));
         String text = config.cpsShowLabel ? "L: 0  R: 0" : "0 | 0";
@@ -92,4 +96,12 @@ public class CpsAdjusterScreen extends Screen {
     }
 
     @Override public boolean isPauseScreen() { return false; }
+
+    @Override
+    public void onClose() {
+        config.cpsX = oldX;
+        config.cpsY = oldY;
+        config.cpsScale = oldScale;
+        minecraft.setScreenAndShow(parent);
+    }
 }

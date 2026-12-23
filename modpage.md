@@ -70,7 +70,6 @@ Clicking the in-game **"PVP Tweaks"** button opens a dedicated hub screen with i
 * **Fullbright:** Integrated gamma customization screen for clear visibility in dark areas.
 * **Pumpkin Blur:** Toggle the carved pumpkin screen overlay.
 * **Shield Adjuster:** Real-time positioning and rotation tweaking for held shields.
-* **Plants Control:** Client-side rendering controls for tall grass and plants.
 * **Entity & Animation Scaling:**
 * Totem pop animation scale (`0–200%`).
 * End Crystal entity scale (`25–300%`).

@@ -33,13 +33,20 @@ public class CustomSoundManager {
             try {
                 Path src = Paths.get(sourcePath);
                 if (!Files.exists(src)) {
+                    // converted earlier: the original was replaced by its .ogg copy
+                    String n = src.getFileName().toString();
+                    Path converted = PvpTweaksConfig.SOUNDS_DIR.resolve(
+                        safeId(n.contains(".") ? n.substring(0, n.lastIndexOf('.')) : n) + ".ogg");
+                    if (Files.exists(converted)) src = converted;
+                }
+                if (!Files.exists(src)) {
                     PvpTweaksMod.LOGGER.error("[PVP Tweaks] file not found: {}", sourcePath);
                     return null;
                 }
 
                 String filename = src.getFileName().toString();
                 String baseName = filename.contains(".") ? filename.substring(0, filename.lastIndexOf(".")) : filename;
-                String safeId = baseName.toLowerCase().replaceAll("[^a-z0-9_]", "_");
+                String safeId = safeId(baseName);
 
                 Path dest = PvpTweaksConfig.SOUNDS_DIR.resolve(safeId + ".ogg");
                 Files.createDirectories(PvpTweaksConfig.SOUNDS_DIR);
@@ -131,5 +138,12 @@ public class CustomSoundManager {
         return net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.keySet().stream()
             .map(id -> id.getNamespace() + ":" + id.getPath())
             .sorted().collect(java.util.stream.Collectors.toList());
+    }
+
+    /** Resource-safe id for a file name. Non-ASCII names (any non-Latin script) get a hash so they stay distinct. */
+    public static String safeId(String baseName) {
+        String lower = baseName.toLowerCase(java.util.Locale.ROOT);
+        String safe = lower.replaceAll("[^a-z0-9_]", "_");
+        return lower.chars().allMatch(c -> c < 128) ? safe : safe + "_" + Integer.toHexString(lower.hashCode());
     }
 }

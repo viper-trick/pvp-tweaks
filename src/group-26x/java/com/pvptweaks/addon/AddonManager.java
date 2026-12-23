@@ -1,0 +1,180 @@
+package com.pvptweaks.addon;
+
+import com.pvptweaks.api.PvpTweaksAddon;
+import com.pvptweaks.config.PvpTweaksConfig;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.ModContainer;
+import net.fabricmc.loader.api.entrypoint.EntrypointContainer;
+import net.fabricmc.loader.api.metadata.ModMetadata;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/** Finds the installed addons, keeps what they registered and runs their listeners. */
+public final class AddonManager {
+    public static final String ENTRYPOINT = "pvptweaks";
+    static final Logger LOGGER = LoggerFactory.getLogger("pvptweaks");
+
+    private static final List<AddonEntry> ADDONS = new ArrayList<>();
+    private static final List<Consumer<String>> PROFILE_LISTENERS = new ArrayList<>();
+    private static final List<Runnable> TICK_LISTENERS = new ArrayList<>();
+    private static boolean initialized;
+
+    private AddonManager() {}
+
+    /** Called once from the client initializer, after the config is loaded. */
+    public static void init() {
+        if (initialized) return;
+        initialized = true;
+        for (EntrypointContainer<PvpTweaksAddon> container
+                : FabricLoader.getInstance().getEntrypointContainers(ENTRYPOINT, PvpTweaksAddon.class)) {
+            ModMetadata meta = container.getProvider().getMetadata();
+            AddonEntry entry = new AddonEntry(meta.getId(), meta.getName(), meta.getVersion().getFriendlyString(), meta.getDescription());
+            ADDONS.add(entry);
+            try {
+                container.getEntrypoint().register(entry);
+                LOGGER.info("[PVP Tweaks] Loaded addon {} {}", meta.getId(), entry.version);
+            } catch (Throwable t) {
+                entry.clear();
+                entry.error = t.toString();
+                LOGGER.error("[PVP Tweaks] Addon {} failed to register", meta.getId(), t);
+            }
+        }
+        ADDONS.sort((a, b) -> a.name().compareToIgnoreCase(b.name()));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            checkChanges();
+            for (int i = 0; i < TICK_LISTENERS.size(); i++) {
+                Runnable listener = TICK_LISTENERS.get(i);
+                try {
+                    listener.run();
+                } catch (Throwable t) {
+                    TICK_LISTENERS.remove(i--);
+                    LOGGER.error("[PVP Tweaks] Addon tick listener failed and was removed", t);
+                }
+            }
+        });
+    }
+
+    public static List<AddonEntry> addons() {
+        return Collections.unmodifiableList(ADDONS);
+    }
+
+    public static boolean hasAddons() {
+        return !ADDONS.isEmpty();
+    }
+
+    public static boolean isLoaded(String modId) {
+        for (AddonEntry entry : ADDONS) {
+            if (entry.modId.equals(modId)) return entry.error == null;
+        }
+        return false;
+    }
+
+    /** Every HUD element of every working addon. */
+    public static List<HudElementImpl> hudElements() {
+        List<HudElementImpl> all = new ArrayList<>();
+        for (AddonEntry entry : ADDONS) {
+            if (entry.error == null) all.addAll(entry.huds());
+        }
+        return all;
+    }
+
+    public static String modVersion() {
+        return FabricLoader.getInstance().getModContainer("pvptweaks")
+            .map(ModContainer::getMetadata)
+            .map(m -> m.getVersion().getFriendlyString())
+            .orElse("unknown");
+    }
+
+    // ── Storage ───────────────────────────────────────────────────────────
+
+    static String raw(String modId, String key) {
+        Map<String, Map<String, String>> all = PvpTweaksConfig.get().addonSettings;
+        if (all == null) return null;
+        Map<String, String> values = all.get(modId);
+        return values == null ? null : values.get(key);
+    }
+
+    /** Stores a value; {@code null} removes it, so the default applies. */
+    static void store(String modId, String key, String value) {
+        PvpTweaksConfig cfg = PvpTweaksConfig.get();
+        if (cfg.addonSettings == null) cfg.addonSettings = new LinkedHashMap<>();
+        if (value == null) {
+            Map<String, String> values = cfg.addonSettings.get(modId);
+            if (values == null) return;
+            values.remove(key);
+            if (values.isEmpty()) cfg.addonSettings.remove(modId);
+        } else {
+            cfg.addonSettings.computeIfAbsent(modId, k -> new LinkedHashMap<>()).put(key, value);
+        }
+    }
+
+    /** A copy of every addon value, for screens that can be cancelled. */
+    public static Map<String, Map<String, String>> snapshot() {
+        Map<String, Map<String, String>> copy = new LinkedHashMap<>();
+        Map<String, Map<String, String>> all = PvpTweaksConfig.get().addonSettings;
+        if (all != null) all.forEach((mod, values) -> copy.put(mod, new LinkedHashMap<>(values)));
+        return copy;
+    }
+
+    public static void restore(Map<String, Map<String, String>> snapshot) {
+        PvpTweaksConfig.get().addonSettings = snapshot;
+    }
+
+    /** Every value of one addon back to its default (its HUD elements too). */
+    public static void resetAddon(String modId) {
+        Map<String, Map<String, String>> all = PvpTweaksConfig.get().addonSettings;
+        if (all != null) all.remove(modId);
+    }
+
+    // ── Resets and events ─────────────────────────────────────────────────
+
+    /** "Reset to Vanilla": every addon value back to its vanilla value, HUD elements off. */
+    public static void applyVanilla() {
+        PvpTweaksConfig.get().addonSettings = new LinkedHashMap<>();
+        for (AddonEntry entry : ADDONS) {
+            for (SettingImpl<?> setting : entry.settings()) setting.applyVanilla();
+            for (HudElementImpl hud : entry.huds()) hud.applyVanilla();
+        }
+    }
+
+    public static void onTick(Runnable listener) {
+        TICK_LISTENERS.add(java.util.Objects.requireNonNull(listener));
+    }
+
+    public static int textWidth(String text) {
+        return net.minecraft.client.Minecraft.getInstance().font.width(text);
+    }
+
+    public static boolean inWorld() {
+        return net.minecraft.client.Minecraft.getInstance().player != null;
+    }
+
+    public static void onProfileLoaded(Consumer<String> listener) {
+        PROFILE_LISTENERS.add(listener);
+    }
+
+    public static void fireProfileLoaded(String name) {
+        for (Consumer<String> listener : PROFILE_LISTENERS) {
+            try {
+                listener.accept(name);
+            } catch (Throwable t) {
+                LOGGER.error("[PVP Tweaks] Addon profile listener failed", t);
+            }
+        }
+        checkChanges();
+    }
+
+    /** Runs onChange listeners for values changed by profiles, imports and resets. */
+    public static void checkChanges() {
+        for (AddonEntry entry : ADDONS) {
+            for (SettingImpl<?> setting : entry.settings()) setting.checkChanged();
+        }
+    }
+}

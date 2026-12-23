@@ -60,7 +60,8 @@ public class RenderUtils {
     }
 
     public static void drawGradientRect(GuiGraphics context, int x, int y, int width, int height, int startColor, int endColor) {
-        if (startColor == UiPalette.GRADIENT_START) {
+        boolean background = startColor == UiPalette.GRADIENT_START;
+        if (background) {
             if (UiStyle.isMc()) {
                 startColor = 0x90000000;
                 endColor = 0x90000000;
@@ -68,6 +69,10 @@ public class RenderUtils {
                 startColor = 0xE62A1C52;
                 endColor = 0xF0080A18;
             }
+        }
+        if (background) {
+            startColor = UiStyle.background(startColor);
+            endColor = UiStyle.background(endColor);
         }
         context.fillGradient(x, y, x + width, y + height, startColor, endColor);
     }

@@ -232,7 +232,7 @@ public class SoundPickerScreen extends Screen {
         list.render(ctx, mx, my, delta);
         searchField.render(ctx, mx, my, delta);
         
-        ctx.drawCenteredString(font, Component.literal("§l" + label), width / 2, 8, 0xFFFFFF);
+        ctx.drawCenteredString(font, Component.literal("§l" + label), width / 2, 8, 0xFFFFFFFF);
 
         if (tab == 2) {
             ctx.drawCenteredString(font, Component.literal("§7Tip: Place .ogg files in the sounds folder. Native OGGs are recommended for performance."), width / 2, 82, 0xFFFFFFFF);
@@ -278,7 +278,8 @@ public class SoundPickerScreen extends Screen {
                 try {
                     Path dir = PvpTweaksConfig.SOUNDS_DIR;
                     if (Files.exists(dir)) {
-                        Files.list(dir).sorted().forEach(p -> {
+                        try (var stream = Files.list(dir)) {
+                        stream.sorted().forEach(p -> {
                             String fn = p.getFileName().toString();
                             String lowFn = fn.toLowerCase();
                             if (lowFn.endsWith(".ogg") || lowFn.endsWith(".mp3") || lowFn.endsWith(".wav")) {
@@ -287,6 +288,7 @@ public class SoundPickerScreen extends Screen {
                                 all.add(new SoundEntry("§7" + fn + " (unsupported)", "invalid"));
                             }
                         });
+                        }
                     }
                 } catch (IOException ignored) {}
             }

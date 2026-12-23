@@ -169,7 +169,7 @@ public class Mp3Converter {
                 "ffmpeg", "-y", "-i", src.toAbsolutePath().toString(),
                 "-ac", "1", "-ar", "44100", "-f", "wav",
                 destWav.toAbsolutePath().toString()
-            ).redirectErrorStream(true).start();
+            ).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
             p.waitFor();
             return p.exitValue() == 0;
         } catch (Exception e) {

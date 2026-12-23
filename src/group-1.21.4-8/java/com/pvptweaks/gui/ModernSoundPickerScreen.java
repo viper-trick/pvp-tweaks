@@ -65,7 +65,7 @@ public class ModernSoundPickerScreen extends Screen {
         addRenderableWidget(new CustomSliderWidget(width / 2 - 100, pitchY, 160, 20, "Pitch", profile.pitchPct, 0, 200, true, v -> profile.pitchPct = v.intValue()));
         addRenderableWidget(new ModernButtonWidget(width / 2 + 65, pitchY, 20, 20, Component.literal("\u21ba"), () -> {
             profile.pitchPct = 100;
-            init();
+            rebuildWidgets();
         }));
 
         int btnY = height - 36;
@@ -232,10 +232,12 @@ public class ModernSoundPickerScreen extends Screen {
                 try {
                     Path dir = PvpTweaksConfig.SOUNDS_DIR;
                     if (Files.exists(dir)) {
-                        Files.list(dir).sorted().forEach(p -> {
+                        try (var stream = Files.list(dir)) {
+                        stream.sorted().forEach(p -> {
                             String fn = p.getFileName().toString();
                             if (fn.endsWith(".ogg") || fn.endsWith(".mp3") || fn.endsWith(".wav")) all.add(new SoundEntry(fn, p.toAbsolutePath().toString()));
                         });
+                        }
                     }
                 } catch (IOException ignored) {}
             }

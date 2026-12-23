@@ -11,6 +11,7 @@ import org.joml.Matrix3x2fStack;
 public class CpsAdjusterScreen extends Screen {
     private final Screen parent;
     private final PvpTweaksConfig config;
+    private final float oldX, oldY, oldScale;
     private boolean dragging = false;
     private double dragOffsetX, dragOffsetY;
 
@@ -18,6 +19,9 @@ public class CpsAdjusterScreen extends Screen {
         super(Component.literal("CPS Adjuster"));
         this.parent = parent;
         this.config = PvpTweaksConfig.get();
+        this.oldX = config.cpsX;
+        this.oldY = config.cpsY;
+        this.oldScale = config.cpsScale;
     }
 
     @Override
@@ -30,7 +34,7 @@ public class CpsAdjusterScreen extends Screen {
             PvpTweaksConfig.save(); minecraft.setScreen(parent);
         }));
         addRenderableWidget(new ModernButtonWidget(width / 2 + 45, btnY, 80, 20, (Component)Component.literal("Cancel"), () -> {
-            minecraft.setScreen(parent);
+            onClose();
         }));
     }
 
@@ -92,4 +96,12 @@ public class CpsAdjusterScreen extends Screen {
     }
 
     @Override public boolean isPauseScreen() { return false; }
+
+    @Override
+    public void onClose() {
+        config.cpsX = oldX;
+        config.cpsY = oldY;
+        config.cpsScale = oldScale;
+        minecraft.setScreen(parent);
+    }
 }

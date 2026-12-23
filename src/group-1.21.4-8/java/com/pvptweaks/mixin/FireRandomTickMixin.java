@@ -19,7 +19,7 @@ public class FireRandomTickMixin {
             BlockState state, Level world, BlockPos pos, RandomSource random, CallbackInfo ci) {
 
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
-        if ("none".equals(cfg.firePreset) || cfg.fireEntityScalePct == 0) { ci.cancel(); return; }
+        if ("none".equals(cfg.firePreset)) { ci.cancel(); return; }
         float density = cfg.getFireEntityScale();
         if (density <= 0.0f) { ci.cancel(); return; }
         if (density < 1.0f && random.nextFloat() > density) { ci.cancel(); }

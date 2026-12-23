@@ -42,12 +42,11 @@ public class PvpTweaksProfiles {
         }
     }
 
-    /** Capture all current game keybinds. */
+    /** Capture all current game keybinds, including hotbar slots and mod keys. */
     public static Map<String, String> getCurrentKeybinds() {
         Map<String, String> keys = new HashMap<>();
         Minecraft mc = Minecraft.getInstance();
         if (mc == null) return keys;
-
         for (KeyMapping kb : mc.options.keyMappings) {
             keys.put(kb.getName(), kb.saveString());
         }
@@ -59,12 +58,12 @@ public class PvpTweaksProfiles {
         if (keybinds == null || keybinds.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc == null) return;
-
         for (KeyMapping kb : mc.options.keyMappings) {
             String bound = keybinds.get(kb.getName());
-            if (bound != null) {
+            if (bound == null) continue;
+            try {
                 kb.setKey(InputConstants.getKey(bound));
-            }
+            } catch (IllegalArgumentException ignored) {} // unknown key name in a shared string
         }
         KeyMapping.resetMapping();
         mc.options.save();
@@ -130,6 +129,7 @@ public class PvpTweaksProfiles {
             }
 
             PvpTweaksMod.LOGGER.info("[PVP Tweaks] Profile loaded: {}", name);
+            com.pvptweaks.addon.AddonManager.fireProfileLoaded(name);
             return true;
         } catch (Exception e) {
             PvpTweaksMod.LOGGER.error("[PVP Tweaks] Profile load failed: {}", e.getMessage());
@@ -143,13 +143,8 @@ public class PvpTweaksProfiles {
         if (includeConfig) {
             PvpTweaksConfig current = PvpTweaksConfig.get();
             config = GSON.fromJson(GSON.toJson(current), PvpTweaksConfig.class);
-            // Strip sounds
-            config.soundShieldBreak = new SoundProfile();
-            config.soundTotem       = new SoundProfile();
-            config.soundCrystal     = new SoundProfile();
-            config.soundExplosion   = new SoundProfile();
-            config.soundHit         = new SoundProfile();
-            config.soundAnchor      = new SoundProfile();
+            // Strip sounds (they point at local files)
+            resetSounds(config);
         }
 
         Map<String, String> keys = includeKeys ? getCurrentKeybinds() : null;
@@ -170,12 +165,7 @@ public class PvpTweaksProfiles {
             if (applyConfig && pkg.config != null) {
                 // Preserve local sound settings during import
                 PvpTweaksConfig current = PvpTweaksConfig.get();
-                pkg.config.soundShieldBreak = current.soundShieldBreak;
-                pkg.config.soundTotem       = current.soundTotem;
-                pkg.config.soundCrystal     = current.soundCrystal;
-                pkg.config.soundExplosion   = current.soundExplosion;
-                pkg.config.soundHit         = current.soundHit;
-                pkg.config.soundAnchor      = current.soundAnchor;
+                copySounds(current, pkg.config);
                 pkg.config.lastSettingsProfile = importedName;
 
                 PvpTweaksConfig.set(pkg.config);
@@ -304,19 +294,14 @@ public class PvpTweaksProfiles {
 
     /** Reset everything to default values. */
     public static void applyDefault() {
-        // Recreate a fresh instance and save it
-        String defaultJson;
-        try {
-            defaultJson = GSON.toJson(new PvpTweaksConfig());
-        } catch (Exception e) {
-            return;
-        }
-        importJson(defaultJson);
+        PvpTweaksConfig.set(new PvpTweaksConfig());
+        PvpTweaksConfig.save();
     }
 
     /** Reset everything to vanilla Minecraft values. */
     public static void applyVanilla() {
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
+        com.pvptweaks.addon.AddonManager.applyVanilla();
         cfg.swordScalePct = 100;
         cfg.axeScalePct = 100;
         cfg.shieldScalePct = 100;
@@ -375,24 +360,55 @@ public class PvpTweaksProfiles {
 
         cfg.disablePumpkinBlur = false;
         cfg.fullbright = false;
-        cfg.fullbrightGamma = 1.0f; // vanilla default max brightness
-        
-        cfg.soundShieldBreak.mode = "default";
-        cfg.soundDurabilityLow.mode = "default";
-        cfg.soundCrystal.mode = "default";
-        cfg.soundTnt.mode = "default";
-        cfg.soundBed.mode = "default";
-        cfg.soundCreeper.mode = "default";
-        cfg.soundHit.mode = "default";
-        cfg.soundTotem.mode = "default";
-        cfg.soundAnchor.mode = "default";
-        cfg.soundGhast.mode = "default";
-        cfg.soundWindCharge.mode = "default";
-        
+        cfg.fullbrightGamma = 5.0f; // only applies once fullbright is switched on
+
+        cfg.itemScaleGlobalPct = 100;
+        cfg.itemScaleGlobalMode = "off";
+        cfg.itemScaleGlobalLinked.clear();
+        cfg.fireEntityScalePct = 100;
+        cfg.customCrosshairEnabled = false;
+        cfg.hotbarSlotLabelMode = "off";
+        cfg.totemBackgroundEnabled = false;
+        cfg.crystalBackgroundEnabled = false;
+        cfg.itemBackgroundMode = "off";
+        resetSounds(cfg);
+
         PvpTweaksConfig.save();
     }
 
     private static String safeName(String name) {
-        return name.toLowerCase().replaceAll("[^a-z0-9_\\-]", "_");
+        return name.toLowerCase().replaceAll("[^\\p{L}\\p{N}_\\-]", "_");
+    }
+
+    private static void resetSounds(PvpTweaksConfig c) {
+        c.soundShieldBreak = new SoundProfile();
+        c.soundTotem = new SoundProfile();
+        c.soundCrystal = new SoundProfile();
+        c.soundExplosion = new SoundProfile();
+        c.soundHit = new SoundProfile();
+        c.soundAnchor = new SoundProfile();
+        c.soundDurabilityLow = new SoundProfile();
+        c.soundTnt = new SoundProfile();
+        c.soundCreeper = new SoundProfile();
+        c.soundBed = new SoundProfile();
+        c.soundGhast = new SoundProfile();
+        c.soundWindCharge = new SoundProfile();
+        c.extraSounds = new java.util.LinkedHashMap<>();
+    }
+
+    private static void copySounds(PvpTweaksConfig from, PvpTweaksConfig to) {
+        to.soundShieldBreak = from.soundShieldBreak;
+        to.soundTotem = from.soundTotem;
+        to.soundCrystal = from.soundCrystal;
+        to.soundExplosion = from.soundExplosion;
+        to.soundHit = from.soundHit;
+        to.soundAnchor = from.soundAnchor;
+        to.soundDurabilityLow = from.soundDurabilityLow;
+        to.soundTnt = from.soundTnt;
+        to.soundCreeper = from.soundCreeper;
+        to.soundBed = from.soundBed;
+        to.soundGhast = from.soundGhast;
+        to.soundWindCharge = from.soundWindCharge;
+        to.extraSounds = from.extraSounds;
     }
 }

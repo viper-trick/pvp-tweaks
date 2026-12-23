@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 public class SoundSubCategoryScreen extends Screen {
     private final Screen parent;
     private final String category;
+    private int scroll = 0;
 
     public SoundSubCategoryScreen(Screen parent, String category) {
         super(Component.literal(category + " Settings"));
@@ -20,7 +21,7 @@ public class SoundSubCategoryScreen extends Screen {
         this.clearWidgets();
         
         int x = width / 2 - 100;
-        int y = 60;
+        int y = 60 - scroll;
         int spacing = 26;
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
 
@@ -62,6 +63,16 @@ public class SoundSubCategoryScreen extends Screen {
             }));
         }
 
+        int maxScroll = Math.max(0, y + 20 + scroll - (height - 40));
+        if (scroll > maxScroll) {
+            scroll = maxScroll;
+            init();
+            return;
+        }
+        for (var child : java.util.List.copyOf(this.children())) {
+            if (child instanceof net.minecraft.client.gui.components.AbstractWidget w
+                    && (w.getY() < 48 || w.getY() > height - 60)) removeWidget(w);
+        }
         addRenderableWidget(new ModernButtonWidget(width / 2 - 50, height - 35, 100, 20, Component.literal("Back"), () -> minecraft.setScreen(parent)));
     }
 
@@ -84,17 +95,24 @@ public class SoundSubCategoryScreen extends Screen {
         }));
     }
 
+    /** Part of the background, so 1.21.4-1.21.5 does not blur it. */
     @Override
-    public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
+    public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
+        super.renderBackground(context, mouseX, mouseY, delta);
         RenderUtils.drawGradientRect(context, 0, 0, this.width, this.height, UiPalette.GRADIENT_START, UiPalette.GRADIENT_END);
         RenderUtils.drawOutline(context, 20, 20, width - 40, height - 40, 1, UiPalette.BORDER);
         
-        context.drawCenteredString(font, Component.literal("\u00a7l" + category.toUpperCase() + " SOUNDS"), width / 2 - font.width(Component.literal("\u00a7l" + category.toUpperCase() + " SOUNDS")) / 2, 25, UiPalette.ACCENT_BLUE);
-        context.drawCenteredString(font, Component.literal("Customize pitch and advanced sound overrides"), width / 2 - font.width(Component.literal("Customize pitch and advanced sound overrides")) / 2, 38, UiPalette.TEXT_SECONDARY);
-        
-        super.render(context, mouseX, mouseY, delta);
+        context.drawCenteredString(font, Component.literal("\u00a7l" + category.toUpperCase() + " SOUNDS"), width / 2, 25, UiPalette.ACCENT_BLUE);
+        context.drawCenteredString(font, Component.literal("Customize pitch and advanced sound overrides"), width / 2, 38, UiPalette.TEXT_SECONDARY);
     }
 
     @Override
-    public void onClose() { this.minecraft.setScreen(parent); }
+    public void onClose() { PvpTweaksConfig.save(); this.minecraft.setScreen(parent); }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double hx, double vy) {
+        scroll = Math.max(0, scroll - (int)(vy * 15));
+        init();
+        return true;
+    }
 }

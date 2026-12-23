@@ -34,7 +34,7 @@ public class CustomSliderWidget extends AbstractSliderButton {
             return;
         }
         String valStr = formatValueWithColor(val);
-        this.setMessage(Component.literal(prefix + ": " + valStr));
+        this.setMessage(Component.literal(prefix + ": " + valStr).withStyle(style -> style.withColor(UiStyle.text() & 0xFFFFFF)));
     }
 
     private String formatValueWithColor(double val) {
@@ -119,9 +119,9 @@ public class CustomSliderWidget extends AbstractSliderButton {
         }
         if (UiStyle.isColorful()) {
             int x = this.getX(), y = this.getY();
-            int accent = this.active && !forced ? UiStyle.accent : 0xFF555566;
+            int accent = this.active && !forced ? UiStyle.accent() : 0xFF555566;
             context.fill(x, y, x + this.width, y + this.height, 0xFF000000);
-            context.fill(x + 1, y + 1, x + this.width - 1, y + this.height - 1, this.isHovered() ? accent : 0xFF33334A);
+            context.fill(x + 1, y + 1, x + this.width - 1, y + this.height - 1, this.isHovered() ? accent : UiStyle.options.borders ? 0xFF33334A : 0xFF141422);
             context.fill(x + 2, y + 2, x + this.width - 2, y + this.height - 2, 0xFF141422);
             int fill = (int) (this.value * (this.width - 4));
             context.fill(x + 2, y + 2, x + 2 + fill, y + this.height - 2, (accent & 0x00FFFFFF) | 0x99000000);
@@ -158,16 +158,16 @@ public class CustomSliderWidget extends AbstractSliderButton {
         }
 
         RenderUtils.drawRoundedRect(context, this.getX(), this.getY(), this.width, this.height, 8, 0x50000000);
-        RenderUtils.drawRoundedOutline(context, this.getX(), this.getY(), this.width, this.height, 8, 1, 0x30FFFFFF);
+        if (UiStyle.options.borders) RenderUtils.drawRoundedOutline(context, this.getX(), this.getY(), this.width, this.height, 8, 1, 0x30FFFFFF);
         
         int fillWidth = (int) (this.value * this.width);
         if (fillWidth > 0) {
-            RenderUtils.drawRoundedFill(context, this.getX(), this.getY(), this.width, this.height, 8, fillWidth, UiPalette.ACCENT_BLUE & 0x80FFFFFF);
+            RenderUtils.drawRoundedFill(context, this.getX(), this.getY(), this.width, this.height, 8, fillWidth, UiStyle.modernAccent() & 0x80FFFFFF);
         }
         
         // Draw outline when hovered
         if (this.isHovered()) {
-            RenderUtils.drawRoundedOutline(context, this.getX(), this.getY(), this.width, this.height, 8, 1, UiPalette.ACCENT_BLUE);
+            RenderUtils.drawRoundedOutline(context, this.getX(), this.getY(), this.width, this.height, 8, 1, UiStyle.modernAccent());
         }
         
         // Center text message

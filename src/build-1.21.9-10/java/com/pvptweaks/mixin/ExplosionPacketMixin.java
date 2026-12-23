@@ -23,6 +23,12 @@ public class ExplosionPacketMixin {
             return;
         }
         if (radius >= 4.5f) {
+            // Beds and respawn anchors have the same radius; only beds explode in the Nether.
+            var level = net.minecraft.client.Minecraft.getInstance().level;
+            if (level != null && level.dimension() == net.minecraft.world.level.Level.NETHER) {
+                ExplosionTracker.recordOther(c.x, c.y, c.z, ExplosionTracker.OtherType.BED);
+                return;
+            }
             ExplosionTracker.recordAnchor(c.x, c.y, c.z);
             return;
         }
@@ -36,10 +42,10 @@ public class ExplosionPacketMixin {
         //
         // These are approximate. Servers may tweak them; we classify generously.
         ExplosionTracker.OtherType type;
-        if (radius <= 1.6f) {
-            type = ExplosionTracker.OtherType.WIND_CHARGE;
-        } else if (radius <= 1.1f) {
+        if (radius <= 1.1f) {
             type = ExplosionTracker.OtherType.GHAST;
+        } else if (radius <= 1.6f) {
+            type = ExplosionTracker.OtherType.WIND_CHARGE;
         } else if (radius <= 3.5f) {
             type = ExplosionTracker.OtherType.CREEPER;
         } else if (radius <= 4.2f) {

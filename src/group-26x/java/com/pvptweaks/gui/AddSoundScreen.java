@@ -36,7 +36,7 @@ public class AddSoundScreen extends Screen {
         pathField = new EditBox(font, cx - 155, panelY + 30, 310, 20,
                 Component.literal("Drag & drop file, or paste path / URL"));
         pathField.setMaxLength(1024);
-        addWidget(pathField);
+        addRenderableWidget(pathField);
 
         int row1 = panelY + 58;
         // Choose from Files (large, prominent)
@@ -141,6 +141,8 @@ public class AddSoundScreen extends Screen {
     /** Swing JFileChooser - runs in its own daemon thread to avoid EDT/LWJGL conflicts. */
     private String swingPicker() {
         final String[] result = {null};
+        // Swing and the game window deadlock on macOS; osascript is used there
+        if (System.getProperty("os.name", "").toLowerCase().contains("mac")) return null;
         try {
             Thread t = new Thread(() -> {
                 try {
@@ -152,6 +154,7 @@ public class AddSoundScreen extends Screen {
                     fc.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter(
                             "Audio files (*.ogg, *.wav, *.mp3)", "ogg", "wav", "mp3"));
                     fc.setAcceptAllFileFilterUsed(false);
+                    result[0] = ""; // the dialog opened; stays empty if cancelled
                     if (fc.showOpenDialog(null) == javax.swing.JFileChooser.APPROVE_OPTION
                             && fc.getSelectedFile() != null) {
                         result[0] = fc.getSelectedFile().getAbsolutePath();
@@ -160,7 +163,7 @@ public class AddSoundScreen extends Screen {
             }, "PvpTweaks-Swing");
             t.setDaemon(true);
             t.start();
-            t.join(30_000);
+            t.join();
         } catch (Throwable ignored) {}
         return result[0];
     }
@@ -174,7 +177,9 @@ public class AddSoundScreen extends Screen {
                     new java.io.InputStreamReader(p.getInputStream()))) {
                 line = r.readLine();
             }
-            if (p.waitFor() == 0 && line != null && !line.isBlank()) return line.trim();
+            int code = p.waitFor();
+            if (code == 0) return line == null ? "" : line.trim();
+            if (code == 1) return ""; // cancelled by the user
         } catch (Throwable ignored) {}
         return null;
     }
@@ -193,7 +198,9 @@ public class AddSoundScreen extends Screen {
                 Path dest;
                 if (input.startsWith("http://") || input.startsWith("https://")) {
                     URI uri = URI.create(input);
-                    String name = input.substring(input.lastIndexOf('/') + 1);
+                    String path = uri.getPath() == null ? "" : uri.getPath();
+                    String name = path.substring(path.lastIndexOf('/') + 1);
+                    if (name.isEmpty()) name = "sound";
                     if (!name.matches("(?i).*\\.(ogg|wav|mp3)$")) name += ".ogg";
                     dest = PvpTweaksConfig.SOUNDS_DIR.resolve(name);
                     Files.createDirectories(dest.getParent());
@@ -247,26 +254,27 @@ public class AddSoundScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor ctx, int mx, int my, float delta) {
         int cx = width / 2;
-        int panelX = cx - 175, panelY = height / 2 - 95, panelW = 350, panelH = 240;
+        int panelX = cx - 175, panelY = height / 2 - 95, panelW = 350, panelH = 215;
 
         ctx.fill(0, 0, width, height, 0xBB000000);
         RenderUtils.drawRoundedRect(ctx, panelX, panelY, panelW, panelH, 6, 0xFF1A1A2E);
         RenderUtils.drawOutline(ctx, panelX, panelY, panelW, panelH, 1, UiPalette.BORDER);
 
         ctx.centeredText(font,
-                Component.literal("\u00a7b\u00a7lImport Custom Sound"), cx, panelY + 10, 0xFFFFFF);
-        ctx.text(font,
-                Component.literal("\u00a77Path / URL:"), cx - 155, panelY + 15, 0xAAAAAA);
+                Component.literal("\u00a7b\u00a7lImport Custom Sound"), cx, panelY + 7, 0xFFFFFFFF);
 
         ctx.text(font,
                 Component.literal("\u00a7e\u25bc Drag & drop a file here, or use the buttons below"),
-                cx - 155, panelY + 22, 0xFFFF00);
+                cx - 155, panelY + 20, 0xFFFFFF00);
 
         super.extractRenderState(ctx, mx, my, delta);
 
         if (!statusMsg.isEmpty() && System.currentTimeMillis() - statusTime < 5000) {
             ctx.centeredText(font,
-                    Component.literal(statusMsg), cx, height / 2 + 105, 0xFFFFFF);
+                    Component.literal(statusMsg), cx, height / 2 + 105, 0xFFFFFFFF);
         }
     }
+
+    @Override
+    public void onClose() { minecraft.setScreen(parent); }
 }

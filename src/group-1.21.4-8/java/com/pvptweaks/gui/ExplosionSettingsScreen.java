@@ -46,11 +46,12 @@ public class ExplosionSettingsScreen extends Screen {
         addRenderableWidget(new CustomSliderWidget(x, y, 180, 20, label, val, min, max, true, setter));
     }
 
+    /** Part of the background, so 1.21.4-1.21.5 does not blur it. */
     @Override
-    public void render(GuiGraphics ctx, int mx, int my, float delta) {
+    public void renderBackground(GuiGraphics ctx, int mx, int my, float delta) {
+        super.renderBackground(ctx, mx, my, delta);
         RenderUtils.drawGradientRect(ctx, 0, 0, width, height, UiPalette.GRADIENT_START, UiPalette.GRADIENT_END);
         RenderUtils.drawOutline(ctx, 20, 20, width - 40, height - 40, 1, UiPalette.BORDER);
         ctx.drawCenteredString(font, Component.literal("\u00a7lDETAILED EXPLOSION SETTINGS"), width / 2, 25, UiPalette.ACCENT_BLUE);
-        super.render(ctx, mx, my, delta);
     }
 }

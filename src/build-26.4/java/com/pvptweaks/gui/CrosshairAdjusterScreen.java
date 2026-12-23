@@ -19,9 +19,17 @@ public class CrosshairAdjusterScreen extends Screen {
     private long flashUntil = 0;
     private ModernButtonWidget customBtn;
 
+    private final java.util.Map<java.lang.reflect.Field, Object> before = new java.util.HashMap<>();
+
     public CrosshairAdjusterScreen(Screen parent) {
         super(Component.literal("Crosshair Adjuster"));
         this.parent = parent;
+        // remembered so Cancel and Escape can put things back
+        for (java.lang.reflect.Field f : PvpTweaksConfig.class.getFields()) {
+            if (f.getName().startsWith("crosshair") || f.getName().equals("customCrosshairEnabled")) {
+                try { before.put(f, f.get(PvpTweaksConfig.get())); } catch (IllegalAccessException ignored) {}
+            }
+        }
     }
 
     @Override
@@ -193,7 +201,7 @@ public class CrosshairAdjusterScreen extends Screen {
         addTooltipped(cx + 60, bY, 100, btnH,
             "Cancel",
             "Close without saving changes",
-            () -> minecraft.setScreenAndShow(parent));
+            () -> onClose());
     }
 
     private ModernButtonWidget addTooltipped(int x, int y, int w, int h, String label, String tip, Runnable action) {
@@ -246,6 +254,11 @@ public class CrosshairAdjusterScreen extends Screen {
             cfg.crosshairStyle = Integer.parseInt(parts[9]);
             cfg.crosshairDot = Integer.parseInt(parts[10]) != 0;
             cfg.crosshairSplitDistance = Float.parseFloat(parts[11]);
+            if (parts.length > 12) cfg.crosshairOutline = parts[12].equals("1");
+            cfg.crosshairSize = Math.max(0f, Math.min(cfg.crosshairSize, 30f));
+            cfg.crosshairGap = Math.max(-10f, Math.min(cfg.crosshairGap, 30f));
+            cfg.crosshairThickness = Math.max(0f, Math.min(cfg.crosshairThickness, 15f));
+            cfg.crosshairStyle = Math.max(0, Math.min(cfg.crosshairStyle, STYLE_NAMES.length - 1));
             cfg.customCrosshairEnabled = true;
             return true;
         } catch (Exception e) {
@@ -254,11 +267,11 @@ public class CrosshairAdjusterScreen extends Screen {
     }
 
     private static String exportPvpFormat(PvpTweaksConfig cfg) {
-        return String.format("PVP1;%s;%s;%s;%s;%d;%d;%d;%d;%d;%d;%s",
+        return String.format("PVP1;%s;%s;%s;%s;%d;%d;%d;%d;%d;%d;%s;%d",
             fmt(cfg.crosshairSize), fmt(cfg.crosshairGap), fmt(cfg.crosshairThickness),
             fmt(cfg.crosshairOutlineThickness),
             cfg.crosshairRed, cfg.crosshairGreen, cfg.crosshairBlue, cfg.crosshairAlpha,
-            cfg.crosshairStyle, cfg.crosshairDot ? 1 : 0, fmt(cfg.crosshairSplitDistance));
+            cfg.crosshairStyle, cfg.crosshairDot ? 1 : 0, fmt(cfg.crosshairSplitDistance), cfg.crosshairOutline ? 1 : 0);
     }
 
     private static String fmt(float v) {
@@ -273,7 +286,7 @@ public class CrosshairAdjusterScreen extends Screen {
                 codeField.setFocused(false);
                 return true;
             }
-            minecraft.setScreenAndShow(parent);
+            onClose();
             return true;
         }
         return super.keyPressed(input);
@@ -350,5 +363,8 @@ public class CrosshairAdjusterScreen extends Screen {
     }
 
     @Override
-    public void onClose() { minecraft.setScreenAndShow(parent); }
+    public void onClose() {
+        before.forEach((f, v) -> { try { f.set(PvpTweaksConfig.get(), v); } catch (IllegalAccessException ignored) {} });
+        minecraft.setScreenAndShow(parent);
+    }
 }

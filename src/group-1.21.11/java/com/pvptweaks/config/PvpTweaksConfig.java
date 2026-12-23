@@ -159,10 +159,6 @@ public class PvpTweaksConfig {
     public boolean zoomSmoothCamera = true;
     public String zoomManagementMode = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("zoomify") ? "zoomify" : "pvp-tweaks";
 
-    // Plants Control (ported from GRM - client-side only)
-    public boolean plantsControlEnabled = false;
-    public java.util.Set<String> hiddenPlants  = new java.util.HashSet<>();
-    public java.util.Set<String> outlinePlants = new java.util.HashSet<>();
 
 
     // Durability alert
@@ -217,14 +213,10 @@ public class PvpTweaksConfig {
         float global = itemScaleGlobalPct / 100.0f;
 
         // Swords
-        if (item == Items.WOODEN_SWORD || item == Items.STONE_SWORD
-         || item == Items.IRON_SWORD   || item == Items.GOLDEN_SWORD
-         || item == Items.DIAMOND_SWORD || item == Items.NETHERITE_SWORD)
+        if (stack.is(net.minecraft.tags.ItemTags.SWORDS))
             return resolveGlobal("sword", swordScalePct / 100.0f, global);
         // Axes
-        if (item == Items.WOODEN_AXE  || item == Items.STONE_AXE
-         || item == Items.IRON_AXE    || item == Items.GOLDEN_AXE
-         || item == Items.DIAMOND_AXE || item == Items.NETHERITE_AXE)
+        if (stack.is(net.minecraft.tags.ItemTags.AXES))
             return resolveGlobal("axe", axeScalePct / 100.0f, global);
         // Shield
         if (item == Items.SHIELD)
@@ -298,6 +290,10 @@ public class PvpTweaksConfig {
     public java.util.Map<String, String> textureOverrides =
         new java.util.HashMap<>();
 
+    // Settings of PvP Tweaks addons: mod id -> key -> value. See com.pvptweaks.api.
+    public java.util.Map<String, java.util.Map<String, String>> addonSettings =
+        new java.util.LinkedHashMap<>();
+
     public static PvpTweaksConfig get() {
         return useLegacyMenu ? LEGACY_INSTANCE : NEW_INSTANCE;
     }
@@ -313,6 +309,7 @@ public class PvpTweaksConfig {
     private static class Preferences {
         public boolean useLegacyMenu = false;
         public String uiStyle = "modern";
+        public com.pvptweaks.gui.UiStyle.Options ui;
     }
 
     public static void load() {
@@ -324,6 +321,7 @@ public class PvpTweaksConfig {
                 if (prefs != null) {
                     useLegacyMenu = prefs.useLegacyMenu;
                     if (prefs.uiStyle != null) com.pvptweaks.gui.UiStyle.current = prefs.uiStyle;
+                    if (prefs.ui != null) com.pvptweaks.gui.UiStyle.options = prefs.ui;
                 }
             } catch (Exception ignored) {}
         }
@@ -402,6 +400,7 @@ public class PvpTweaksConfig {
             Preferences prefs = new Preferences();
             prefs.useLegacyMenu = useLegacyMenu;
             prefs.uiStyle = com.pvptweaks.gui.UiStyle.current;
+            prefs.ui = com.pvptweaks.gui.UiStyle.options;
             try (Writer w = Files.newBufferedWriter(prefsFile)) {
                 GSON.toJson(prefs, w);
             }
@@ -484,7 +483,11 @@ public class PvpTweaksConfig {
 
         cfg.disablePumpkinBlur = false;
         cfg.fullbright = false;
-        cfg.fullbrightGamma = 1.0f;
+        cfg.fullbrightGamma = 5.0f;
+        cfg.respawnAnchorExplosionPct = 100;
+        cfg.fireEntityScalePct = 100;
+        cfg.totemBackgroundEnabled = false;
+        cfg.crystalBackgroundEnabled = false;
 
 
     }

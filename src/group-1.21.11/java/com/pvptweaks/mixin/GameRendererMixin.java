@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class GameRendererMixin {
     @Inject(method = "getFov", at = @At("RETURN"), cancellable = true)
     private void pvptweaks$modifyFov(Camera camera, float tickDelta, boolean useFovSetting, CallbackInfoReturnable<Float> cir) {
-        float zoom = com.pvptweaks.zoom.ZoomManager.getSmoothZoom(tickDelta);
+        float zoom = com.pvptweaks.zoom.ZoomManager.getSmoothZoom();
         if (zoom > 1.0f) {
             cir.setReturnValue(cir.getReturnValue() / zoom);
         }

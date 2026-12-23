@@ -22,7 +22,7 @@ public class ZoomScreen extends Screen {
     protected void init() {
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
         int cx = width / 2;
-        int y = height / 2 - 90;
+        int y = Math.max(height / 2 - 90, 44); // below the header text
 
         boolean zoomifyInstalled = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("zoomify");
         boolean zoomifyMode = "zoomify".equals(cfg.zoomManagementMode) && zoomifyInstalled;
@@ -157,20 +157,20 @@ public class ZoomScreen extends Screen {
         boolean zoomifyMode = "zoomify".equals(PvpTweaksConfig.get().zoomManagementMode) && zoomifyInstalled;
 
         context.drawCenteredString(font,
-                Component.literal("\u00a7lZoom Settings"), width / 2, 20, 0xFFFFFF);
+                Component.literal("\u00a7lZoom Settings"), width / 2, 8, 0xFFFFFFFF);
 
         if (zoomifyMode) {
             context.drawCenteredString(font,
                     Component.literal("\u00a77Zoomify is managing zoom. PvP Tweaks zoom is OFF."),
-                    width / 2, 38, 0xAAAAAA);
+                    width / 2, 20, 0xFFAAAAAA);
         } else {
             context.drawCenteredString(font,
                     Component.literal("\u00a77Scroll wheel while zooming changes zoom level."),
-                    width / 2, 38, 0xAAAAAA);
+                    width / 2, 20, 0xFFAAAAAA);
             if (zoomifyInstalled) {
                 context.drawCenteredString(font,
                         Component.literal("\u00a76Tip: Disable zoom in Zoomify settings to avoid FOV conflicts."),
-                        width / 2, 50, 0xAAAAAA);
+                        width / 2, 31, 0xFFAAAAAA);
             }
         }
     }

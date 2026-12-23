@@ -49,4 +49,12 @@ public class MouseMixin {
             minecraft.options.smoothCamera = pvptweaks$originalSmoothCameraState;
         }
     }
+
+    @Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
+    private void pvptweaks$onMouseScroll(long window, double horizontal, double vertical, CallbackInfo ci) {
+        if (ZoomManager.isZooming()) {
+            ZoomManager.onMouseScroll(vertical);
+            ci.cancel();
+        }
+    }
 }

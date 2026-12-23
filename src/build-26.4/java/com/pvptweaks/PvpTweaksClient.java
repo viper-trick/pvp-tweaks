@@ -52,6 +52,19 @@ public class PvpTweaksClient implements ClientModInitializer {
             graphics -> com.pvptweaks.gui.LungeHudRenderer.extractRenderState(graphics, graphics.deltaTracker())
         );
 
+        // options.txt must not keep the boosted gamma, the game would reject it on next start
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
+            if (savedGamma >= 0.0) {
+                client.options.gamma().set(savedGamma);
+                savedGamma = -1.0;
+                client.options.save();
+            }
+        });
+
+        // Addons: see com.pvptweaks.api
+        com.pvptweaks.addon.AddonManager.init();
+        com.pvptweaks.addon.AddonHud.register();
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.level == null) return;
             
@@ -80,7 +93,7 @@ public class PvpTweaksClient implements ClientModInitializer {
             if (!gammaUtilsMode) {
                 if (cfg.fullbright) {
                     if (savedGamma < 0.0) savedGamma = gammaOpt.get();
-                    gammaOpt.set((double) cfg.fullbrightGamma);
+                    ((com.pvptweaks.mixin.OptionInstanceAccessor) (Object) gammaOpt).pvptweaks$setRawValue((double) cfg.fullbrightGamma);
                 } else if (savedGamma >= 0.0) {
                     gammaOpt.set(savedGamma);
                     savedGamma = -1.0;

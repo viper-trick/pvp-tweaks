@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "cpsgraph",
+  "version": "${version}",
+  "name": "CPS Graph",
+  "description": "Example PvP Tweaks addon: a HUD graph of your clicks per second.",
+  "authors": [ "viper-trick" ],
+  "license": "GPL-3.0-only",
+  "environment": "client",
+  "entrypoints": {
+    "pvptweaks": [ "com.example.cpsgraph.CpsGraphAddon" ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "pvptweaks": ">=1.9.8-"
+  }
+}
