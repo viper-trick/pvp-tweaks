@@ -21,7 +21,7 @@ public class UiSettingsScreen extends Screen {
         int step = 21;
 
         row(x, y, "Style: " + UiStyle.label(), UiStyle::cycle);
-        reset(x, y, !UiStyle.isModern(), () -> UiStyle.current = UiStyle.MODERN); y += step;
+        reset(x, y, !UiStyle.isMc(), () -> UiStyle.current = UiStyle.MC); y += step;
         row(x, y, "Accent color: " + (o.accentCustom ? "Custom" : "Auto"), () -> o.accentCustom = !o.accentCustom);
         reset(x, y, o.accentCustom, () -> o.accentCustom = false); y += step;
         addRenderableWidget(new ModernButtonWidget(x, y, 176, 20, Component.literal("Pick custom accent..."), () ->
@@ -48,7 +48,7 @@ public class UiSettingsScreen extends Screen {
         reset(x, y, !o.borders && !UiStyle.isMc(), () -> o.borders = true); y += step;
         row(x, y, "Reset all", () -> {
             UiStyle.options = new UiStyle.Options();
-            UiStyle.current = UiStyle.MODERN;
+            UiStyle.current = UiStyle.MC;
         });
 
         // live preview: ordinary widgets, so they follow every setting

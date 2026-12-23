@@ -82,10 +82,11 @@ public class DurabilityHudRenderer {
         int x = (int) (width * (cfg.durabilityHudX / 100.0f));
         int y = (int) (height * (cfg.durabilityHudY / 100.0f));
 
+        HudScale.push(context, x, y, cfg.durabilityHudScalePct / 100.0f);
         int offset = 0;
         for (ItemStack stack : items) {
-            int ix = x;
-            int iy = y;
+            int ix = 0;
+            int iy = 0;
             if ("vertical".equals(cfg.durabilityHudAlign)) iy += offset;
             else ix += offset;
 
@@ -143,6 +144,7 @@ public class DurabilityHudRenderer {
 
             offset += 20;
         }
+        HudScale.pop(context);
     }
 
     private static void playSound(SoundProfile p) {

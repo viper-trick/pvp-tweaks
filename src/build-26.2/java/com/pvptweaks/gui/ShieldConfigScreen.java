@@ -5,11 +5,16 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import org.lwjgl.glfw.GLFW;
 
 public class ShieldConfigScreen extends Screen {
     private final Screen parent;
     private static final int PANEL_W = 220;
+    private static final double DISTANCE = 0.85;
+    private boolean dragging = false;
+    private double dragX, dragY;
+    private int startX, startY;
 
     public ShieldConfigScreen(Screen parent) {
         super(Component.literal("Shield Adjuster"));
@@ -89,9 +94,49 @@ public class ShieldConfigScreen extends Screen {
         RenderUtils.drawGradientRect(ctx, width - PANEL_W, 0, PANEL_W, height, 0xCC101010, 0xCC050505);
         RenderUtils.drawOutline(ctx, width - PANEL_W - 1, 0, 1, height, 1, UiPalette.BORDER);
         ctx.text(font, Component.literal("\u00a7lSHIELD ADJUSTER"), width - PANEL_W + 20, 15, UiPalette.ACCENT_BLUE);
-        ctx.text(font, Component.literal("Live Preview Active"), width - PANEL_W + 20, 27, UiPalette.TEXT_SECONDARY);
+        ctx.text(font, Component.literal("Drag to move, scroll to resize"), width - PANEL_W + 20, 27, UiPalette.TEXT_SECONDARY);
 
         super.extractRenderState(ctx, mx, my, delta);
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
+        if (super.mouseClicked(click, doubled)) return true;
+        if (click.x() >= width - PANEL_W) return false;
+        PvpTweaksConfig cfg = PvpTweaksConfig.get();
+        dragging = true;
+        dragX = click.x();
+        dragY = click.y();
+        startX = cfg.shieldOffsetX;
+        startY = cfg.shieldOffsetY;
+        return true;
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent click, double deltaX, double deltaY) {
+        if (!dragging) return super.mouseDragged(click, deltaX, deltaY);
+        PvpTweaksConfig cfg = PvpTweaksConfig.get();
+        // Offset per screen height at the shield's distance from the camera, so it stays under the cursor.
+        double perPixel = 140.0 * Math.max(0.2, DISTANCE - cfg.shieldOffsetZ / 100.0) / height;
+        cfg.shieldOffsetX = Math.clamp(startX + Math.round((click.x() - dragX) * perPixel), -100, 100);
+        cfg.shieldOffsetY = Math.clamp(startY - Math.round((click.y() - dragY) * perPixel), -100, 100);
+        refresh();
+        return true;
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent click) {
+        dragging = false;
+        return super.mouseReleased(click);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
+        if (vertical == 0) return false;
+        PvpTweaksConfig cfg = PvpTweaksConfig.get();
+        cfg.shieldScalePct = Math.clamp(cfg.shieldScalePct + (vertical > 0 ? 5 : -5), 25, 300);
+        refresh();
+        return true;
     }
 
     @Override

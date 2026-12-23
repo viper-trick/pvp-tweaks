@@ -7,7 +7,7 @@ import net.minecraft.network.chat.MutableComponent;
 public final class UiStyle {
     public static final String MODERN = "modern", MC = "mc", COLORFUL = "colorful";
 
-    public static String current = MODERN;
+    public static String current = MC;
     /** Accent of the category that is open in the hub; sub screens keep it. */
     public static int accent = 0xFFFFC93C;
 

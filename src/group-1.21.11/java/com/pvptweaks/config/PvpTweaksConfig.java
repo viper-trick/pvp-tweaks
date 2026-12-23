@@ -73,7 +73,7 @@ public class PvpTweaksConfig {
 
     // CPS HUD
     public boolean cpsEnabled      = false;
-    public float   cpsX            = 5f;
+    public float   cpsX            = 20f;
     public float   cpsY            = 15f;
     public int     cpsColor        = 0xFFFFFFFF; // White
     public boolean cpsRainbow      = false;
@@ -308,7 +308,7 @@ public class PvpTweaksConfig {
 
     private static class Preferences {
         public boolean useLegacyMenu = false;
-        public String uiStyle = "modern";
+        public String uiStyle = "mc";
         public com.pvptweaks.gui.UiStyle.Options ui;
     }
 
@@ -358,6 +358,7 @@ public class PvpTweaksConfig {
             NEW_INSTANCE.zoomManagementMode = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("zoomify") ? "zoomify" : "pvp-tweaks";
         }
 
+        separateHuds(NEW_INSTANCE);
         // Load legacy menu config
         if (Files.exists(legacyFile)) {
             try (Reader r = Files.newBufferedReader(legacyFile)) {
@@ -387,6 +388,12 @@ public class PvpTweaksConfig {
         if (LEGACY_INSTANCE.zoomManagementMode == null) {
             LEGACY_INSTANCE.zoomManagementMode = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("zoomify") ? "zoomify" : "pvp-tweaks";
         }
+        separateHuds(LEGACY_INSTANCE);
+    }
+
+    /** Up to 1.9.5 the CPS counter started on top of the durability HUD. Positions the player changed are kept. */
+    private static void separateHuds(PvpTweaksConfig c) {
+        if (c.cpsEnabled && c.durabilityHudEnabled && c.cpsX == 5f && c.cpsY == 15f && c.durabilityHudX == 5f && c.durabilityHudY == 5f) c.cpsX = 20f;
     }
 
     public static void save() {

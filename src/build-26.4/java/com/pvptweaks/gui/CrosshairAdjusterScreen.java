@@ -76,7 +76,7 @@ public class CrosshairAdjusterScreen extends Screen {
 
         // ── SLIDERS ──
         var sizeSld = addSlider(cx - 190, 56, 160, "Size", cfg.crosshairSize, 0.0, 30.0, false,
-            v -> cfg.crosshairSize = v.floatValue(), "Arm length in pixels (at 1080p)");
+            v -> cfg.crosshairSize = v.floatValue(), "Arm length in pixels (at 1080p), or use the mouse wheel");
         sizeSld.active = !customOff;
         var sizeReset = addTooltipped(cx - 28, 56, 22, sldH, "↺",
             "Reset Size to default (3.0)",
@@ -277,6 +277,19 @@ public class CrosshairAdjusterScreen extends Screen {
     private static String fmt(float v) {
         if (v == (int) v) return String.valueOf((int) v);
         return String.valueOf(v);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
+        if (vertical == 0) return false;
+        PvpTweaksConfig cfg = PvpTweaksConfig.get();
+        if (!cfg.customCrosshairEnabled) {
+            flashUntil = System.currentTimeMillis() + 600;
+            return true;
+        }
+        cfg.crosshairSize = Math.clamp(Math.round(cfg.crosshairSize * 2 + (vertical > 0 ? 1 : -1)) / 2f, 0f, 30f);
+        init();
+        return true;
     }
 
     @Override

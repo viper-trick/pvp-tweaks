@@ -39,7 +39,7 @@ Client-side Fabric mod for Minecraft 1.21.4 to 26.4.
 Press **Esc** in a world and click **⚔ PVP Tweaks** at the top. You can also set a key for the menu on its **Home** tab.
 
 - **Zoom:** hold **C**, and scroll to zoom further.
-- **Move a HUD element:** open it in the **HUD** tab and drag it where you want.
+- **Move a HUD element:** open it in the **HUD** tab, drag it where you want, and scroll to resize it.
 - **Undo everything:** **Home → Reset to Vanilla**.
 
 ## Addons

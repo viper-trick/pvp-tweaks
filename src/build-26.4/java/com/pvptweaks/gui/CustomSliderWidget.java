@@ -26,9 +26,15 @@ public class CustomSliderWidget extends AbstractSliderButton {
         updateMessage();
     }
 
+    /** Whole numbers are rounded, so 60 is not shown and stored as 59. */
+    private double current() {
+        double val = min + (value * (max - min));
+        return isInt ? Math.round(val) : val;
+    }
+
     @Override
     protected void updateMessage() {
-        double val = min + (value * (max - min));
+        double val = current();
         if (forced) {
             String valStr = isInt ? String.valueOf((int) val) : String.format("%.1f", val);
             this.setMessage(Component.literal("§7" + prefix + ": " + valStr + "% (Forced)"));
@@ -108,7 +114,7 @@ public class CustomSliderWidget extends AbstractSliderButton {
 
     @Override
     protected void applyValue() {
-        double val = min + (value * (max - min));
+        double val = current();
         setter.accept(val);
     }
 

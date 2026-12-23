@@ -51,7 +51,7 @@ Press **Esc** in a world and click **⚔ PVP Tweaks** at the top of the screen. 
 - **Hotbar labels:** show the key or number of each slot
 - **Custom crosshair:** shape, color, size, gap, outline and opacity. You can also paste a **CS2 crosshair code**
 
-Drag the CPS, durability and Lunge displays to wherever you want them. The arrow keys move the Lunge counter one pixel at a time.
+Drag the CPS, durability and Lunge displays to wherever you want them, and scroll to resize them. The arrow keys move the Lunge counter one pixel at a time.
 
 </details>
 

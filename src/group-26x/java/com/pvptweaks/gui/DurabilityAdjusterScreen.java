@@ -24,6 +24,7 @@ public class DurabilityAdjusterScreen extends Screen {
     public DurabilityAdjusterScreen(Screen parent) {
         super(Component.literal("Durability Adjuster"));
         this.parent = parent;
+        if (!PvpTweaksConfig.get().durabilityHudEnabled) sampleItems = createSampleItems(); // nothing else to show
         DurabilityHudRenderer.sampleActive = (sampleItems != null);
     }
 
@@ -60,7 +61,7 @@ public class DurabilityAdjusterScreen extends Screen {
             refresh();
         }));
         addRenderableWidget(new ModernButtonWidget(width - 160, btnY, 70, 20, Component.literal("Reset"), () -> {
-            cfg.durabilityHudX = 5f; cfg.durabilityHudY = 5f;
+            cfg.durabilityHudX = 5f; cfg.durabilityHudY = 5f; cfg.durabilityHudScalePct = 100;
         }));
         addRenderableWidget(new ModernButtonWidget(width - 85, btnY, 70, 20, Component.literal("Done"), () -> {
             PvpTweaksConfig.save(); minecraft.setScreen(parent);
@@ -103,13 +104,18 @@ public class DurabilityAdjusterScreen extends Screen {
     }
 
     private int hudWidth(PvpTweaksConfig cfg) {
-        if ("vertical".equals(cfg.durabilityHudAlign)) return 50;
-        return hudItemCount() * 20;
+        int w = "vertical".equals(cfg.durabilityHudAlign) ? 44 : hudItemCount() * 20 - 4;
+        return w * cfg.durabilityHudScalePct / 100;
     }
 
     private int hudHeight(PvpTweaksConfig cfg) {
-        if ("vertical".equals(cfg.durabilityHudAlign)) return hudItemCount() * 20;
-        return 26;
+        int h = "vertical".equals(cfg.durabilityHudAlign) ? hudItemCount() * 20 - 4 : 16;
+        return h * cfg.durabilityHudScalePct / 100;
+    }
+
+    /** Height of the numbers above the items when they are in a row. */
+    private int hudTop(PvpTweaksConfig cfg) {
+        return "vertical".equals(cfg.durabilityHudAlign) || !cfg.durabilityHudShowExact ? 0 : 10 * cfg.durabilityHudScalePct / 100;
     }
 
     @Override
@@ -117,16 +123,19 @@ public class DurabilityAdjusterScreen extends Screen {
         RenderUtils.drawGradientRect(context, 0, 0, width, 40, 0x88000000, 0x00000000);
         RenderUtils.drawGradientRect(context, 0, height - 50, width, 50, 0x00000000, 0x88000000);
         context.centeredText(font, Component.literal("\u00a7lDURABILITY HUD ADJUSTER"), width / 2, 10, UiPalette.ACCENT_BLUE);
-        context.centeredText(font, Component.literal("Drag to move, arrows for precise nudging"), width / 2, 22, UiPalette.TEXT_SECONDARY);
+        context.centeredText(font, Component.literal("Drag to move, scroll to resize (" + PvpTweaksConfig.get().durabilityHudScalePct + "%), arrows to nudge"), width / 2, 22, UiPalette.TEXT_SECONDARY);
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
         int hudX = (int) (width * (cfg.durabilityHudX / 100.0f));
         int hudY = (int) (height * (cfg.durabilityHudY / 100.0f));
         int hw = hudWidth(cfg);
         int hh = hudHeight(cfg);
-        if (dragging) RenderUtils.drawOutline(context, hudX - 5, hudY - 5, hw + 10, hh + 10, 1, UiPalette.ACCENT_BLUE);
+        int top = hudTop(cfg);
+        RenderUtils.drawOutline(context, hudX - 5, hudY - top - 5, hw + 10, hh + top + 10, 1, dragging ? UiPalette.ACCENT_BLUE : 0x80FFFFFF);
 
         if (sampleItems != null) {
-            renderSampleItems(context, hudX, hudY, cfg);
+            HudScale.push(context, hudX, hudY, cfg.durabilityHudScalePct / 100.0f);
+            renderSampleItems(context, 0, 0, cfg);
+            HudScale.pop(context);
         }
 
         super.extractRenderState(context, mouseX, mouseY, delta);
@@ -178,18 +187,19 @@ public class DurabilityAdjusterScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
+        if (super.mouseClicked(click, doubled)) return true; // buttons first
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
         int hudX = (int) (width * (cfg.durabilityHudX / 100.0f));
         int hudY = (int) (height * (cfg.durabilityHudY / 100.0f));
         int hw = hudWidth(cfg);
         int hh = hudHeight(cfg);
-        if (click.x() >= hudX - 10 && click.x() <= hudX + hw + 10 && click.y() >= hudY - 10 && click.y() <= hudY + hh + 10) {
+        if (click.x() >= hudX - 10 && click.x() <= hudX + hw + 10 && click.y() >= hudY - hudTop(cfg) - 10 && click.y() <= hudY + hh + 10) {
             dragging = true;
             dragOffsetX = click.x() - hudX;
             dragOffsetY = click.y() - hudY;
             return true;
         }
-        return super.mouseClicked(click, doubled);
+        return false;
     }
 
     @Override
@@ -201,6 +211,14 @@ public class DurabilityAdjusterScreen extends Screen {
             return true;
         }
         return super.mouseDragged(click, deltaX, deltaY);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
+        if (vertical == 0) return false;
+        PvpTweaksConfig cfg = PvpTweaksConfig.get();
+        cfg.durabilityHudScalePct = Math.clamp(cfg.durabilityHudScalePct + (vertical > 0 ? 10 : -10), 50, 300);
+        return true;
     }
 
     @Override

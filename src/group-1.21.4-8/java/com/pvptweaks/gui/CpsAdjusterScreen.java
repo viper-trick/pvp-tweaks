@@ -27,7 +27,7 @@ public class CpsAdjusterScreen extends Screen {
     protected void init() {
         int btnY = height - 35;
         addRenderableWidget(new ModernButtonWidget(width / 2 - 125, btnY, 80, 20, (Component)Component.literal("Reset"), () -> {
-            config.cpsX = 5f; config.cpsY = 15f; config.cpsScale = 1.0f;
+            config.cpsX = 20f; config.cpsY = 15f; config.cpsScale = 1.0f;
         }));
         addRenderableWidget(new ModernButtonWidget(width / 2 - 40, btnY, 80, 20, (Component)Component.literal("Save"), () -> {
             PvpTweaksConfig.save(); minecraft.setScreen(parent);
@@ -42,7 +42,7 @@ public class CpsAdjusterScreen extends Screen {
         RenderUtils.drawGradientRect(context, 0, 0, width, 40, 0x88000000, 0x00000000);
         RenderUtils.drawGradientRect(context, 0, height - 50, width, 50, 0x00000000, 0x88000000);
         context.drawCenteredString(font, Component.literal("\u00a7lCPS ADJUSTER"), width / 2, 10, UiPalette.ACCENT_BLUE);
-        context.drawCenteredString(font, Component.literal("Click and drag to move"), width / 2, 22, UiPalette.TEXT_SECONDARY);
+        context.drawCenteredString(font, Component.literal("Drag to move, scroll to resize (" + Math.round(config.cpsScale * 100) + "%)"), width / 2, 22, UiPalette.TEXT_SECONDARY);
         int renderX = (int) (width * (config.cpsX / 100.0f));
         int renderY = (int) (height * (config.cpsY / 100.0f));
         String text = config.cpsShowLabel ? "L: 0  R: 0" : "0 | 0";
@@ -51,27 +51,26 @@ public class CpsAdjusterScreen extends Screen {
         matrices.scale((float)config.cpsScale, (float)config.cpsScale, 1.0f);
         int color = config.cpsRainbow ? CpsHudRenderer.getRainbowColor() : config.cpsColor;
         context.drawString(font, text, (int)(renderX / config.cpsScale), (int)(renderY / config.cpsScale), color);
-        if (dragging) {
-            int w = font.width(text);
-            RenderUtils.drawOutline(context, (int)(renderX / config.cpsScale) - 2, (int)(renderY / config.cpsScale) - 2, w + 4, 12, 1, UiPalette.ACCENT_BLUE);
-        }
+        int w = font.width(text);
+        RenderUtils.drawOutline(context, (int)(renderX / config.cpsScale) - 2, (int)(renderY / config.cpsScale) - 2, w + 4, 12, 1, dragging ? UiPalette.ACCENT_BLUE : 0x80FFFFFF);
         matrices.popPose();
         super.render(context, mouseX, mouseY, delta);
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (super.mouseClicked(mouseX, mouseY, button)) return true; // buttons first
         int renderX = (int) (width * (config.cpsX / 100.0f));
         int renderY = (int) (height * (config.cpsY / 100.0f));
         int w = (int) (font.width(config.cpsShowLabel ? "L: 0  R: 0" : "0 | 0") * config.cpsScale);
         int h = (int) (10 * config.cpsScale);
-        if (mouseX >= renderX && mouseX <= renderX + w && mouseY >= renderY && mouseY <= renderY + h) {
+        if (mouseX >= renderX - 4 && mouseX <= renderX + w + 4 && mouseY >= renderY - 4 && mouseY <= renderY + h + 4) {
             this.dragging = true;
             this.dragOffsetX = mouseX - renderX;
             this.dragOffsetY = mouseY - renderY;
             return true;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return false;
     }
 
     @Override
@@ -84,6 +83,13 @@ public class CpsAdjusterScreen extends Screen {
             return true;
         }
         return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
+        if (vertical == 0) return false;
+        config.cpsScale = Math.clamp(Math.round(config.cpsScale * 10 + (vertical > 0 ? 1 : -1)) / 10f, 0.5f, 3f);
+        return true;
     }
 
     @Override

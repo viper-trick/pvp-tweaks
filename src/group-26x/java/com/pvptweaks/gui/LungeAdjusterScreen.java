@@ -8,7 +8,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
-/** Drag the counter to move it (arrow keys nudge it by one pixel); the slider changes its size. */
+/** Drag the counter to move it (arrow keys nudge it by one pixel); the slider and the mouse wheel change its size. */
 public class LungeAdjusterScreen extends Screen {
     private static final String SAMPLE = "5";
 
@@ -57,7 +57,7 @@ public class LungeAdjusterScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         context.centeredText(font, Component.literal("\u00a7lLUNGE COUNTER ADJUSTER"), width / 2, 10, UiPalette.ACCENT_BLUE);
-        context.centeredText(font, Component.literal("Drag to move, arrows for precise nudging"), width / 2, 24, UiPalette.TEXT_SECONDARY);
+        context.centeredText(font, Component.literal("Drag to move, scroll to resize, arrows to nudge"), width / 2, 24, UiPalette.TEXT_SECONDARY);
         LungeHudRenderer.Box box = box();
         LungeHudRenderer.draw(context, minecraft, config, box, LungeHudRenderer.sampleIcon(), SAMPLE, 0xFF55FF55);
         RenderUtils.drawOutline(context, box.x() - 2, box.y() - 2, box.width() + 4, box.height() + 4, 1, UiPalette.ACCENT_BLUE);
@@ -69,8 +69,8 @@ public class LungeAdjusterScreen extends Screen {
         // Widgets first, so the counter can never block the buttons.
         if (super.mouseClicked(click, doubled)) return true;
         LungeHudRenderer.Box box = box();
-        if (click.x() >= box.x() && click.x() <= box.x() + box.width()
-                && click.y() >= box.y() && click.y() <= box.y() + box.height()) {
+        if (click.x() >= box.x() - 4 && click.x() <= box.x() + box.width() + 4
+                && click.y() >= box.y() - 4 && click.y() <= box.y() + box.height() + 4) {
             dragging = true;
             dragOffsetX = click.x() - box.x();
             dragOffsetY = click.y() - box.y();
@@ -107,6 +107,15 @@ public class LungeAdjusterScreen extends Screen {
         config.lungeCounterCustomPos = true;
         config.lungeCounterX = (float) (Math.max(0, box.x() + dx) * 100.0 / width);
         config.lungeCounterY = (float) (Math.max(0, box.y() + dy) * 100.0 / height);
+        return true;
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
+        if (vertical == 0) return false;
+        config.lungeCounterScalePct = Math.clamp(config.lungeCounterScalePct + (vertical > 0 ? 10 : -10), 50, 300);
+        clearWidgets(); // the slider shows the new size
+        init();
         return true;
     }
 
