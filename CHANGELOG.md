@@ -6,9 +6,11 @@
 - **Adjusters**: drag with the mouse and scroll to resize, for the CPS counter, Durability HUD, Lunge counter and shield. Scrolling in the crosshair adjuster changes its size
 
 ### Changed
+- **Color picker**: a color square with hue and opacity bars, next to the hex code and ready colors
 - **MC like** is now the default UI style. If you already ran 1.9.8, your saved style is kept; change it in the UI settings
 
 ### Fixed
+- Saving a custom accent or an addon color did not close the color picker
 - The Durability HUD size setting had no effect
 - Four-digit numbers in the horizontal Durability HUD touched the number next to them
 - The CPS counter started on top of the Durability HUD

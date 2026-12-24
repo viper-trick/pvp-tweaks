@@ -25,7 +25,7 @@ public class UiSettingsScreen extends Screen {
         row(x, y, "Accent color: " + (o.accentCustom ? "Custom" : "Auto"), () -> o.accentCustom = !o.accentCustom);
         reset(x, y, o.accentCustom, () -> o.accentCustom = false); y += step;
         addRenderableWidget(new ModernButtonWidget(x, y, 176, 20, Component.literal("Pick custom accent..."), () ->
-            minecraft.setScreenAndShow(new ColorPickerScreen(this, o.accentColor, color -> {
+            minecraft.setScreenAndShow(new ColorPickerScreen(this, o.accentColor, false, color -> {
                 o.accentColor = color | 0xFF000000;
                 o.accentCustom = true;
                 PvpTweaksConfig.save();
