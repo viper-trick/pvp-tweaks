@@ -1,3 +1,10 @@
+## 1.9.10
+
+Only for Minecraft 1.21.4-1.21.5.
+
+### Fixed
+- 1.21.5: rotating the shield crashed the game
+
 ## 1.9.9
 
 ### Added
