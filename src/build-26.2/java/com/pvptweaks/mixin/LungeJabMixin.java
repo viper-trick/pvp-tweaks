@@ -6,7 +6,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.component.PiercingWeapon;
-import net.minecraft.world.item.component.SwingAnimation;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -16,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class LungeJabMixin {
     /** A spear jab. Same conditions as vanilla's lunge.json + Player#lungeForwardMaybe. */
     @Inject(method = "piercingAttack", at = @At("HEAD"))
-    private void pvptweaks$onJab(SwingAnimation swing, PiercingWeapon weapon, CallbackInfo ci) {
+    private void pvptweaks$onJab(PiercingWeapon weapon, CallbackInfo ci) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null || player.getAbilities().invulnerable) return;
         if (player.isPassenger() || player.isFallFlying() || player.isInWater()) return;

@@ -28,40 +28,44 @@ subprojects {
     }
 
     def mcVer = project.findProperty('minecraft_version') ?: '1.21.4'
-    def sharedDir
-    if (mcVer.startsWith('26.')) {
-        sharedDir = "${rootProject.projectDir}/src/group-26x/java"
+    // Later folders replace files of earlier ones; the version's own java folder comes last
+    def sharedDirs
+    if (mcVer == '26.1') {
+        sharedDirs = ['group-26x']
+    } else if (mcVer.startsWith('26.')) {
+        sharedDirs = ['group-26x', 'group-26.2-4']
     } else {
         def parts = mcVer.split('\\.') as List
         def patch = parts.size() > 2 ? Integer.parseInt(parts[2]) : 0
         // Group: 1.21.11+ uses Identifier/newer API; 1.21.4-10 uses ResourceLocation/older API
         if (patch >= 11) {
-            sharedDir = "${rootProject.projectDir}/src/group-1.21.11/java"
+            sharedDirs = ['group-1.21.11']
         } else {
-            sharedDir = "${rootProject.projectDir}/src/group-1.21.4-8/java"
+            sharedDirs = ['group-1.21.4-8']
         }
     }
 
+    sharedDirs = sharedDirs.collect { rootProject.file("src/$it/java") }
+
     def projJava = file("$projectDir/java")
-    def hasOverrides = projJava.exists() && !fileTree(projJava).matching { include "**/*.java" }.isEmpty()
+    def needsMerge = sharedDirs.size() > 1 || projJava.exists() && !fileTree(projJava).matching { include "**/*.java" }.isEmpty()
     def mergedJava = file("${buildDir}/mergedJava")
 
     tasks.register('mergeSharedJava') {
-        onlyIf { hasOverrides }
+        onlyIf { needsMerge }
         doLast {
             delete mergedJava
-            copy { from file(sharedDir) into mergedJava }
-            copy { from projJava into mergedJava }
+            (sharedDirs + projJava).each { dir -> copy { from dir into mergedJava } }
         }
     }
 
     sourceSets {
         main {
-            if (hasOverrides) {
+            if (needsMerge) {
                 java.srcDirs = [mergedJava]
                 tasks.named('compileJava').configure { dependsOn 'mergeSharedJava' }
             } else {
-                java.srcDirs = [projJava, file(sharedDir)]
+                java.srcDirs = [projJava] + sharedDirs
             }
             // Build-specific resources first, shared resources (icon, fire models) last
             resources.srcDirs = ["$projectDir/resources", "${rootProject.projectDir}/src/shared-resources"]
