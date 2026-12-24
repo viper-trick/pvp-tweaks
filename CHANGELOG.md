@@ -1,6 +1,8 @@
 ## 1.9.9
 
 ### Added
+- **Inventory HUD**: a compact view of what is in your inventory while you play, or the full grid. It warns you when you run low on totems or have none in your hand
+- **Fight HUD**: the reach of your last hit, your combo, and a summary after each fight with hits, best combo and totems used
 - **Adjusters**: drag with the mouse and scroll to resize, for the CPS counter, Durability HUD, Lunge counter and shield. Scrolling in the crosshair adjuster changes its size
 
 ### Changed

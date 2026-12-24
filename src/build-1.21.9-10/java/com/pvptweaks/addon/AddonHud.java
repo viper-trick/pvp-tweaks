@@ -32,13 +32,12 @@ public final class AddonHud {
     }
 
     public static void render(GuiGraphics graphics) {
-        if (!AddonManager.hasAddons()) return;
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || hudHidden(client)) return;
         if (screen(client) instanceof AddonHudScreen) return; // it draws its own preview
         int sw = client.getWindow().getGuiScaledWidth();
         int sh = client.getWindow().getGuiScaledHeight();
-        for (HudElementImpl element : AddonManager.hudElements()) {
+        for (HudElementImpl element : AddonManager.drawnElements()) {
             if (element.failed || !element.isEnabled() || !element.visibleNow()) continue;
             draw(graphics, element, element.box(sw, sh), false);
         }
@@ -63,7 +62,16 @@ public final class AddonHud {
         }
     }
 
-    static ItemStack stack(String id) {
+    /** Draws a stack with its durability bar, and {@code count} in place of its own count (null for none). */
+    public static void drawStack(HudCanvas canvas, ItemStack stack, int x, int y, String count) {
+        if (stack.isEmpty()) return;
+        GuiGraphics graphics = (GuiGraphics) canvas.graphics();
+        graphics.renderItem(stack, x, y);
+        graphics.renderItemDecorations(Minecraft.getInstance().font, stack, x, y, count == null ? "" : count);
+    }
+
+    /** The item with this id, or an empty stack when it is unknown or items are not ready yet. */
+    public static ItemStack stack(String id) {
         ItemStack cached = ITEMS.get(id);
         if (cached != null) return cached;
         try {

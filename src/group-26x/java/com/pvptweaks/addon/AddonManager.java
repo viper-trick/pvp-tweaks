@@ -25,6 +25,9 @@ public final class AddonManager {
     private static final List<Consumer<String>> PROFILE_LISTENERS = new ArrayList<>();
     private static final List<Runnable> TICK_LISTENERS = new ArrayList<>();
     private static boolean initialized;
+    /** The mod's own pages. They use the addon API too, but are opened from the HUD tab. */
+    private static final AddonEntry FIGHT = new AddonEntry("pvptweaks.fight", "Fight HUD", modVersion(), "");
+    private static final AddonEntry INVENTORY = new AddonEntry("pvptweaks.inventory", "Inventory HUD", modVersion(), "");
 
     private AddonManager() {}
 
@@ -32,6 +35,8 @@ public final class AddonManager {
     public static void init() {
         if (initialized) return;
         initialized = true;
+        com.pvptweaks.fight.FightHud.register(FIGHT);
+        com.pvptweaks.fight.InventoryHud.register(INVENTORY);
         for (EntrypointContainer<PvpTweaksAddon> container
                 : FabricLoader.getInstance().getEntrypointContainers(ENTRYPOINT, PvpTweaksAddon.class)) {
             ModMetadata meta = container.getProvider().getMetadata();
@@ -65,6 +70,14 @@ public final class AddonManager {
         return Collections.unmodifiableList(ADDONS);
     }
 
+    public static AddonEntry fightPage() {
+        return FIGHT;
+    }
+
+    public static AddonEntry inventoryPage() {
+        return INVENTORY;
+    }
+
     public static boolean hasAddons() {
         return !ADDONS.isEmpty();
     }
@@ -74,6 +87,24 @@ public final class AddonManager {
             if (entry.modId.equals(modId)) return entry.error == null;
         }
         return false;
+    }
+
+    /** The mod's own pages and every addon. */
+    private static List<AddonEntry> pages() {
+        List<AddonEntry> all = new ArrayList<>();
+        all.add(FIGHT);
+        all.add(INVENTORY);
+        all.addAll(ADDONS);
+        return all;
+    }
+
+    /** Everything drawn on the HUD: the mod's own first, then the addons. */
+    static List<HudElementImpl> drawnElements() {
+        List<HudElementImpl> all = new ArrayList<>();
+        all.addAll(FIGHT.huds());
+        all.addAll(INVENTORY.huds());
+        all.addAll(hudElements());
+        return all;
     }
 
     /** Every HUD element of every working addon. */
@@ -138,7 +169,7 @@ public final class AddonManager {
     /** "Reset to Vanilla": every addon value back to its vanilla value, HUD elements off. */
     public static void applyVanilla() {
         PvpTweaksConfig.get().addonSettings = new LinkedHashMap<>();
-        for (AddonEntry entry : ADDONS) {
+        for (AddonEntry entry : pages()) {
             for (SettingImpl<?> setting : entry.settings()) setting.applyVanilla();
             for (HudElementImpl hud : entry.huds()) hud.applyVanilla();
         }
@@ -173,7 +204,7 @@ public final class AddonManager {
 
     /** Runs onChange listeners for values changed by profiles, imports and resets. */
     public static void checkChanges() {
-        for (AddonEntry entry : ADDONS) {
+        for (AddonEntry entry : pages()) {
             for (SettingImpl<?> setting : entry.settings()) setting.checkChanged();
         }
     }

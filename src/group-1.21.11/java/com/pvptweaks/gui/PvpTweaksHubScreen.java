@@ -218,6 +218,12 @@ public class PvpTweaksHubScreen extends Screen {
                 "Show how many spear lunges your hunger still allows", () -> minecraft.setScreen(new LungeScreen(this))); y += spacing;
             addTooltipped(x, y, bw, 20, "\u2764 Durability HUD...",
                 "Open durability HUD settings", () -> minecraft.setScreen(new DurabilityScreen(this))); y += spacing;
+            addTooltipped(x, y, bw, 20, "\u25a6 Inventory HUD...",
+                "Your inventory on the screen, with a warning when totems run low", () -> minecraft.setScreen(
+                    new com.pvptweaks.addon.AddonSettingsScreen(this, com.pvptweaks.addon.AddonManager.inventoryPage()))); y += spacing;
+            addTooltipped(x, y, bw, 20, "\u2694 Fight HUD...",
+                "Reach, combo and a summary after each fight", () -> minecraft.setScreen(
+                    new com.pvptweaks.addon.AddonSettingsScreen(this, com.pvptweaks.addon.AddonManager.fightPage()))); y += spacing;
             addTooltipped(x, y, bw, 20, "\ud83d\udd0d Item Background...",
                 "Configure item background rendering in inventory", () -> minecraft.setScreen(new ItemBackgroundScreen(this))); y += spacing;
             addTooltipped(x, y, bw, 20, "\u271c Crosshair...",

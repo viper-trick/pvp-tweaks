@@ -47,11 +47,13 @@ Press **Esc** in a world and click **⚔ PVP Tweaks** at the top of the screen. 
 - **CPS counter** for left and right clicks
 - **Armor and item durability**, which blinks and plays a sound of your choice when something is about to break
 - **Lunge counter** (1.21.11 and newer): how many spear lunges your hunger and saturation still allow
+- **Inventory:** a compact view of what you carry, with a warning when you run low on totems
+- **Fights:** reach of your last hit, your combo, and a summary after each fight
 - **Item backgrounds:** a color behind totems, crystals or any item you add, so you find them faster
 - **Hotbar labels:** show the key or number of each slot
 - **Custom crosshair:** shape, color, size, gap, outline and opacity. You can also paste a **CS2 crosshair code**
 
-Drag the CPS, durability and Lunge displays to wherever you want them, and scroll to resize them. The arrow keys move the Lunge counter one pixel at a time.
+Drag any of these displays to wherever you want them, and scroll to resize them. The arrow keys move the Lunge counter one pixel at a time.
 
 </details>
 

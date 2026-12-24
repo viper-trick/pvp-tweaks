@@ -13,6 +13,7 @@
     "LivingEntityShieldMixin",
     "PlayerUseItemMixin",
     "TotemPopMixin",
+    "FightMixin",
     "EndCrystalEntityRendererMixin",
     "ExplosionPacketMixin",
     "FireBlockRenderMixin",
