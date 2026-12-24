@@ -6,7 +6,7 @@
 - **Adjusters**: drag with the mouse and scroll to resize, for the CPS counter, Durability HUD, Lunge counter and shield. Scrolling in the crosshair adjuster changes its size
 
 ### Changed
-- **Color picker**: a color square with hue and opacity bars, next to the hex code and ready colors
+- **Color picker**: a color square with hue and opacity bars, next to the hex code and ready colors. The crosshair uses it too, instead of separate red, green and blue sliders, and its preview is larger
 - **MC like** is now the default UI style. If you already ran 1.9.8, your saved style is kept; change it in the UI settings
 
 ### Fixed

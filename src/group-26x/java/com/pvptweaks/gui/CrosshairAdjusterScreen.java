@@ -18,6 +18,7 @@ public class CrosshairAdjusterScreen extends Screen {
     private final java.util.IdentityHashMap<AbstractWidget, String> tooltips = new java.util.IdentityHashMap<>();
     private long flashUntil = 0;
     private ModernButtonWidget customBtn;
+    private ModernButtonWidget colorBtn;
 
     private final java.util.Map<java.lang.reflect.Field, Object> before = new java.util.HashMap<>();
 
@@ -122,19 +123,31 @@ public class CrosshairAdjusterScreen extends Screen {
             if (customOff) outlineReset.setOnDisabledClick(flashCustom);
         }
 
-        // RIGHT Column (Colors)
-        var redSld = addSlider(cx + 5, 56, 185, "Red", cfg.crosshairRed, 0, 255, true,
-            v -> cfg.crosshairRed = v.intValue(), "Red color component (0\u2013255)");
-        redSld.active = !customOff;
-        var greenSld = addSlider(cx + 5, 78, 185, "Green", cfg.crosshairGreen, 0, 255, true,
-            v -> cfg.crosshairGreen = v.intValue(), "Green color component (0\u2013255)");
-        greenSld.active = !customOff;
-        var blueSld = addSlider(cx + 5, 100, 185, "Blue", cfg.crosshairBlue, 0, 255, true,
-            v -> cfg.crosshairBlue = v.intValue(), "Blue color component (0\u2013255)");
-        blueSld.active = !customOff;
-        var alphaSld = addSlider(cx + 5, 122, 185, "Alpha", cfg.crosshairAlpha, 0, 255, true,
-            v -> cfg.crosshairAlpha = v.intValue(), "Opacity (255 = fully opaque)");
-        alphaSld.active = !customOff;
+        // RIGHT Column (color, with the preview below it)
+        colorBtn = addTooltipped(cx + 5, 56, 160, btnH, "Color",
+            "Pick the color and opacity",
+            () -> minecraft.setScreen(new ColorPickerScreen(this, color(cfg), picked -> {
+                cfg.crosshairAlpha = picked >>> 24;
+                cfg.crosshairRed = picked >> 16 & 255;
+                cfg.crosshairGreen = picked >> 8 & 255;
+                cfg.crosshairBlue = picked & 255;
+                importStatus = "";
+            })));
+        colorBtn.active = !customOff;
+        var colorReset = addTooltipped(cx + 168, 56, 22, btnH, "↺",
+            "Reset Color to default (green)",
+            () -> {
+                cfg.crosshairRed = 0;
+                cfg.crosshairGreen = 255;
+                cfg.crosshairBlue = 0;
+                cfg.crosshairAlpha = 255;
+                init();
+            });
+        colorReset.active = !customOff;
+        if (customOff) {
+            colorBtn.setOnDisabledClick(flashCustom);
+            colorReset.setOnDisabledClick(flashCustom);
+        }
 
         // ── IMPORT/EXPORT ──
         int bottomY = 190;
@@ -274,6 +287,10 @@ public class CrosshairAdjusterScreen extends Screen {
             cfg.crosshairStyle, cfg.crosshairDot ? 1 : 0, fmt(cfg.crosshairSplitDistance), cfg.crosshairOutline ? 1 : 0);
     }
 
+    private static int color(PvpTweaksConfig cfg) {
+        return cfg.crosshairAlpha << 24 | cfg.crosshairRed << 16 | cfg.crosshairGreen << 8 | cfg.crosshairBlue;
+    }
+
     private static String fmt(float v) {
         if (v == (int) v) return String.valueOf((int) v);
         return String.valueOf(v);
@@ -318,9 +335,9 @@ public class CrosshairAdjusterScreen extends Screen {
                 Component.literal(importStatus), this.width / 2, 22, 0xFFFFFFFF);
         }
 
-        int prevW = 150, prevH = 42;
-        int px = this.width / 2 + 40;
-        int py = 146;
+        int prevW = 185, prevH = 106;
+        int px = this.width / 2 + 5;
+        int py = 80;
         RenderUtils.drawRoundedRect(ctx, px, py, prevW, prevH, 4, 0xA0101020);
         RenderUtils.drawOutline(ctx, px, py, prevW, prevH, 1, UiPalette.BORDER);
 
@@ -346,10 +363,9 @@ public class CrosshairAdjusterScreen extends Screen {
                 customBtn.getWidth() + 4, customBtn.getHeight() + 4, 10, 3, flashColor);
         }
 
-        int swatchColor = (cfg.crosshairAlpha << 24) | (cfg.crosshairRed << 16) |
-                          (cfg.crosshairGreen << 8) | cfg.crosshairBlue;
-        ctx.fill(px + prevW - 10, py + 2, px + prevW - 2, py + 10, 0xFF000000);
-        ctx.fill(px + prevW - 9, py + 3, px + prevW - 3, py + 9, swatchColor);
+        int sx = colorBtn.getX() + colorBtn.getWidth() - 17, sy = colorBtn.getY() + 4;
+        ctx.fill(sx, sy, sx + 12, sy + 12, 0xFF000000);
+        ctx.fill(sx + 1, sy + 1, sx + 11, sy + 11, color(cfg));
 
         // ── TOOLTIP ON HOVER ──
         AbstractWidget hovered = null;
