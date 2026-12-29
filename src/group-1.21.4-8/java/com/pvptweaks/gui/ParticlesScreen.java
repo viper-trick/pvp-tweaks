@@ -30,39 +30,39 @@ public class ParticlesScreen extends Screen {
         }));
         y += spacing;
 
-        addSlider(x, y, "Totem Particles", cfg.totemPopScalePct, 0, 200, 50,
+        addSlider(x, y, "totem", "Totem Particles", cfg.totemPopScalePct, 0, 200, 100,
             v -> cfg.totemPopScalePct = v.intValue());
         y += spacing;
 
-        addSlider(x, y, "Crystal Particles", cfg.crystalParticlePct, 0, 200, 0,
+        addSlider(x, y, "endRod", "End Rod Particles", cfg.crystalParticlePct, 0, 200, 100,
             v -> cfg.crystalParticlePct = v.intValue());
         y += spacing;
 
-        addSlider(x, y, "Crystal Expl Part.", cfg.enderExplosionParticlePct, 0, 200, 5,
+        addSlider(x, y, "crystal", "Crystal Particles", cfg.enderExplosionParticlePct, 0, 200, 100,
             v -> cfg.enderExplosionParticlePct = v.intValue());
         y += spacing;
 
-        addSlider(x, y, "Anchor Expl Part.", cfg.anchorExplosionParticlePct, 0, 200, 0,
+        addSlider(x, y, "anchor", "Anchor Particles", cfg.anchorExplosionParticlePct, 0, 200, 100,
             v -> cfg.anchorExplosionParticlePct = v.intValue());
         y += spacing;
 
-        addSlider(x, y, "TNT Particles", cfg.tntExplosionParticlePct, 0, 200, 100,
+        addSlider(x, y, "tnt", "TNT Particles", cfg.tntExplosionParticlePct, 0, 200, 100,
             v -> cfg.tntExplosionParticlePct = v.intValue());
         y += spacing;
 
-        addSlider(x, y, "Creeper Particles", cfg.creeperExplosionParticlePct, 0, 200, 100,
+        addSlider(x, y, "creeper", "Creeper Particles", cfg.creeperExplosionParticlePct, 0, 200, 100,
             v -> cfg.creeperExplosionParticlePct = v.intValue());
         y += spacing;
 
-        addSlider(x, y, "Bed Particles", cfg.bedExplosionParticlePct, 0, 200, 100,
+        addSlider(x, y, "bed", "Bed Particles", cfg.bedExplosionParticlePct, 0, 200, 100,
             v -> cfg.bedExplosionParticlePct = v.intValue());
         y += spacing;
 
-        addSlider(x, y, "Ghast Particles", cfg.ghastExplosionParticlePct, 0, 200, 100,
+        addSlider(x, y, "ghast", "Ghast Particles", cfg.ghastExplosionParticlePct, 0, 200, 100,
             v -> cfg.ghastExplosionParticlePct = v.intValue());
         y += spacing;
 
-        addSlider(x, y, "Wind Particles", cfg.windChargeParticlePct, 0, 200, 100,
+        addSlider(x, y, "wind_charge", "Wind Particles", cfg.windChargeParticlePct, 0, 200, 100,
             v -> cfg.windChargeParticlePct = v.intValue());
         y += spacing;
 
@@ -73,9 +73,10 @@ public class ParticlesScreen extends Screen {
         }));
     }
 
-    private void addSlider(int x, int y, String label, double val, double min, double max, double defVal, java.util.function.Consumer<Double> setter) {
-        addRenderableWidget(new CustomSliderWidget(x, y, 115, this.height < 340 ? 18 : 20, label, val, min, max, true, setter));
-        addRenderableWidget(new ModernButtonWidget(x + 120, y, 20, this.height < 340 ? 18 : 20, Component.literal("\u21ba"), () -> {
+    private void addSlider(int x, int y, String kind, String label, double val, double min, double max, double defVal, java.util.function.Consumer<Double> setter) {
+        var slider = addRenderableWidget(new CustomSliderWidget(x, y, 155, this.height < 340 ? 18 : 20, label, val, min, max, true, setter));
+        slider.sample = SliderPreview.particles(kind);
+        addRenderableWidget(new ModernButtonWidget(x + 160, y, 20, this.height < 340 ? 18 : 20, Component.literal("\u21ba"), () -> {
             setter.accept(defVal);
             refresh();
         }));
@@ -92,9 +93,9 @@ public class ParticlesScreen extends Screen {
 
     @Override
     public void render(GuiGraphics ctx, int mx, int my, float delta) {
-        RenderUtils.drawGradientRect(ctx, width - PANEL_W, 0, PANEL_W, height, 0xCC101010, 0xCC050505);
+        RenderUtils.drawGradientRect(ctx, width - PANEL_W, 0, PANEL_W, height, UiPalette.BACKGROUND, 0xCC050505);
         RenderUtils.drawOutline(ctx, width - PANEL_W - 1, 0, 1, height, 1, UiPalette.BORDER);
-        ctx.drawString(font, Component.literal("\u00a7lPARTICLES"), width - PANEL_W + 20, 15, UiPalette.ACCENT_BLUE);
+        ctx.drawString(font, Component.literal("\u00a7lPARTICLES"), width - PANEL_W + 20, 15, UiStyle.highlight());
         super.render(ctx, mx, my, delta);
     }
 

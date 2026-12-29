@@ -48,6 +48,11 @@ public class DrawContextMixin {
         }
     }
 
+    @Inject(method = "renderItem(Lnet/minecraft/world/item/ItemStack;II)V", at = @At("HEAD"))
+    private void onDrawPlainItem(ItemStack stack, int x, int y, CallbackInfo ci) {
+        drawBackground(stack, x, y);
+    }
+
     @Inject(method = "renderItem(Lnet/minecraft/world/item/ItemStack;III)V", at = @At("HEAD"))
     private void onDrawItem(ItemStack stack, int x, int y, int seed, CallbackInfo ci) {
         drawBackground(stack, x, y);

@@ -36,7 +36,15 @@ public abstract class SoundRedirectMixin {
         String path = current.getPath();
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
 
-        if (path.contains("wind_burst")) {
+        // Clear any stale redirect, so the original sound plays when there is nothing to replace it with
+        com.pvptweaks.sound.SoundRedirects.remove(current);
+        if (com.pvptweaks.sound.CustomSoundManager.isPlain(this)) return;
+
+        // A sound the player added by its exact name goes before the categories
+        pvptweaks$matchedProfile = cfg.extraSounds.get(current.toString());
+        if (pvptweaks$matchedProfile != null) {
+            // found
+        } else if (path.contains("wind_burst")) {
             pvptweaks$matchedProfile = cfg.soundWindCharge;
         } else if (path.contains("explode") || path.contains("explosion")) {
             double x = self.getX(), y = self.getY(), z = self.getZ();
@@ -61,19 +69,11 @@ public abstract class SoundRedirectMixin {
         else if (path.contains("hurt") || path.contains("damage"))  pvptweaks$matchedProfile = cfg.soundHit;
         else if (path.contains("shield") && path.contains("break")) pvptweaks$matchedProfile = cfg.soundShieldBreak;
 
-        // Fallback: check user-added extra sounds by full ID
-        if (pvptweaks$matchedProfile == null) {
-            pvptweaks$matchedProfile = cfg.extraSounds.get(current.toString());
-        }
-
         // Register redirect BEFORE getSoundSet() calls manager.get(id) so
         // SoundManagerGetRedirect picks it up on the very first call.
         // When profile is null/default we still keep pvptweaks$matchedProfile set
-        // so overrideVolume/overridePitch can apply the slider value on the original sound.
-        if (pvptweaks$matchedProfile == null || pvptweaks$matchedProfile.isDefault()) {
-            // Clear any stale redirect so the original sound plays when reset to default
-            com.pvptweaks.sound.SoundRedirects.remove(current);
-        } else {
+        // so overridePitch can apply its value to the original sound.
+        if (pvptweaks$matchedProfile != null && !pvptweaks$matchedProfile.isDefault()) {
             ResourceLocation originalId = self.getLocation();
 
             if (pvptweaks$matchedProfile.isCustom()) {
@@ -130,12 +130,6 @@ public abstract class SoundRedirectMixin {
 
         Sound newSound = newSet.getSound(net.minecraft.util.RandomSource.create());
         if (newSound != null) this.sound = newSound;
-    }
-
-    @ModifyReturnValue(method = "getVolume", at = @At("RETURN"))
-    private float pvptweaks$overrideVolume(float original) {
-        if (pvptweaks$matchedProfile == null) return original;
-        return original * (pvptweaks$matchedProfile.volumePct / 100.0f);
     }
 
     @ModifyReturnValue(method = "getPitch", at = @At("RETURN"))

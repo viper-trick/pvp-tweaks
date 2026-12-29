@@ -36,7 +36,13 @@ public abstract class SoundRedirectMixin {
         String path = current.getPath();
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
 
-        if (path.contains("wind_burst")) {
+        if (com.pvptweaks.sound.CustomSoundManager.isPlain(this)) return;
+
+        // A sound the player added by its exact name goes before the categories
+        pvptweaks$matchedProfile = cfg.extraSounds.get(current.toString());
+        if (pvptweaks$matchedProfile != null) {
+            // found
+        } else if (path.contains("wind_burst")) {
             pvptweaks$matchedProfile = cfg.soundWindCharge;
         } else if (path.contains("explode") || path.contains("explosion")) {
             double x = self.getX(), y = self.getY(), z = self.getZ();
@@ -65,9 +71,6 @@ public abstract class SoundRedirectMixin {
         else if (path.contains("hurt") || path.contains("damage"))  pvptweaks$matchedProfile = cfg.soundHit;
         else if (path.contains("shield") && path.contains("break")) pvptweaks$matchedProfile = cfg.soundShieldBreak;
 
-        // Sounds the user added by id
-        com.pvptweaks.config.SoundProfile extra = cfg.extraSounds.get(current.toString());
-        if (extra != null) pvptweaks$matchedProfile = extra;
     }
 
     @Inject(method = "resolve", at = @At("RETURN"), cancellable = true)
@@ -110,12 +113,6 @@ public abstract class SoundRedirectMixin {
         Sound newSound = newSet.getSound(net.minecraft.util.RandomSource.create());
         if (newSound != null) this.sound = newSound;
         cir.setReturnValue(newSet);
-    }
-
-    @ModifyReturnValue(method = "getVolume", at = @At("RETURN"))
-    private float pvptweaks$overrideVolume(float original) {
-        if (pvptweaks$matchedProfile == null) return original;
-        return original * (pvptweaks$matchedProfile.volumePct / 100.0f);
     }
 
     @ModifyReturnValue(method = "getPitch", at = @At("RETURN"))

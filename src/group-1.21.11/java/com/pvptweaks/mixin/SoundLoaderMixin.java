@@ -1,8 +1,8 @@
 package com.pvptweaks.mixin;
 
 import com.mojang.blaze3d.audio.SoundBuffer;
+import com.pvptweaks.sound.CustomSoundManager;
 import com.pvptweaks.sound.WavAudioStream;
-import net.minecraft.client.sounds.*;
 import net.minecraft.client.sounds.AudioStream;
 import net.minecraft.client.sounds.FiniteAudioStream;
 import net.minecraft.client.sounds.JOrbisAudioStream;
@@ -13,8 +13,11 @@ import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.util.Util;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.io.BufferedInputStream;
 import java.io.IOException;
@@ -23,75 +26,50 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 
+/** The player's own sounds are WAV data behind an .ogg name, which the game cannot read by itself. Other sounds are left to the game. */
 @Mixin(SoundBufferLibrary.class)
 public abstract class SoundLoaderMixin {
 
     @Shadow @Final private ResourceProvider resourceManager;
     @Shadow @Final private Map<Identifier, CompletableFuture<SoundBuffer>> cache;
 
-    /**
-     * @author Antigravity
-     * @reason Support WAV files transparently with caching
-     */
-    @Overwrite
-    public CompletableFuture<SoundBuffer> getCompleteBuffer(Identifier id) {
-        return this.cache.computeIfAbsent(id, id2 -> CompletableFuture.supplyAsync(() -> {
+    @Inject(method = "getCompleteBuffer", at = @At("HEAD"), cancellable = true)
+    private void pvptweaks$loadCustom(Identifier id, CallbackInfoReturnable<CompletableFuture<SoundBuffer>> cir) {
+        if (!pvptweaks$isCustom(id)) return;
+        if (CustomSoundManager.wasReplaced(id)) this.cache.remove(id);
+        cir.setReturnValue(this.cache.computeIfAbsent(id, file -> CompletableFuture.supplyAsync(() -> {
+            try (InputStream in = this.resourceManager.open(file); FiniteAudioStream stream = pvptweaks$open(in)) {
+                return new SoundBuffer(stream.readAll(), stream.getFormat());
+            } catch (IOException e) {
+                throw new CompletionException(e);
+            }
+        }, Util.nonCriticalIoPool())));
+    }
+
+    @Inject(method = "getStream", at = @At("HEAD"), cancellable = true)
+    private void pvptweaks$streamCustom(Identifier id, boolean looping, CallbackInfoReturnable<CompletableFuture<AudioStream>> cir) {
+        if (!pvptweaks$isCustom(id)) return;
+        cir.setReturnValue(CompletableFuture.supplyAsync(() -> {
             try {
-                InputStream inputStream = this.resourceManager.open(id2);
-                try {
-                    BufferedInputStream bis = new BufferedInputStream(inputStream);
-                    bis.mark(16);
-                    byte[] magic = new byte[4];
-                    int read = bis.read(magic);
-                    bis.reset();
-
-                    FiniteAudioStream stream;
-                    if (read >= 4 && magic[0] == 'R' && magic[1] == 'I' && magic[2] == 'F' && magic[3] == 'F') {
-                        stream = new WavAudioStream(bis);
-                    } else {
-                        stream = new JOrbisAudioStream(bis);
-                    }
-
-                    try {
-                        SoundBuffer staticSound = new SoundBuffer(stream.readAll(), stream.getFormat());
-                        stream.close();
-                        return staticSound;
-                    } catch (Throwable t) {
-                        try { stream.close(); } catch (Throwable t2) { t.addSuppressed(t2); }
-                        throw t;
-                    }
-                } finally {
-                    if (inputStream != null) inputStream.close();
-                }
+                InputStream in = this.resourceManager.open(id);
+                return looping ? new LoopingAudioStream(SoundLoaderMixin::pvptweaks$open, in) : pvptweaks$open(in);
             } catch (IOException e) {
                 throw new CompletionException(e);
             }
         }, Util.nonCriticalIoPool()));
     }
 
-    /**
-     * @author Antigravity
-     * @reason Support WAV files transparently
-     */
-    @Overwrite
-    public CompletableFuture<AudioStream> getStream(Identifier id, boolean repeatInstantly) {
-        return CompletableFuture.supplyAsync(() -> {
-            try {
-                InputStream inputStream = this.resourceManager.open(id);
-                BufferedInputStream bis = new BufferedInputStream(inputStream);
-                bis.mark(16);
-                byte[] magic = new byte[4];
-                int read = bis.read(magic);
-                bis.reset();
+    @Unique
+    private static boolean pvptweaks$isCustom(Identifier id) {
+        return id.getNamespace().equals("pvptweaks") && id.getPath().startsWith("sounds/custom/");
+    }
 
-                if (read >= 4 && magic[0] == 'R' && magic[1] == 'I' && magic[2] == 'F' && magic[3] == 'F') {
-                    return (AudioStream)(repeatInstantly ? new LoopingAudioStream(WavAudioStream::new, bis) : new WavAudioStream(bis));
-                } else {
-                    return (AudioStream)(repeatInstantly ? new LoopingAudioStream(JOrbisAudioStream::new, bis) : new JOrbisAudioStream(bis));
-                }
-            } catch (IOException e) {
-                throw new CompletionException(e);
-            }
-        }, Util.nonCriticalIoPool());
+    @Unique
+    private static FiniteAudioStream pvptweaks$open(InputStream in) throws IOException {
+        BufferedInputStream data = new BufferedInputStream(in);
+        data.mark(16);
+        boolean wav = new String(data.readNBytes(4), java.nio.charset.StandardCharsets.ISO_8859_1).equals("RIFF");
+        data.reset();
+        return wav ? new WavAudioStream(data) : new JOrbisAudioStream(data);
     }
 }

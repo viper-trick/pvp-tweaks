@@ -63,13 +63,13 @@ public class PvpTweaksDynamicPack implements PackResources {
                     try {
                         List<Path> allOggs;
                         try (var stream = Files.list(dir)) {
-                            allOggs = stream.filter(p -> p.getFileName().toString().toLowerCase().endsWith(".ogg")).toList();
+                            allOggs = stream.filter(p -> p.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".ogg")).toList();
                         }
                         PvpTweaksMod.LOGGER.debug("[PVP Tweaks] Found {} .ogg files in sounds dir", allOggs.size());
                         
                         Optional<Path> found = allOggs.stream()
                             .filter(p -> {
-                                String fn = p.getFileName().toString().toLowerCase();
+                                String fn = p.getFileName().toString().toLowerCase(java.util.Locale.ROOT);
                                 String base = fn.substring(0, fn.length() - 4);
                                 String safe = com.pvptweaks.sound.CustomSoundManager.safeId(base) + ".ogg";
                                 return safe.equals(requestedFn);
@@ -131,9 +131,9 @@ public class PvpTweaksDynamicPack implements PackResources {
                 try {
                     try (var stream = Files.list(dir)) {
                     stream
-                        .filter(p -> p.getFileName().toString().toLowerCase().endsWith(".ogg"))
+                        .filter(p -> p.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".ogg"))
                         .forEach(p -> {
-                            String fn = p.getFileName().toString().toLowerCase();
+                            String fn = p.getFileName().toString().toLowerCase(java.util.Locale.ROOT);
                             String base = fn.substring(0, fn.length() - 4);
                             String safe = com.pvptweaks.sound.CustomSoundManager.safeId(base) + ".ogg";
                             String relPath = "sounds/custom/" + safe;
@@ -194,11 +194,11 @@ public class PvpTweaksDynamicPack implements PackResources {
                 List<Path> files;
                 try (var stream = Files.list(dir)) {
                     files = stream
-                    .filter(p -> p.getFileName().toString().toLowerCase().endsWith(".ogg"))
+                    .filter(p -> p.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".ogg"))
                     .sorted().collect(Collectors.toList());
                 }
                 for (Path p : files) {
-                    String name = p.getFileName().toString().toLowerCase();
+                    String name = p.getFileName().toString().toLowerCase(java.util.Locale.ROOT);
                     String base = name.substring(0, name.length() - 4);
                     String safeId = com.pvptweaks.sound.CustomSoundManager.safeId(base);
                     

@@ -12,6 +12,7 @@ public class CpsHudRenderer {
         if (!cfg.cpsEnabled) return;
 
         if (client.options.hideGui) return;
+        if (client.screen instanceof CpsAdjusterScreen) return; // it draws its own preview
 
         String text;
         if (cfg.cpsShowLabel) {

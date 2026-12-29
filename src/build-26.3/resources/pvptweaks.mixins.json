@@ -6,7 +6,17 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [],
   "client": [
+    "GameRendererAccessor",
+    "DisplayAccessor",
+    "ItemDisplayAccessor",
+    "SliderScreenMixin",
+    "SliderFadeMixin",
+    "SliderBlurMixin",
+    "SliderHandMixin",
+    "SliderFireMixin",
+    "SliderFadeTextMixin",
     "SoundInstanceMixin",
+    "SoundEngineMixin",
     "ParticleManagerMixin",
     "ShieldRendererMixin",
     "LivingEntityShieldMixin",
@@ -38,7 +48,13 @@
     "CrosshairMixin",
     "EffectIconsMixin",
     "LungeJabMixin",
-    "LungeFoodSyncMixin"
+    "LungeFoodSyncMixin",
+    "GlintModelMixin",
+    "GlintStateMixin",
+    "GlintLayerMixin",
+    "GlintSubmitMixin",
+    "GlintDrawMixin",
+    "RenderTypeInvoker"
   ],
   "injectors": {
     "defaultRequire": 1

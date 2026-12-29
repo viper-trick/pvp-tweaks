@@ -39,14 +39,14 @@ public abstract class SoundManagerMixin {
         Path dir = PvpTweaksConfig.SOUNDS_DIR;
         if (!Files.exists(dir)) return;
 
-        try {
-            Files.list(dir)
-                .filter(p -> p.getFileName().toString().toLowerCase().endsWith(".ogg"))
+        try (var files = Files.list(dir)) {
+            files
+                .filter(p -> p.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".ogg"))
                 .forEach(p -> {
                     try {
-                        String fn = p.getFileName().toString().toLowerCase();
+                        String fn = p.getFileName().toString().toLowerCase(java.util.Locale.ROOT);
                         String base = fn.substring(0, fn.length() - 4);
-                        String safeId = base.replaceAll("[^a-z0-9_]", "_");
+                        String safeId = com.pvptweaks.sound.CustomSoundManager.safeId(base);
                         
                         Identifier eventId = Identifier.fromNamespaceAndPath("pvptweaks", "custom/" + safeId);
                         

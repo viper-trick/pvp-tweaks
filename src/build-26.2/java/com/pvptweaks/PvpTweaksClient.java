@@ -25,19 +25,19 @@ public class PvpTweaksClient implements ClientModInitializer {
     public void onInitializeClient() {
         PvpTweaksMod.LOGGER.info("[PVP Tweaks] Client initialised.");
 
-        openMenuKeyBinding = new KeyMapping(
+        openMenuKeyBinding = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.pvptweaks.open_menu",
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_UNKNOWN,
                 KeyMapping.Category.MISC
-        );
+        ));
 
-        zoomKeyBinding = new KeyMapping(
+        zoomKeyBinding = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.pvptweaks.zoom",
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_C,
                 KeyMapping.Category.MISC
-        );
+        ));
 
         HudElementRegistry.addLast(
             Identifier.fromNamespaceAndPath("pvptweaks", "durability_hud"),
@@ -65,6 +65,7 @@ public class PvpTweaksClient implements ClientModInitializer {
         // Addons: see com.pvptweaks.api
         com.pvptweaks.addon.AddonManager.init();
         com.pvptweaks.addon.AddonHud.register();
+        com.pvptweaks.gui.HudDoubleClick.register();
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.level == null) return;
@@ -92,7 +93,7 @@ public class PvpTweaksClient implements ClientModInitializer {
                 && net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("gammautils");
             var gammaOpt = client.options.gamma();
             if (!gammaUtilsMode) {
-                if (cfg.fullbright) {
+                if (cfg.fullbright || com.pvptweaks.gui.SliderPreview.brightness()) {
                     if (savedGamma < 0.0) savedGamma = gammaOpt.get();
                     ((com.pvptweaks.mixin.OptionInstanceAccessor) (Object) gammaOpt).pvptweaks$setRawValue((double) cfg.fullbrightGamma);
                 } else if (savedGamma >= 0.0) {

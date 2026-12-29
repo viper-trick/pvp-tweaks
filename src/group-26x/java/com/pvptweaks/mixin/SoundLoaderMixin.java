@@ -1,11 +1,75 @@
 package com.pvptweaks.mixin;
 
-import net.minecraft.client.sounds.SoundManager;
+import com.mojang.blaze3d.audio.SoundBuffer;
+import com.pvptweaks.sound.CustomSoundManager;
+import com.pvptweaks.sound.WavAudioStream;
+import net.minecraft.client.sounds.AudioStream;
+import net.minecraft.client.sounds.FiniteAudioStream;
+import net.minecraft.client.sounds.JOrbisAudioStream;
+import net.minecraft.client.sounds.LoopingAudioStream;
+import net.minecraft.client.sounds.SoundBufferLibrary;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.ResourceProvider;
+import net.minecraft.util.Util;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-// TODO 26.x: SoundManager no longer has loadStatic/loadStreamed methods.
-// The entire sound loading system was overhauled. WAV support needs to be
-// reimplemented using the new 26.x sound API.
-@Mixin(SoundManager.class)
-public class SoundLoaderMixin {
+import java.io.BufferedInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+
+/** The player's own sounds are WAV data behind an .ogg name, which the game cannot read by itself. Other sounds are left to the game. */
+@Mixin(SoundBufferLibrary.class)
+public abstract class SoundLoaderMixin {
+
+    @Shadow @Final private ResourceProvider resourceManager;
+    @Shadow @Final private Map<Identifier, CompletableFuture<SoundBuffer>> cache;
+
+    @Inject(method = "getCompleteBuffer", at = @At("HEAD"), cancellable = true)
+    private void pvptweaks$loadCustom(Identifier id, CallbackInfoReturnable<CompletableFuture<SoundBuffer>> cir) {
+        if (!pvptweaks$isCustom(id)) return;
+        if (CustomSoundManager.wasReplaced(id)) this.cache.remove(id);
+        cir.setReturnValue(this.cache.computeIfAbsent(id, file -> CompletableFuture.supplyAsync(() -> {
+            try (InputStream in = this.resourceManager.open(file); FiniteAudioStream stream = pvptweaks$open(in)) {
+                return new SoundBuffer(stream.readAll(), stream.getFormat());
+            } catch (IOException e) {
+                throw new CompletionException(e);
+            }
+        }, Util.nonCriticalIoPool())));
+    }
+
+    @Inject(method = "getStream", at = @At("HEAD"), cancellable = true)
+    private void pvptweaks$streamCustom(Identifier id, boolean looping, CallbackInfoReturnable<CompletableFuture<AudioStream>> cir) {
+        if (!pvptweaks$isCustom(id)) return;
+        cir.setReturnValue(CompletableFuture.supplyAsync(() -> {
+            try {
+                InputStream in = this.resourceManager.open(id);
+                return looping ? new LoopingAudioStream(SoundLoaderMixin::pvptweaks$open, in) : pvptweaks$open(in);
+            } catch (IOException e) {
+                throw new CompletionException(e);
+            }
+        }, Util.nonCriticalIoPool()));
+    }
+
+    @Unique
+    private static boolean pvptweaks$isCustom(Identifier id) {
+        return id.getNamespace().equals("pvptweaks") && id.getPath().startsWith("sounds/custom/");
+    }
+
+    @Unique
+    private static FiniteAudioStream pvptweaks$open(InputStream in) throws IOException {
+        BufferedInputStream data = new BufferedInputStream(in);
+        data.mark(16);
+        boolean wav = new String(data.readNBytes(4), java.nio.charset.StandardCharsets.ISO_8859_1).equals("RIFF");
+        data.reset();
+        return wav ? new WavAudioStream(data) : new JOrbisAudioStream(data);
+    }
 }

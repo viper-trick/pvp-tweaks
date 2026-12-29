@@ -18,7 +18,7 @@ public class ClothConfigRequiredScreen extends Screen {
         int w = 200;
         addRenderableWidget(new ModernButtonWidget(width / 2 - w / 2, height / 2 + 10, w, 20, Component.literal("\u00a7bDownload Cloth Config API"), () -> {
             try {
-                java.awt.Desktop.getDesktop().browse(new java.net.URI("https://modrinth.com/mod/cloth-config"));
+                Open.link("https://modrinth.com/mod/cloth-config");
             } catch (Exception ignored) {}
         }));
         

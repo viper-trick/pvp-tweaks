@@ -128,7 +128,7 @@ public class ItemBackgroundScreen extends Screen {
         int mouseY = context.mouseY();
         float delta = context.partialTicks();
         super.extractRenderState(context);
-        context.centeredText(font, Component.literal("\u00a7lItem Backgrounds"), width / 2, 20, 0xFFFFFFFF);
+        context.centeredText(font, Component.literal("\u00a7lItem Backgrounds"), width / 2, 20, UiStyle.highlight());
     }
 
     @Override

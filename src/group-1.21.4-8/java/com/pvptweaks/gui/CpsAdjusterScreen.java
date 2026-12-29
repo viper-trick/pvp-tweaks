@@ -5,7 +5,6 @@ import com.pvptweaks.config.PvpTweaksConfig;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 
 public class CpsAdjusterScreen extends Screen {
     private final Screen parent;
@@ -41,7 +40,7 @@ public class CpsAdjusterScreen extends Screen {
     public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
         RenderUtils.drawGradientRect(context, 0, 0, width, 40, 0x88000000, 0x00000000);
         RenderUtils.drawGradientRect(context, 0, height - 50, width, 50, 0x00000000, 0x88000000);
-        context.drawCenteredString(font, Component.literal("\u00a7lCPS ADJUSTER"), width / 2, 10, UiPalette.ACCENT_BLUE);
+        context.drawCenteredString(font, Component.literal("\u00a7lCPS ADJUSTER"), width / 2, 10, UiStyle.highlight());
         context.drawCenteredString(font, Component.literal("Drag to move, scroll to resize (" + Math.round(config.cpsScale * 100) + "%)"), width / 2, 22, UiPalette.TEXT_SECONDARY);
         int renderX = (int) (width * (config.cpsX / 100.0f));
         int renderY = (int) (height * (config.cpsY / 100.0f));
@@ -52,7 +51,7 @@ public class CpsAdjusterScreen extends Screen {
         int color = config.cpsRainbow ? CpsHudRenderer.getRainbowColor() : config.cpsColor;
         context.drawString(font, text, (int)(renderX / config.cpsScale), (int)(renderY / config.cpsScale), color);
         int w = font.width(text);
-        RenderUtils.drawOutline(context, (int)(renderX / config.cpsScale) - 2, (int)(renderY / config.cpsScale) - 2, w + 4, 12, 1, dragging ? UiPalette.ACCENT_BLUE : 0x80FFFFFF);
+        RenderUtils.drawOutline(context, (int)(renderX / config.cpsScale) - 2, (int)(renderY / config.cpsScale) - 2, w + 4, 12, 1, dragging ? UiStyle.highlight() : 0x80FFFFFF);
         matrices.popPose();
         super.render(context, mouseX, mouseY, delta);
     }
@@ -78,8 +77,9 @@ public class CpsAdjusterScreen extends Screen {
         if (this.dragging) {
             config.cpsX = (float) (((mouseX - dragOffsetX) * 100.0) / width);
             config.cpsY = (float) (((mouseY - dragOffsetY) * 100.0) / height);
-            config.cpsX = Mth.clamp(config.cpsX, 0, 95);
-            config.cpsY = Mth.clamp(config.cpsY, 0, 95);
+            float w = font.width(config.cpsShowLabel ? "L: 0  R: 0" : "0 | 0") * config.cpsScale, h = 8 * config.cpsScale;
+            config.cpsX = Math.max(0, Math.min(config.cpsX, (width - w) * 100 / width));
+            config.cpsY = Math.max(0, Math.min(config.cpsY, (height - h) * 100 / height));
             return true;
         }
         return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);

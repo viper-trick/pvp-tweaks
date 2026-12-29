@@ -18,7 +18,6 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -26,11 +25,76 @@ import java.util.Map;
  */
 public class CustomSoundManager {
 
-    private static final Map<String, Identifier> cache = new HashMap<>();
+    private static final Map<String, Identifier> cache = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Files that could not be used and when they were last changed, so they are not converted again at every hit. */
+    private static final Map<String, Long> failed = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Sounds whose file is gone, so the log says it once and not at every hit. */
+    private static final java.util.Set<Identifier> missing = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    /** Sounds the menus play as they are, without the player's replacements and volumes. */
+    private static final java.util.Set<net.minecraft.client.resources.sounds.SoundInstance> plain =
+        java.util.Collections.synchronizedSet(java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>()));
+    /** Sound files that were written again since the game last read them. */
+    private static final java.util.Set<Identifier> replaced = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** Call after a file in the sounds folder was written again, so the new version is the one that plays. */
+    public static void fileReplaced(Path file) {
+        String name = file.getFileName().toString();
+        String safe = safeId(name.contains(".") ? name.substring(0, name.lastIndexOf('.')) : name);
+        cache.values().removeIf(id -> id.getPath().equals("custom/" + safe));
+        failed.clear();
+        missing.clear();
+        replaced.add(Identifier.fromNamespaceAndPath("pvptweaks", "sounds/custom/" + safe + ".ogg"));
+    }
+
+    /** Call after a sound was removed from the sounds folder, so it stops playing. */
+    public static void forget(Path file) {
+        fileReplaced(file);
+        String name = file.getFileName().toString();
+        String safe = safeId(name.contains(".") ? name.substring(0, name.lastIndexOf('.')) : name);
+        if (Minecraft.getInstance().getSoundManager() instanceof SoundManagerAccessor accessor) {
+            accessor.getSounds().remove(Identifier.fromNamespaceAndPath("pvptweaks", "custom/" + safe));
+            accessor.getSoundResources().remove(Identifier.fromNamespaceAndPath("pvptweaks", "sounds/custom/" + safe + ".ogg"));
+        }
+    }
+
+    /**
+     * Converts a sound into the sounds folder, in place of an older one with the same name.
+     * Returns the new file, or null when the game cannot play it. Can take a while, so not for the game's own thread.
+     */
+    public static Path importFile(Path src, String fileName) throws IOException {
+        String name = safeId(fileName.replaceFirst("(?i)\\.(ogg|mp3|wav)$", ""));
+        Path dest = PvpTweaksConfig.SOUNDS_DIR.resolve(name + ".ogg");
+        Files.createDirectories(PvpTweaksConfig.SOUNDS_DIR);
+        boolean same = Files.exists(dest) && Files.isSameFile(src, dest);
+        if (!Mp3Converter.convertToOgg(src, dest)) return null;
+        if (!same) {
+            // the edits of the older sound
+            Files.deleteIfExists(PvpTweaksConfig.SOUNDS_DIR.resolve(name + ".orig"));
+            Files.deleteIfExists(PvpTweaksConfig.SOUNDS_DIR.resolve(name + ".json"));
+        }
+        fileReplaced(dest);
+        return dest;
+    }
+
+    private static long lastChanged(String path) {
+        try {
+            return Files.getLastModifiedTime(Paths.get(path)).toMillis();
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
+    /** Whether the game must read this file again. Answers yes only once per change. */
+    public static boolean wasReplaced(Identifier resource) {
+        return replaced.remove(resource);
+    }
 
     public static Identifier registerCustomSound(String sourcePath) {
         Identifier id = cache.get(sourcePath);
         if (id == null) {
+            long changed = lastChanged(sourcePath);
+            Long before = failed.put(sourcePath, changed); // taken back below when it works
+            if (before != null && before == changed) return null;
             try {
                 Path src = Paths.get(sourcePath);
                 if (!Files.exists(src)) {
@@ -61,7 +125,7 @@ public class CustomSoundManager {
 
                 // If the source was in our sounds directory, and its path is not the same as dest,
                 // we should delete the original file to prevent duplicates in the list!
-                if (!src.equals(dest) && src.getParent() != null && src.getParent().toAbsolutePath().equals(PvpTweaksConfig.SOUNDS_DIR.toAbsolutePath())) {
+                if (Files.exists(src) && !Files.isSameFile(src, dest) && src.getParent() != null && src.getParent().toAbsolutePath().equals(PvpTweaksConfig.SOUNDS_DIR.toAbsolutePath())) {
                     try {
                         Files.deleteIfExists(src);
                     } catch (IOException e) {
@@ -71,6 +135,7 @@ public class CustomSoundManager {
 
                 id = Identifier.fromNamespaceAndPath("pvptweaks", "custom/" + safeId);
                 cache.put(sourcePath, id);
+                failed.remove(sourcePath);
                 PvpTweaksMod.LOGGER.info("[PVP Tweaks] Registered {} -> {}", filename, id);
             } catch (IOException e) {
                 PvpTweaksMod.LOGGER.error("[PVP Tweaks] registerCustomSound failed: {}", e.getMessage());
@@ -100,39 +165,68 @@ public class CustomSoundManager {
             String safeId = eventId.getPath().substring(eventId.getPath().lastIndexOf('/') + 1);
             Path soundFile = PvpTweaksConfig.SOUNDS_DIR.resolve(safeId + ".ogg");
             if (!Files.exists(soundFile)) {
-                PvpTweaksMod.LOGGER.error("[PVP Tweaks] Injection failed: sound file missing at {}", soundFile);
+                if (missing.add(eventId)) PvpTweaksMod.LOGGER.error("[PVP Tweaks] Injection failed: sound file missing at {}", soundFile);
                 return;
             }
 
-            // 1. Create the Sound object
-            Sound sound = new Sound(
-                eventId,
-                ConstantFloat.of(1.0f),
-                ConstantFloat.of(1.0f),
-                1,
-                Sound.Type.FILE,
-                false, // stream
-                false, // preload
-                16    // attenuation
-            );
-
-            // 2. Create WeighedSoundEvents
-            WeighedSoundEvents soundSet = new WeighedSoundEvents(eventId, null);
-            soundSet.addSound(sound);
-
-            // 3. Inject into maps
-            accessor.getSounds().put(eventId, soundSet);
-            
-            Identifier resourceId = sound.getLocation();
-            IoSupplier<InputStream> supplier = () -> Files.newInputStream(soundFile);
-            Resource resource = new Resource(PvpTweaksDynamicPack.INSTANCE, supplier);
-            
-            accessor.getSoundResources().put(resourceId, resource);
-            
+            inject(accessor, eventId, soundFile);
             PvpTweaksMod.LOGGER.info("[PVP Tweaks] Injected sound into active registry: {}", eventId);
         } catch (Exception e) {
             PvpTweaksMod.LOGGER.error("[PVP Tweaks] Injection failed for " + eventId, e);
         }
+    }
+
+    private static void inject(SoundManagerAccessor accessor, Identifier eventId, Path soundFile) {
+        // 1. Create the Sound object
+        Sound sound = new Sound(
+            eventId,
+            ConstantFloat.of(1.0f),
+            ConstantFloat.of(1.0f),
+            1,
+            Sound.Type.FILE,
+            false, // stream
+            false, // preload
+            16    // attenuation
+        );
+
+        // 2. Create WeighedSoundEvents
+        WeighedSoundEvents soundSet = new WeighedSoundEvents(eventId, null);
+        soundSet.addSound(sound);
+
+        // 3. Inject into maps
+        accessor.getSounds().put(eventId, soundSet);
+        
+        Identifier resourceId = sound.getPath();
+        IoSupplier<InputStream> supplier = () -> Files.newInputStream(soundFile);
+        Resource resource = new Resource(PvpTweaksDynamicPack.INSTANCE, supplier);
+        
+        accessor.getSoundResources().put(resourceId, resource);
+    }
+
+    /** Plays a WAV file right away through the game, so it follows the game's volume. */
+    public static net.minecraft.client.resources.sounds.SoundInstance play(Path file) {
+        SoundManager manager = Minecraft.getInstance().getSoundManager();
+        // A dot never appears in the name of an imported sound, so this one cannot replace it
+        Identifier id = Identifier.fromNamespaceAndPath("pvptweaks", "custom/.preview");
+        inject((SoundManagerAccessor) manager, id, file);
+        replaced.add(Identifier.fromNamespaceAndPath("pvptweaks", "sounds/custom/.preview.ogg"));
+        var sound = net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+            net.minecraft.sounds.SoundEvent.createVariableRangeEvent(id), 1.0f, 1.0f);
+        manager.play(sound);
+        return sound;
+    }
+
+    /** Plays a sound as it is, even when the player replaced it or turned it down. */
+    public static void playPlain(Identifier id, float pitch, float volume) {
+        if ("pvptweaks".equals(id.getNamespace())) injectIfMissing(id);
+        var sound = net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+            net.minecraft.sounds.SoundEvent.createVariableRangeEvent(id), pitch, volume);
+        plain.add(sound);
+        Minecraft.getInstance().getSoundManager().play(sound);
+    }
+
+    public static boolean isPlain(Object sound) {
+        return plain.contains(sound);
     }
 
     public static java.util.List<String> getAllGameSounds() {

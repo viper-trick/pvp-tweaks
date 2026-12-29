@@ -124,7 +124,7 @@ public class ItemBackgroundScreen extends Screen {
     @Override
     public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
         super.render(context, mouseX, mouseY, delta);
-        context.drawCenteredString(font, Component.literal("\u00a7lItem Backgrounds"), width / 2, 20, 0xFFFFFFFF);
+        context.drawCenteredString(font, Component.literal("\u00a7lItem Backgrounds"), width / 2, 20, UiStyle.highlight());
     }
 
     @Override

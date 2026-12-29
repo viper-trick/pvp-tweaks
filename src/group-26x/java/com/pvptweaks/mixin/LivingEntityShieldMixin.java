@@ -12,9 +12,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(LivingEntity.class)
 public class LivingEntityShieldMixin {
 
-    private static boolean shouldFakeActive() {
+    /** Only the player on the screen gets the sample, not other players, mobs or the game's own server. */
+    private boolean pvptweaks$isMe() {
+        return (Object) this == net.minecraft.client.Minecraft.getInstance().player;
+    }
+
+    private boolean shouldFakeActive() {
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
-        return cfg.shieldSampleShield && cfg.shieldSampleActive && PvpTweaksConfig.adjusterOpen;
+        return cfg.shieldSampleShield && cfg.shieldSampleActive && PvpTweaksConfig.adjusterOpen && pvptweaks$isMe();
     }
 
     @Inject(method = "getOffhandItem", at = @At("RETURN"), cancellable = true)
@@ -22,7 +27,7 @@ public class LivingEntityShieldMixin {
         ItemStack current = cir.getReturnValue();
         if (current != null && !current.isEmpty()) return;
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
-        if (cfg.shieldSampleShield && PvpTweaksConfig.adjusterOpen) {
+        if (cfg.shieldSampleShield && PvpTweaksConfig.adjusterOpen && pvptweaks$isMe()) {
             cir.setReturnValue(ShieldSampleStack.INSTANCE);
         }
     }

@@ -125,7 +125,7 @@ public class ItemBackgroundScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         super.extractRenderState(context, mouseX, mouseY, delta);
-        context.centeredText(font, Component.literal("\u00a7lItem Backgrounds"), width / 2, 20, 0xFFFFFFFF);
+        context.centeredText(font, Component.literal("\u00a7lItem Backgrounds"), width / 2, 20, UiStyle.highlight());
     }
 
     @Override

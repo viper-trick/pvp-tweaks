@@ -6,7 +6,6 @@ import java.io.InputStream;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -20,6 +19,7 @@ public class AddSoundScreen extends Screen {
     private String statusMsg = "";
     private long statusTime = 0;
     private volatile boolean importing = false;
+    private boolean left = false;
 
     public AddSoundScreen(Screen parent) {
         super(Component.literal("Import Sound"));
@@ -28,6 +28,8 @@ public class AddSoundScreen extends Screen {
 
     @Override
     protected void init() {
+        left = false;
+        String typed = pathField == null ? "" : pathField.getValue();
         int cx = width / 2;
         int panelY = height / 2 - 90;
 
@@ -35,6 +37,7 @@ public class AddSoundScreen extends Screen {
         pathField = new EditBox(font, cx - 155, panelY + 30, 310, 20,
                 Component.literal("Drag & drop file, or paste path / URL"));
         pathField.setMaxLength(1024);
+        pathField.setValue(typed);
         addRenderableWidget(pathField);
 
         int row1 = panelY + 58;
@@ -141,7 +144,7 @@ public class AddSoundScreen extends Screen {
     private String swingPicker() {
         final String[] result = {null};
         // Swing and the game window deadlock on macOS; osascript is used there
-        if (System.getProperty("os.name", "").toLowerCase().contains("mac")) return null;
+        if (System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("mac")) return null;
         try {
             Thread t = new Thread(() -> {
                 try {
@@ -158,7 +161,9 @@ public class AddSoundScreen extends Screen {
                             && fc.getSelectedFile() != null) {
                         result[0] = fc.getSelectedFile().getAbsolutePath();
                     }
-                } catch (Throwable ignored) {}
+                } catch (Throwable ignored) {
+                    result[0] = null; // no dialog, so the next kind of picker gets its turn
+                }
             }, "PvpTweaks-Swing");
             t.setDaemon(true);
             t.start();
@@ -187,60 +192,80 @@ public class AddSoundScreen extends Screen {
     //  Import & Save
     // ─────────────────────────────────────────────────────────────────────────
 
+    private static final int MAX_DOWNLOAD = 50 * 1024 * 1024;
+
     private void importAndSave(String input) {
         if (importing) return;
         importing = true;
         setStatus("\u00a7eImporting…");
 
-        new Thread(() -> {
+        Thread importer = new Thread(() -> {
+            Path download = null;
             try {
-                Path dest;
+                Path src;
+                String name;
                 if (input.startsWith("http://") || input.startsWith("https://")) {
                     URI uri = URI.create(input);
                     String path = uri.getPath() == null ? "" : uri.getPath();
-                    String name = path.substring(path.lastIndexOf('/') + 1);
+                    name = path.substring(path.lastIndexOf('/') + 1);
                     if (name.isEmpty()) name = "sound";
-                    if (!name.matches("(?i).*\\.(ogg|wav|mp3)$")) name += ".ogg";
-                    dest = PvpTweaksConfig.SOUNDS_DIR.resolve(name);
-                    Files.createDirectories(dest.getParent());
-                    try (InputStream in = uri.toURL().openStream()) {
-                        Files.copy(in, dest, StandardCopyOption.REPLACE_EXISTING);
+                    java.net.URLConnection connection = uri.toURL().openConnection();
+                    connection.setConnectTimeout(15_000);
+                    connection.setReadTimeout(15_000);
+                    byte[] data;
+                    try (InputStream in = connection.getInputStream()) {
+                        data = in.readNBytes(MAX_DOWNLOAD + 1);
                     }
+                    if (data.length > MAX_DOWNLOAD) throw new java.io.IOException("the file is larger than 50 MB");
+                    src = download = Files.createTempFile("pvptweaks-download", ".tmp");
+                    Files.write(src, data);
                 } else {
                     String p = input;
-                    if (p.startsWith("file://")) p = new URI(p).getPath();
-                    if (p.startsWith("\"") && p.endsWith("\"")) p = p.substring(1, p.length() - 1);
-                    Path src = Path.of(p);
-                    if (!Files.exists(src)) {
-                        setStatus("\u00a7cFile not found: " + p);
-                        importing = false;
+                    if (p.length() > 1 && p.startsWith("\"") && p.endsWith("\"")) p = p.substring(1, p.length() - 1);
+                    src = p.startsWith("file:") ? Path.of(URI.create(p.replace(" ", "%20"))) : Path.of(p);
+                    if (!Files.isRegularFile(src)) {
+                        setStatus("\u00a7cFile not found: " + src);
                         return;
                     }
-                    dest = PvpTweaksConfig.SOUNDS_DIR.resolve(src.getFileName().toString());
-                    Files.createDirectories(dest.getParent());
-                    Files.copy(src, dest, StandardCopyOption.REPLACE_EXISTING);
+                    name = src.getFileName().toString();
                 }
 
+                Path dest = com.pvptweaks.sound.CustomSoundManager.importFile(src, name);
+                if (dest == null) {
+                    setStatus("\u00a7cThis file is not a sound the game can play");
+                    return;
+                }
                 PvpTweaksMod.LOGGER.info("[PVP Tweaks] Imported sound to {}", dest);
                 final String absPath = dest.toAbsolutePath().toString();
 
                 Minecraft.getInstance().execute(() -> {
+                    if (left) return; // the player went on to something else; the sound is in the list
+                    minecraft.setScreen(parent);
                     // Ask the parent picker to select + register + save this file
                     if (parent instanceof ModernSoundPickerScreen m) {
                         m.importAndApply(absPath);
                     } else if (parent instanceof SoundPickerScreen s) {
                         s.importAndApply(absPath);
-                    } else {
-                        setStatus("\u00a7aImported! Go to Custom tab and select the file.");
-                        minecraft.setScreen(parent);
                     }
                 });
             } catch (Exception e) {
                 PvpTweaksMod.LOGGER.error("[PVP Tweaks] Import failed", e);
                 setStatus("\u00a7cError: " + e.getMessage());
+            } finally {
                 importing = false;
+                try {
+                    if (download != null) Files.deleteIfExists(download);
+                } catch (java.io.IOException ignored) {}
             }
-        }, "PvpTweaks-Importer").start();
+        }, "PvpTweaks-Importer");
+        importer.setDaemon(true); // a slow download must not keep the game from closing
+        importer.start();
+    }
+
+    @Override
+    public void removed() {
+        left = true;
+        super.removed();
     }
 
     private void setStatus(String msg) {
@@ -256,11 +281,10 @@ public class AddSoundScreen extends Screen {
         int panelX = cx - 175, panelY = height / 2 - 95, panelW = 350, panelH = 215;
 
         ctx.fill(0, 0, width, height, 0xBB000000);
-        RenderUtils.drawRoundedRect(ctx, panelX, panelY, panelW, panelH, 6, 0xFF1A1A2E);
-        RenderUtils.drawOutline(ctx, panelX, panelY, panelW, panelH, 1, UiPalette.BORDER);
+        RenderUtils.window(ctx, panelX, panelY, panelW, panelH);
 
         ctx.drawCenteredString(font,
-                Component.literal("\u00a7b\u00a7lImport Custom Sound"), cx, panelY + 7, 0xFFFFFFFF);
+                Component.literal("\u00a7lImport Custom Sound"), cx, panelY + 7, UiStyle.highlight());
 
         ctx.drawString(font,
                 Component.literal("\u00a7e\u25bc Drag & drop a file here, or use the buttons below"),

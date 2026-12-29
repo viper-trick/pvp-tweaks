@@ -5,7 +5,7 @@ An addon is a normal Fabric mod that plugs into PvP Tweaks. You describe your se
 - your own page in the **Addons** tab, drawn in the UI style the player chose
 - a reset button for every setting, and tooltips
 - HUD elements the player can turn on or off, drag, and resize
-- saving, profiles, export/import, "Reset to Vanilla" and "Reset to Profile Defaults"
+- saving, profiles, export/import, "Reset to Vanilla" and "Reset to Saved Profile"
 
 The API is in `com.pvptweaks.api`. It is part of PvP Tweaks itself, so players install only PvP Tweaks and your addon. It needs PvP Tweaks 1.9.8 or newer.
 

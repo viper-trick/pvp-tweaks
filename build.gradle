@@ -103,9 +103,7 @@ subprojects {
             impl "com.terraformersmc:modmenu:${project.modmenu_version}"
         }
         implementation 'javazoom:jlayer:1.0.1'
-        if (!isUnobfuscated) {
-            include 'javazoom:jlayer:1.0.1'
-        }
+        include 'javazoom:jlayer:1.0.1'
     }
 
     processResources {

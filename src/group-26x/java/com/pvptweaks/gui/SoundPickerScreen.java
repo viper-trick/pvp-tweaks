@@ -113,7 +113,11 @@ public class SoundPickerScreen extends Screen {
             SoundListWidget.SoundEntry selected = (SoundListWidget.SoundEntry)list.getSelected();
             if (selected != null && tab == 2) {
                 try {
-                    Files.deleteIfExists(java.nio.file.Path.of(selected.id));
+                    Files.deleteIfExists(Path.of(selected.id));
+                    String base = selected.id.replaceFirst("(?i)\\.(ogg|mp3|wav)$", "");
+                    Files.deleteIfExists(Path.of(base + ".json"));
+                    Files.deleteIfExists(Path.of(base + ".orig"));
+                    CustomSoundManager.forget(Path.of(selected.id));
                     list.refresh(2);
                     showStatus("§aRemoved sound", false);
                 } catch (Exception e) {
@@ -128,11 +132,12 @@ public class SoundPickerScreen extends Screen {
 
         addRenderableWidget(Button.builder(Component.literal("Cancel"), b -> onClose())
             .bounds(bStartX + (btnW + btnSpacing) * 6, bY, btnW, 20).build());
+        UiFit.narrow(this);
     }
 
     // TODO 26.x: File drop handling API changed
 
-    public void refreshCustomTab() { if (tab == 2) list.refresh(2); }
+    public void refreshCustomTab() { if (list != null && tab == 2) list.refresh(2); }
 
     public void selectAndSaveSound(String path) { importAndApply(path); }
 
@@ -197,8 +202,7 @@ public class SoundPickerScreen extends Screen {
             }
 
             PvpTweaksMod.LOGGER.info("[PVP Tweaks] Previewing sound: {}", id);
-            SoundEvent ev = SoundEvent.createVariableRangeEvent(id);
-            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(ev, 1.0f));
+            CustomSoundManager.playPlain(id, profile.pitchPct / 100f, 1.0f);
             showStatus("§aPlaying: " + id.getPath(), false);
         } catch (Exception e) {
             showStatus("§cPreview failed", true);
@@ -248,6 +252,7 @@ public class SoundPickerScreen extends Screen {
 
         public void refresh(int tab) {
             clearEntries();
+            setScrollAmount(0);
             all.clear();
             if (tab == 0) {
                 String[][] presets = {
@@ -269,10 +274,10 @@ public class SoundPickerScreen extends Screen {
                         try (var stream = Files.list(dir)) {
                         stream.sorted().forEach(p -> {
                             String fn = p.getFileName().toString();
-                            String lowFn = fn.toLowerCase();
+                            String lowFn = fn.toLowerCase(java.util.Locale.ROOT);
                             if (lowFn.endsWith(".ogg") || lowFn.endsWith(".mp3") || lowFn.endsWith(".wav")) {
                                 all.add(new SoundEntry(fn, p.toAbsolutePath().toString()));
-                            } else {
+                            } else if (!lowFn.endsWith(".orig") && !lowFn.endsWith(".json")) {
                                 all.add(new SoundEntry("§7" + fn + " (unsupported)", "invalid"));
                             }
                         });
@@ -284,9 +289,10 @@ public class SoundPickerScreen extends Screen {
         }
 
         public void filter(String q) {
-            String low = q.toLowerCase();
+            String low = q.toLowerCase(java.util.Locale.ROOT);
             clearEntries();
-            all.stream().filter(e -> e.name.toLowerCase().contains(low) || e.id.toLowerCase().contains(low))
+            setScrollAmount(0);
+            all.stream().filter(e -> e.name.toLowerCase(java.util.Locale.ROOT).contains(low) || e.id.toLowerCase(java.util.Locale.ROOT).contains(low))
                 .forEach(this::addEntry);
         }
 

@@ -19,7 +19,10 @@ public class ItemSearchScreen extends Screen {
     private List<String> allItems;
     private List<String> filtered = new ArrayList<>();
     
+    /** One + button per row, so each keeps its own hover fade. */
+    private final List<ModernButtonWidget> plus = new ArrayList<>();
     private int scrollOffset = 0;
+    private double scrolled = 0; // touchpads send less than one step at a time
     private static final int ROW_H  = 20;
     private static final int LIST_Y = 75;
 
@@ -42,7 +45,7 @@ public class ItemSearchScreen extends Screen {
         searchField = new EditBox(font, width / 2 - 150, 45, 300, 16, Component.empty());
         searchField.setHint(Component.literal("Search items (e.g. netherite_sword)..."));
         searchField.setResponder(q -> {
-            String low = q.toLowerCase();
+            String low = q.toLowerCase(java.util.Locale.ROOT);
             filtered = allItems.stream()
                 .filter(id -> id.contains(low))
                 .collect(Collectors.toList());
@@ -55,14 +58,17 @@ public class ItemSearchScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double hx, double vy) {
-        int maxRows = (height - LIST_Y - 40) / ROW_H;
-        scrollOffset = (int) Mth.clamp(scrollOffset - (int)vy, 0, Math.max(0, filtered.size() - maxRows));
+        int maxRows = (height - LIST_Y - 52) / ROW_H;
+        scrolled += vy;
+        int steps = (int) scrolled;
+        scrolled -= steps;
+        scrollOffset = (int) Mth.clamp(scrollOffset - steps, 0, Math.max(0, filtered.size() - maxRows));
         return true;
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-        int maxRows = (height - LIST_Y - 40) / ROW_H;
+        int maxRows = (height - LIST_Y - 52) / ROW_H;
         if (click.x() >= width / 2 + 100 && click.x() <= width / 2 + 145 && click.y() >= LIST_Y && click.y() < LIST_Y + maxRows * ROW_H) {
             int i = (int)((click.y() - LIST_Y) / ROW_H) + scrollOffset;
             if (i >= 0 && i < filtered.size()) {
@@ -71,11 +77,13 @@ public class ItemSearchScreen extends Screen {
                 if (forBackgrounds) {
                     if (!cfg.customItemBackgrounds.containsKey(id)) {
                         cfg.customItemBackgrounds.put(id, 0x80FF0000);
+                        plus.get(0).playDownSound(minecraft.getSoundManager());
                         PvpTweaksConfig.save();
                     }
                 } else {
                     if (!cfg.customItemScales.containsKey(id)) {
                         cfg.customItemScales.put(id, 100);
+                        plus.get(0).playDownSound(minecraft.getSoundManager());
                         PvpTweaksConfig.save();
                     }
                 }
@@ -88,14 +96,13 @@ public class ItemSearchScreen extends Screen {
     @Override
     public void render(GuiGraphics ctx, int mx, int my, float delta) {
         RenderUtils.drawGradientRect(ctx, 0, 0, width, height, UiPalette.GRADIENT_START, UiPalette.GRADIENT_END);
-        RenderUtils.drawOutline(ctx, 20, 20, width - 40, height - 40, 1, UiPalette.BORDER);
+        RenderUtils.frame(ctx, 20, 20, width - 40, height - 40);
         
-        ctx.drawCenteredString(font, Component.literal("\u00a7lADD CUSTOM ITEM"), width / 2, 9, UiPalette.ACCENT_BLUE);
+        ctx.drawCenteredString(font, Component.literal("\u00a7lADD CUSTOM ITEM"), width / 2, 9, UiStyle.highlight());
         ctx.drawCenteredString(font, Component.literal("Click the + button to add an item to " + (forBackgrounds ? "Item Backgrounds" : "Item Sizes")), width / 2, 30, UiPalette.TEXT_SECONDARY);
 
-        int maxRows = (height - LIST_Y - 40) / ROW_H;
-        RenderUtils.drawRoundedRect(ctx, width / 2 - 150, LIST_Y, 300, maxRows * ROW_H, 4, 0x50000000);
-        RenderUtils.drawOutline(ctx, width / 2 - 150, LIST_Y, 300, maxRows * ROW_H, 1, 0x30FFFFFF);
+        int maxRows = (height - LIST_Y - 52) / ROW_H;
+        RenderUtils.list(ctx, width / 2 - 150, LIST_Y, 300, maxRows * ROW_H);
 
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
         for (int i = 0; i < maxRows; i++) {
@@ -105,21 +112,21 @@ public class ItemSearchScreen extends Screen {
             int y = LIST_Y + i * ROW_H;
             
             boolean rowHovered = mx >= width / 2 - 150 && mx <= width / 2 + 150 && my >= y && my < y + ROW_H;
-            boolean plusHovered = mx >= width / 2 + 100 && mx <= width / 2 + 145 && my >= y && my < y + ROW_H;
             
             if (rowHovered) {
                 RenderUtils.drawRoundedRect(ctx, width / 2 - 150, y, 300, ROW_H, 2, 0x20FFFFFF);
             }
             
             boolean added = forBackgrounds ? cfg.customItemBackgrounds.containsKey(id) : cfg.customItemScales.containsKey(id);
-            ctx.drawString(font, Component.literal(id), width / 2 - 145, y + (ROW_H - 8) / 2, added ? UiPalette.ACCENT_BLUE : UiPalette.TEXT_PRIMARY);
+            ctx.drawString(font, Component.literal(id), width / 2 - 145, y + (ROW_H - 8) / 2, added ? UiStyle.highlight() : UiPalette.TEXT_PRIMARY);
             
             if (added) {
                 ctx.drawString(font, Component.literal("\u2714"), width / 2 + 120, y + (ROW_H - 8) / 2, 0xFF55FF55);
             } else {
-                int btnColor = plusHovered ? UiPalette.ACCENT_BLUE : 0xFFFFFFFF;
-                RenderUtils.drawRoundedRect(ctx, width / 2 + 115, y + 2, 25, ROW_H - 4, 3, plusHovered ? 0x4000A3FF : 0x20FFFFFF);
-                ctx.drawCenteredString(font, Component.literal("+"), width / 2 + 127, y + (ROW_H - 8) / 2, btnColor);
+                while (plus.size() <= i) plus.add(new ModernButtonWidget(0, 0, 22, 18, Component.literal("+"), null));
+                ModernButtonWidget button = plus.get(i);
+                button.setPosition(width / 2 + 117, y + 1);
+                button.render(ctx, mx, my, delta);
             }
         }
 

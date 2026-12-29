@@ -53,6 +53,7 @@ public class PvpTweaksClient implements ClientModInitializer {
         // Addons: see com.pvptweaks.api
         com.pvptweaks.addon.AddonManager.init();
         com.pvptweaks.addon.AddonHud.register();
+        com.pvptweaks.gui.HudDoubleClick.register();
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.level == null) return;
@@ -78,7 +79,7 @@ public class PvpTweaksClient implements ClientModInitializer {
             // ── Fire preset reload ────────────────────────────────────────────
             String current = cfg.firePreset;
             if (current == null) current = "vanilla";
-            if (!current.equals(lastFirePreset)) {
+            if (!current.equals(lastFirePreset) && !com.pvptweaks.gui.SliderPreview.isActive()) {
                 lastFirePreset = current;
                 if (client.levelRenderer != null) client.levelRenderer.allChanged();
             }
@@ -88,7 +89,7 @@ public class PvpTweaksClient implements ClientModInitializer {
                 && net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("gammautils");
             net.minecraft.client.OptionInstance<Double> gammaOpt = client.options.gamma();
             if (!gammaUtilsMode) {
-                if (cfg.fullbright) {
+                if (cfg.fullbright || com.pvptweaks.gui.SliderPreview.brightness()) {
                     if (savedGamma < 0.0) savedGamma = gammaOpt.get();
                     ((com.pvptweaks.mixin.OptionInstanceAccessor) (Object) gammaOpt).pvptweaks$setRawValue((double) cfg.fullbrightGamma);
                 } else if (savedGamma >= 0.0) {

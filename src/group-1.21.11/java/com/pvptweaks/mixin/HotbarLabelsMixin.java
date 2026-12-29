@@ -21,6 +21,7 @@ public class HotbarLabelsMixin {
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
         String mode = cfg.hotbarSlotLabelMode;
         if ("off".equals(mode)) return;
+        if (client.player == null || client.player.isSpectator()) return; // no hotbar to label
 
         int centerX = context.guiWidth() / 2;
         // Shifted inside the hotbar slot box to avoid XP bar overlap
@@ -33,8 +34,7 @@ public class HotbarLabelsMixin {
             if ("numbers".equals(mode)) {
                 label = Component.literal(String.valueOf(slot + 1));
             } else {
-                String keyStr = client.options.keyHotbarSlots[slot].getTranslatedKeyMessage().getString();
-                label = Component.literal(shortenKeyName(keyStr));
+                label = Component.literal(shortenKeyName(client.options.keyHotbarSlots[slot]));
             }
 
             int textWidth = textRenderer.width(label);
@@ -42,55 +42,57 @@ public class HotbarLabelsMixin {
         }
     }
 
-    private static String shortenKeyName(String name) {
-        if (name == null) return "";
-        String lower = name.toLowerCase();
-        
-        // Mouse Buttons (e.g. "Mouse Button 4", "Button 4" -> "M4")
-        if (lower.contains("mouse button ")) {
-            return "M" + name.substring(name.lastIndexOf(' ') + 1);
+    private static String shortenKeyName(net.minecraft.client.KeyMapping key) {
+        if (key.isUnbound()) return "";
+        // The id is the same in every game language
+        String id = key.saveString();
+        if (id.startsWith("key.mouse.")) {
+            String button = id.substring("key.mouse.".length());
+            return switch (button) {
+                case "left" -> "M1";
+                case "right" -> "M2";
+                case "middle" -> "M3";
+                default -> "M" + button;
+            };
         }
-        if (lower.contains("button ")) {
-            return "M" + name.substring(name.lastIndexOf(' ') + 1);
+        if (id.startsWith("key.keyboard.keypad.")) {
+            String rest = id.substring("key.keyboard.keypad.".length());
+            return "N" + switch (rest) {
+                case "add" -> "+";
+                case "subtract" -> "-";
+                case "multiply" -> "*";
+                case "divide" -> "/";
+                case "decimal" -> ".";
+                case "equal" -> "=";
+                case "enter" -> "E";
+                default -> rest;
+            };
         }
-        
-        // Modifier & System keys
-        if (lower.equals("left shift") || lower.equals("lshift")) return "LS";
-        if (lower.equals("right shift") || lower.equals("rshift")) return "RS";
-        if (lower.equals("left control") || lower.equals("left ctrl") || lower.equals("lcontrol") || lower.equals("lctrl")) return "LC";
-        if (lower.equals("right control") || lower.equals("right ctrl") || lower.equals("rcontrol") || lower.equals("rctrl")) return "RC";
-        if (lower.equals("left alt") || lower.equals("lalt")) return "LA";
-        if (lower.equals("right alt") || lower.equals("ralt")) return "RA";
-        if (lower.equals("caps lock") || lower.equals("caps") || lower.equals("capslock")) return "CAPS";
-        if (lower.equals("space") || lower.equals("spacebar")) return "SPC";
-        if (lower.equals("backspace")) return "BS";
-        if (lower.equals("delete") || lower.equals("del")) return "DEL";
-        if (lower.equals("insert") || lower.equals("ins")) return "INS";
-        if (lower.equals("page up") || lower.equals("pgup")) return "PU";
-        if (lower.equals("page down") || lower.equals("pgdn")) return "PD";
-        if (lower.equals("home")) return "HM";
-        if (lower.equals("end")) return "END";
-        if (lower.equals("escape") || lower.equals("esc")) return "ESC";
-        if (lower.equals("enter") || lower.equals("return")) return "ENT";
-        if (lower.equals("tab")) return "TAB";
-        
-        // Num Pad
-        if (lower.contains("keypad ") || lower.contains("num pad ") || lower.contains("numpad ")) {
-            String last = name.substring(name.lastIndexOf(' ') + 1);
-            return "N" + last;
+        switch (id) {
+            case "key.keyboard.left.shift": return "LS";
+            case "key.keyboard.right.shift": return "RS";
+            case "key.keyboard.left.control": return "LC";
+            case "key.keyboard.right.control": return "RC";
+            case "key.keyboard.left.alt": return "LA";
+            case "key.keyboard.right.alt": return "RA";
+            case "key.keyboard.caps.lock": return "CAPS";
+            case "key.keyboard.space": return "SPC";
+            case "key.keyboard.backspace": return "BS";
+            case "key.keyboard.delete": return "DEL";
+            case "key.keyboard.insert": return "INS";
+            case "key.keyboard.page.up": return "PU";
+            case "key.keyboard.page.down": return "PD";
+            case "key.keyboard.home": return "HM";
+            case "key.keyboard.end": return "END";
+            case "key.keyboard.escape": return "ESC";
+            case "key.keyboard.enter": return "ENT";
+            case "key.keyboard.tab": return "TAB";
+            case "key.keyboard.up": return "UP";
+            case "key.keyboard.down": return "DN";
+            case "key.keyboard.left": return "LF";
+            case "key.keyboard.right": return "RT";
         }
-
-        // Arrow keys
-        if (lower.equals("arrow up") || lower.equals("up arrow")) return "UP";
-        if (lower.equals("arrow down") || lower.equals("down arrow")) return "DN";
-        if (lower.equals("arrow left") || lower.equals("left arrow")) return "LF";
-        if (lower.equals("arrow right") || lower.equals("right arrow")) return "RT";
-        
-        // General fallback: if the string is long, take the first 4 chars
-        if (name.length() > 5) {
-            return name.substring(0, 4);
-        }
-        
-        return name;
+        String name = key.getTranslatedKeyMessage().getString();
+        return name.length() > 5 ? name.substring(0, 4) : name;
     }
 }

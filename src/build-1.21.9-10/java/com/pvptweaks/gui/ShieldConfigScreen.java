@@ -75,7 +75,8 @@ public class ShieldConfigScreen extends Screen {
     }
 
     private void addSlider(int x, int y, String label, double val, double min, double max, double defVal, java.util.function.Consumer<Double> setter) {
-        addRenderableWidget(new CustomSliderWidget(x, y, 115, this.height < 310 ? 18 : 20, label, val, min, max, true, setter));
+        var slider = addRenderableWidget(new CustomSliderWidget(x, y, 115, this.height < 310 ? 18 : 20, label, val, min, max, true, setter));
+        slider.sample = SliderPreview.group("shield");
         addRenderableWidget(new ModernButtonWidget(x + 120, y, 20, this.height < 310 ? 18 : 20, Component.literal("\u21ba"), () -> {
             setter.accept(defVal);
             refresh();
@@ -91,9 +92,9 @@ public class ShieldConfigScreen extends Screen {
 
     @Override
     public void render(GuiGraphics ctx, int mx, int my, float delta) {
-        RenderUtils.drawGradientRect(ctx, width - PANEL_W, 0, PANEL_W, height, 0xCC101010, 0xCC050505);
+        RenderUtils.drawGradientRect(ctx, width - PANEL_W, 0, PANEL_W, height, UiPalette.BACKGROUND, 0xCC050505);
         RenderUtils.drawOutline(ctx, width - PANEL_W - 1, 0, 1, height, 1, UiPalette.BORDER);
-        ctx.drawString(font, Component.literal("\u00a7lSHIELD ADJUSTER"), width - PANEL_W + 20, 15, UiPalette.ACCENT_BLUE);
+        ctx.drawString(font, Component.literal("\u00a7lSHIELD ADJUSTER"), width - PANEL_W + 20, 15, UiStyle.highlight());
         ctx.drawString(font, Component.literal("Drag to move, scroll to resize"), width - PANEL_W + 20, 27, UiPalette.TEXT_SECONDARY);
 
         super.render(ctx, mx, my, delta);

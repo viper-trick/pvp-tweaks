@@ -30,7 +30,7 @@ public class AddonSettingsScreen extends Screen {
     private final Map<AbstractWidget, String> tooltips = new IdentityHashMap<>();
 
     private record Label(String text, int y) {}
-    private record Swatch(int x, int y, SettingImpl<Integer> setting) {}
+    private record Swatch(int x, int y, SettingImpl.Color setting) {}
 
     public AddonSettingsScreen(Screen parent, AddonEntry addon) {
         super(Component.literal(addon.name()));
@@ -108,6 +108,7 @@ public class AddonSettingsScreen extends Screen {
             return;
         }
         widget.active = enabled;
+        if (!enabled) widget.setMessage(Component.literal(widget.getMessage().getString().replaceAll("\u00a7.", "")).withColor(0x888888));
         tip(widget, setting.tooltipText());
         reset[0] = button(x + w + 4, y, 20, "\u21ba", () -> resetToDefault(setting));
         reset[0].active = enabled && !setting.isDefault();
@@ -123,7 +124,7 @@ public class AddonSettingsScreen extends Screen {
         tip(button(x, y, w, element.label() + ": " + (element.isEnabled() ? "\u00a7aON" : "\u00a7cOFF"),
             () -> element.setEnabledWithoutSaving(!element.isEnabled())), element.tooltipText());
         tip(button(x + w + 4, y, 60, "Move...", () -> minecraft.setScreen(new AddonHudScreen(this, addon))),
-            "Drag the HUD elements of " + addon.name() + " to move them, scroll to resize");
+            "Drag the HUD elements of " + addon.name() + " to move them, scroll to resize. Or double-click one on the screen");
         ModernButtonWidget reset = button(x + COLUMN - 20, y, 20, "\u21ba", element::resetPlacement);
         reset.active = !element.isDefaultPlacement();
         tip(reset, "Put " + element.label() + " back in its default spot and size");
@@ -172,17 +173,18 @@ public class AddonSettingsScreen extends Screen {
     @Override
     public void render(GuiGraphics ctx, int mx, int my, float delta) {
         RenderUtils.drawGradientRect(ctx, 0, 0, width, height, UiPalette.GRADIENT_START, UiPalette.GRADIENT_END);
-        ctx.drawCenteredString(font, Component.literal("\u00a7l" + addon.name().toUpperCase(java.util.Locale.ROOT)), width / 2, 12, UiStyle.modernAccent());
+        ctx.drawCenteredString(font, Component.literal("\u00a7l" + addon.name().toUpperCase(java.util.Locale.ROOT)), width / 2, 12, UiStyle.highlight());
         String about = addon.descriptionText().isBlank() ? "Version " + addon.version() : addon.descriptionText();
         ctx.drawCenteredString(font, Component.literal(font.plainSubstrByWidth(about, width - 40)), width / 2, 26, UiPalette.TEXT_SECONDARY);
         for (Label label : labels) {
-            ctx.drawString(font, Component.literal("\u00a7l" + label.text()), width / 2 - COLUMN / 2, label.y(), UiStyle.modernAccent());
+            ctx.drawString(font, Component.literal("\u00a7l" + label.text()), width / 2 - COLUMN / 2, label.y(), UiStyle.highlight());
         }
         super.render(ctx, mx, my, delta);
         for (Swatch swatch : swatches) {
             int color = swatch.setting().get();
             ctx.fill(swatch.x() - 1, swatch.y() - 1, swatch.x() + 17, swatch.y() + 11, 0xFF000000);
             ctx.fill(swatch.x(), swatch.y(), swatch.x() + 16, swatch.y() + 10, color | 0xFF000000);
+            if (swatch.setting().icon != null) ctx.renderItem(swatch.setting().icon.get(), swatch.x() - 22, swatch.y() - 3);
         }
         if (scroll < contentHeight() - (bottom() - TOP)) {
             ctx.drawString(font, Component.literal("\u00a77Scroll for more"), width / 2 + COLUMN / 2 + 8, bottom() - 10, UiPalette.TEXT_SECONDARY);
@@ -199,7 +201,7 @@ public class AddonSettingsScreen extends Screen {
         int tw = font.width(text);
         int tx = Math.max(3, Math.min(mx - tw / 2, width - tw - 3));
         int ty = Math.max(3, my - 22);
-        ctx.fill(tx - 2, ty - 2, tx + tw + 2, ty + font.lineHeight + 2, 0xC0202020);
+        RenderUtils.tooltip(ctx, tx, ty, tw);
         ctx.drawString(font, Component.literal(text), tx, ty, 0xFFFFFFFF);
     }
 

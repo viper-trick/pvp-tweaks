@@ -70,8 +70,22 @@ public class PvpTweaksProfiles {
         mc.options.save();
     }
 
-    /** Save the current config and keybinds as a named profile. */
+    /** Save the current config and keybinds as a named profile, which becomes the current one. */
     public static boolean save(String name) {
+        if (!write(name)) return false;
+        PvpTweaksConfig.get().lastSettingsProfile = name;
+        PvpTweaksConfig.save();
+        return true;
+    }
+
+    /** The profile that was saved or loaded last, or null if there is none or it was deleted. */
+    public static String current() {
+        String name = PvpTweaksConfig.get().lastSettingsProfile;
+        if (name == null || name.isBlank()) return null;
+        return Files.exists(PROFILES_DIR.resolve(safeName(name) + ".json")) ? name : null;
+    }
+
+    private static boolean write(String name) {
         if (name == null || name.isBlank()) return false;
         String safe = safeName(name);
         try {
@@ -91,34 +105,37 @@ public class PvpTweaksProfiles {
         }
     }
 
+    /** Reads a profile or a shared string. The oldest profiles are only the settings, without a package around them. */
+    private static ExportPackage parse(String json, boolean maybeOld) {
+        com.google.gson.JsonObject root = com.google.gson.JsonParser.parseString(json).getAsJsonObject();
+        boolean packed = root.has("config") || root.has("keybinds");
+        ExportPackage pkg = new ExportPackage();
+        if (root.has("name") && root.get("name").isJsonPrimitive()) pkg.name = root.get("name").getAsString();
+        com.google.gson.JsonElement config = packed ? root.get("config") : maybeOld ? root : null;
+        if (config != null && config.isJsonObject()) pkg.config = PvpTweaksConfig.fromSaved(config.getAsJsonObject());
+        com.google.gson.JsonElement keys = root.get("keybinds");
+        if (packed && keys != null && keys.isJsonObject()) {
+            pkg.keybinds = new HashMap<>();
+            keys.getAsJsonObject().entrySet().forEach(e -> {
+                if (e.getValue().isJsonPrimitive()) pkg.keybinds.put(e.getKey(), e.getValue().getAsString());
+            });
+        }
+        return pkg;
+    }
+
     /** Load a profile by name, replacing the current config and keybinds. */
     public static boolean load(String name) {
         if (name == null || name.isBlank()) return false;
         Path file = PROFILES_DIR.resolve(safeName(name) + ".json");
         if (!Files.exists(file)) return false;
-        try (Reader r = Files.newBufferedReader(file)) {
-            // Try loading as ExportPackage first
-            String content = Files.readString(file);
-            ExportPackage pkg;
-            try {
-                pkg = GSON.fromJson(content, ExportPackage.class);
-                // Heuristic: if config is null, it's probably the old format
-                if (pkg == null || pkg.config == null) {
-                    throw new Exception("Old format");
-                }
-            } catch (Exception e) {
-                // Backward compatibility: load as PvpTweaksConfig
-                PvpTweaksConfig old = GSON.fromJson(content, PvpTweaksConfig.class);
-                pkg = new ExportPackage(name, old, null);
-            }
-
+        try {
+            ExportPackage pkg = parse(Files.readString(file), true);
             if (pkg.config == null) return false;
 
             // Apply mod config
-            String json = GSON.toJson(pkg.config);
-            PvpTweaksConfig updated = GSON.fromJson(json, PvpTweaksConfig.class);
+            PvpTweaksConfig updated = pkg.config;
             updated.lastSettingsProfile = name; // Update current name in the loaded config
-            
+
             PvpTweaksConfig.set(updated);
             PvpTweaksConfig.save();
 
@@ -157,8 +174,8 @@ public class PvpTweaksProfiles {
     public static boolean importPackage(String json, boolean applyConfig, boolean applyKeys) {
         if (json == null || json.isBlank()) return false;
         try {
-            ExportPackage pkg = GSON.fromJson(json, ExportPackage.class);
-            if (pkg == null) return false;
+            ExportPackage pkg = parse(json, false);
+            if (!(applyConfig && pkg.config != null || applyKeys && pkg.keybinds != null)) return false;
 
             // Save as a new profile with "(Imported)" suffix
             String importedName = (pkg.name != null ? pkg.name : "Unknown") + " (Imported)";
@@ -179,7 +196,8 @@ public class PvpTweaksProfiles {
                 PvpTweaksConfig.save();
             }
 
-            save(importedName);
+            write(importedName);
+            if (applyConfig && pkg.config != null) com.pvptweaks.addon.AddonManager.fireProfileLoaded(importedName);
 
             PvpTweaksMod.LOGGER.info("[PVP Tweaks] Package imported and saved as profile: {}", importedName);
             return true;
@@ -203,8 +221,8 @@ public class PvpTweaksProfiles {
     public static List<String> list() {
         List<String> names = new ArrayList<>();
         if (!Files.exists(PROFILES_DIR)) return names;
-        try {
-            Files.list(PROFILES_DIR)
+        try (var files = Files.list(PROFILES_DIR)) {
+            files
                 .filter(p -> p.getFileName().toString().endsWith(".json"))
                 .forEach(p -> {
                     String fn = p.getFileName().toString();
@@ -222,81 +240,102 @@ public class PvpTweaksProfiles {
         return importPackage(json, true, false);
     }
 
-    /** Apply the built-in Competitive preset. */
+    /**
+     * A clear view, explosions that are quieter but still heard, and the HUDs that matter in a fight.
+     * What the player made (sounds, sizes of single items, crosshair, HUD positions, addons) stays.
+     */
+    /** Items to find at a glance in crystal PvP. Totems and crystals have their own setting. */
+    private static final java.util.Map<String, Integer> COMPETITIVE_BACKGROUNDS = java.util.Map.of(
+        "minecraft:golden_apple", 0x80FFD700,
+        "minecraft:enchanted_golden_apple", 0x80FF7AF0,
+        "minecraft:obsidian", 0x803C3CFF,
+        "minecraft:respawn_anchor", 0x80FF7A00,
+        "minecraft:glowstone", 0x80FFFFB0,
+        "minecraft:ender_pearl", 0x8000C8A0,
+        "minecraft:experience_bottle", 0x8055FF55);
+
     public static void applyCompetitive() {
         PvpTweaksConfig c = PvpTweaksConfig.get();
 
-        // Item Scales
+        // Made for crystal PvP: items stay out of the way, so blocks, crystals and the other player are in view
+        c.itemScaleGlobalMode = "off";
         c.swordScalePct       = 70;
-        c.axeScalePct         = 100;
-        c.shieldScalePct      = 70;
-        c.shieldOffsetX       = -55;
-        c.shieldOffsetY       = -1;
-        c.shieldOffsetZ       = 10;
+        c.axeScalePct         = 80;
+        c.maceScalePct        = 80;
+        c.tridentScalePct     = 100;
+        c.bowScalePct         = 100;
+        c.crossbowScalePct    = 100;
+        c.goldenAppleScalePct = 70;
+        c.anchorScalePct      = 80;
+        c.armorScalePct       = 100;
+        c.otherItemScalePct   = 80;
+        c.shieldScalePct      = 60;
+        c.totemScalePct       = 60;
+        c.shieldOffsetX       = 0;
+        c.shieldOffsetY       = -5;
+        c.shieldOffsetZ       = 0;
         c.shieldRotX          = 0;
         c.shieldRotY          = 0;
         c.shieldRotZ          = 0;
-        c.shieldSampleShield  = false;
-        c.totemScalePct       = 100;
-        c.goldenAppleScalePct = 100;
-        c.anchorScalePct      = 100;
-        c.bowScalePct         = 100;
-        c.crossbowScalePct    = 100;
-        c.tridentScalePct     = 100;
-        c.maceScalePct        = 100;
-        c.otherItemScalePct   = 100;
-
-        // Totem pop animation (Customized)
-        c.totemPopScalePct     = 50;
-        c.totemPopVolumePct    = 5;   // Totem sound 5
-        c.totemPopAnimScalePct = 30;  // Totem animation 30
-
-        // Fire & Visuals
-        c.fireOverlayScalePct = 20;
-        c.fireEntityScalePct  = 30;
-        c.hideFireOnGround    = false;
-        c.firePreset          = "flat";
         c.endCrystalScalePct  = 100;
-        
-        // Durability HUD
-        c.durabilityHudEnabled = true;
 
+        // Clear view
+        c.fireOverlayScalePct  = 50; // still shows that you burn
+        c.firePreset           = "flat";
+        c.hideFireOnGround     = false; // seeing where the fire is matters
+        c.disablePumpkinBlur   = true;
+        c.totemPopAnimScalePct = 20;
+        c.totemPopScalePct     = 10; // totem particles: enough to see that somebody popped
 
-        // Sounds - Silent Explosions
-        c.explosionVolumePct       = 0;
-        c.hitVolumePct             = 100;
-        c.crystalPopVolumePct      = 0;
-        c.respawnAnchorExplosionPct = 0;
+        // No explosion particles: the next crystal and the player are right behind them
+        c.crystalParticlePct          = 0;
+        c.explosionParticlePct        = 0;
+        c.enderExplosionParticlePct   = 0; // crystals
+        c.anchorExplosionParticlePct  = 0;
+        c.tntExplosionParticlePct     = 0;
+        c.creeperExplosionParticlePct = 0;
+        c.bedExplosionParticlePct     = 0;
+        c.ghastExplosionParticlePct   = 0;
+        c.showHitParticles            = true;
 
-        // Particles - Minimal
-        c.explosionParticlePct      = 0;
-        c.crystalParticlePct        = 0;
-        c.enderExplosionParticlePct = 5;  // Totem particles 5
-        c.anchorExplosionParticlePct = 0;
-        c.showHitParticles          = true; // Show hit crit yes
+        // Crystals explode many times a second, so they are only a quiet click. A pop is louder than they are
+        c.hitVolumePct              = 100;
+        c.totemPopVolumePct         = 30;
+        c.explosionVolumePct        = 10;
+        c.crystalPopVolumePct       = 10;
+        c.respawnAnchorExplosionPct = 10;
+        c.tntExplosionVolumePct     = 10;
+        c.creeperExplosionVolumePct = 10;
+        c.bedExplosionVolumePct     = 10;
+        c.ghastExplosionVolumePct   = 10;
+        c.windChargeVolumePct       = 100;
+        c.windChargeParticlePct     = 30;
 
-        // Targets
-        c.soundEventTarget = "entity.generic.explode";
-        c.textureTarget    = "totem_of_undying";
-
-        // Reset Sound Profiles
-        c.soundShieldBreak = new SoundProfile();
-        c.soundTotem       = new SoundProfile();
-        c.soundCrystal     = new SoundProfile();
-        c.soundExplosion   = new SoundProfile();
-        c.soundHit         = new SoundProfile();
-        c.soundAnchor      = new SoundProfile();
-
-        // Texture overrides
-        c.textureOverrides = new java.util.HashMap<>();
+        // HUDs, where the player put them
+        c.durabilityHudEnabled     = true;
+        c.lungeCounterEnabled = true; // only shows while the player has a Lunge spear
+        c.totemBackgroundEnabled   = true;
+        c.crystalBackgroundEnabled = true;
+        if ("off".equals(c.itemBackgroundMode)) c.itemBackgroundMode = "both";
+        COMPETITIVE_BACKGROUNDS.forEach(c.customItemBackgrounds::putIfAbsent); // a color the player picked stays
+        com.pvptweaks.addon.AddonManager.applyCompetitive();
 
         PvpTweaksConfig.save();
     }
 
-    /** Reset everything to default values. */
-    public static void applyDefault() {
-        PvpTweaksConfig.set(new PvpTweaksConfig());
-        PvpTweaksConfig.save();
+    /** What the competitive preset set, in short lines for the menu. */
+    public static java.util.List<String> competitiveSummary() {
+        PvpTweaksConfig c = PvpTweaksConfig.get();
+        return java.util.List.of(
+            "Sword " + c.swordScalePct + "%, totem " + c.totemScalePct + "%, shield " + c.shieldScalePct + "%",
+            "Fire: " + c.fireOverlayScalePct + "% on screen, " + c.firePreset + " on blocks",
+            "Explosion particles: " + (c.enderExplosionParticlePct == 0 ? "off" : c.enderExplosionParticlePct + "%"),
+            "Volume: explosions " + c.crystalPopVolumePct + "%, totem pop " + c.totemPopVolumePct + "%",
+            "Totem pop animation: " + c.totemPopAnimScalePct + "%",
+            "HUDs: keystrokes, durability, potions,",
+            "  inventory, fight",
+            "Slot colors: totem, crystal, gapple, pearl...",
+            "Kept: your crosshair and sounds");
     }
 
     /** Reset everything to vanilla Minecraft values. */
@@ -378,7 +417,7 @@ public class PvpTweaksProfiles {
     }
 
     private static String safeName(String name) {
-        return name.toLowerCase().replaceAll("[^\\p{L}\\p{N}_\\-]", "_");
+        return name.toLowerCase(java.util.Locale.ROOT).replaceAll("[^\\p{L}\\p{N}_\\-]", "_");
     }
 
     private static void resetSounds(PvpTweaksConfig c) {

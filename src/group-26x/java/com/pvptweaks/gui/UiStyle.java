@@ -42,6 +42,9 @@ public final class UiStyle {
     /** Accent used by the modern style. */
     public static int modernAccent() { return options.accentCustom ? options.accentColor : 0xFF00A3FF; }
 
+    /** Titles, and what is picked or hovered in a list, in every style. */
+    public static int highlight() { return isModern() ? modernAccent() : accent(); }
+
     public static int spacing() {
         if ("compact".equals(options.spacing)) return 26;
         if ("roomy".equals(options.spacing)) return 44;

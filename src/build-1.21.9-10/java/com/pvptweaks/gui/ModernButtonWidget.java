@@ -75,6 +75,15 @@ public class ModernButtonWidget extends AbstractWidget {
         return false;
     }
 
+    /** Enter and Space press the button that was reached with Tab. */
+    @Override
+    public boolean keyPressed(net.minecraft.client.input.KeyEvent input) {
+        if (!this.active || !this.visible || !input.isSelection()) return false;
+        this.playDownSound(Minecraft.getInstance().getSoundManager());
+        if (onPress != null) onPress.run();
+        return true;
+    }
+
     private static final String[] RESET_ICON = {
         "x..xxxx..",
         "x.x....x.",
@@ -131,18 +140,14 @@ public class ModernButtonWidget extends AbstractWidget {
         if (UiStyle.isColorful()) {
             box(context, this.getX(), this.getY(), this.width, this.height,
                     this.active ? UiStyle.accent() : 0xFF555566, this.active && (this.isHovered() || this.isFocused()));
-            var font = Minecraft.getInstance().font;
-            context.drawString(font, this.getMessage(), this.getX() + (this.width - font.width(this.getMessage())) / 2,
-                    this.getY() + (this.height - 8) / 2, this.active ? UiStyle.text() : 0xFF888888);
+            UiFit.text(context, this, this.active ? UiStyle.text() : 0xFF888888);
             return;
         }
 
         if (!this.active) {
             RenderUtils.drawRoundedRect(context, this.getX(), this.getY(), this.width, this.height, this.width <= 22 ? 4 : 8, 0x30000000);
             RenderUtils.drawRoundedOutline(context, this.getX(), this.getY(), this.width, this.height, this.width <= 22 ? 4 : 8, 1, 0x20FFFFFF);
-            int textWidth = Minecraft.getInstance().font.width(this.getMessage());
-            context.drawString(Minecraft.getInstance().font, this.getMessage(),
-                    this.getX() + (this.width - textWidth) / 2, this.getY() + (this.height - 8) / 2, 0xFF888888);
+            UiFit.text(context, this, 0xFF888888);
             return;
         }
 
@@ -156,8 +161,7 @@ public class ModernButtonWidget extends AbstractWidget {
         RenderUtils.drawRoundedOutline(context, this.getX(), this.getY(), this.width, this.height, this.width <= 22 ? 4 : 8, 1, borderColor);
 
         int textColor = hovered ? UiStyle.modernAccent() : UiStyle.text();
-        context.drawCenteredString(Minecraft.getInstance().font, this.getMessage(), 
-                this.getX() + this.width / 2, this.getY() + (this.height - 8) / 2, textColor);
+        UiFit.text(context, this, textColor);
     }
 
     @Override

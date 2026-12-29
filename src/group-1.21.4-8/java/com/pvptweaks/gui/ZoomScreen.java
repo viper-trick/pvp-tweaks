@@ -115,9 +115,7 @@ public class ZoomScreen extends Screen {
         }
 
         // ── Back button ──────────────────────────────────────────────────
-        addRenderableWidget(new ModernButtonWidget(cx - 100, y, 200, 20, Component.literal("Back"), () -> {
-            minecraft.setScreen(parent);
-        }));
+        addRenderableWidget(new ModernButtonWidget(cx - 100, y, 200, 20, Component.literal("Back"), this::onClose));
     }
     private void openZoomifySettings() {
         // Close the GUI and send /zoomify chat command to open Zoomify's settings
@@ -125,6 +123,12 @@ public class ZoomScreen extends Screen {
         if (minecraft.player != null) {
             minecraft.player.connection.sendCommand("zoomify");
         }
+    }
+
+    @Override
+    public void onClose() {
+        PvpTweaksConfig.save();
+        minecraft.setScreen(parent);
     }
 
     private void refresh() {
@@ -157,7 +161,7 @@ public class ZoomScreen extends Screen {
         boolean zoomifyMode = "zoomify".equals(PvpTweaksConfig.get().zoomManagementMode) && zoomifyInstalled;
 
         context.drawCenteredString(font,
-                Component.literal("\u00a7lZoom Settings"), width / 2, 8, 0xFFFFFFFF);
+                Component.literal("\u00a7lZoom Settings"), width / 2, 8, UiStyle.highlight());
 
         if (zoomifyMode) {
             context.drawCenteredString(font,

@@ -104,9 +104,10 @@ public class ModernSoundPickerScreen extends Screen {
                 minecraft.setScreen(new ConfirmRemoveScreen(this, () -> {
                     try {
                         Files.deleteIfExists(Path.of(selected.id));
-                        String base = selected.id.replaceFirst("\\.(ogg|mp3|wav)$", "");
+                        String base = selected.id.replaceFirst("(?i)\\.(ogg|mp3|wav)$", "");
                         Files.deleteIfExists(Path.of(base + ".json"));
                         Files.deleteIfExists(Path.of(base + ".orig"));
+                        CustomSoundManager.forget(Path.of(selected.id));
                         list.refresh(2);
                     } catch (IOException ignored) {}
                 }));
@@ -144,12 +145,18 @@ public class ModernSoundPickerScreen extends Screen {
         }
     }
 
+    /** Shown next to the title when the chosen file cannot be used. */
+    private String problem = "";
+
     private void saveEntry(SoundEntry entry) {
         if (tab == 2) {
             ResourceLocation customId = CustomSoundManager.registerCustomSound(entry.id);
             if (customId != null) {
                 profile.mode = "preset";
                 profile.presetId = customId.toString();
+            } else {
+                problem = " \u00a7r\u00a7cThis file is not a sound the game can play";
+                return;
             }
         } else {
             profile.mode = "preset";
@@ -162,8 +169,12 @@ public class ModernSoundPickerScreen extends Screen {
     private void previewSound(String idStr) {
         try {
             ResourceLocation id = tab == 2 ? CustomSoundManager.registerCustomSound(idStr) : (idStr.contains(":") ? ResourceLocation.parse(idStr) : ResourceLocation.withDefaultNamespace(idStr));
-            if (id == null) return;
-            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(id), 1.0f, 1.0f));
+            if (id == null) {
+                problem = " \u00a7r\u00a7cThis file is not a sound the game can play";
+                return;
+            }
+            problem = "";
+            CustomSoundManager.playPlain(id, profile.pitchPct / 100f, 1.0f);
             isPlaying = true;
             waveAnim = 0;
         } catch (Exception e) {
@@ -174,11 +185,11 @@ public class ModernSoundPickerScreen extends Screen {
     @Override
     public void render(GuiGraphics ctx, int mx, int my, float delta) {
         RenderUtils.drawGradientRect(ctx, 0, 0, width, height, UiPalette.GRADIENT_START, UiPalette.GRADIENT_END);
-        RenderUtils.drawOutline(ctx, 10, 10, width - 20, height - 20, 1, UiPalette.BORDER);
+        RenderUtils.frame(ctx, 10, 10, width - 20, height - 20);
         super.render(ctx, mx, my, delta);
         list.render(ctx, mx, my, delta);
         searchField.render(ctx, mx, my, delta);
-        ctx.drawString(font, Component.literal("\u00a7l" + label), 20, 16, UiPalette.ACCENT_BLUE);
+        ctx.drawString(font, Component.literal("\u00a7l" + label + problem), 20, 16, UiStyle.highlight());
         if (isPlaying) {
             waveAnim += delta * 0.2f;
             drawSoundWave(ctx, width - 50, 25);
@@ -189,7 +200,7 @@ public class ModernSoundPickerScreen extends Screen {
     private void drawSoundWave(GuiGraphics ctx, int x, int y) {
         for (int i = 0; i < 5; i++) {
             float h = (float) Math.abs(Math.sin(waveAnim + i * 0.5)) * 10;
-            ctx.fill(x + i * 4, (int)(y - h/2), x + i * 4 + 2, (int)(y + h/2), UiPalette.ACCENT_BLUE);
+            ctx.fill(x + i * 4, (int)(y - h/2), x + i * 4 + 2, (int)(y + h/2), UiStyle.highlight());
         }
     }
 
@@ -210,7 +221,7 @@ public class ModernSoundPickerScreen extends Screen {
         // File is in SOUNDS_DIR but not auto-selected (shouldn't happen) - just show it
     }
 
-    public void refreshCustomTab() { if (tab == 2) list.refresh(2); }
+    public void refreshCustomTab() { if (list != null && tab == 2) list.refresh(2); }
 
     public void selectAndSaveSound(String path) { importAndApply(path); }
 
@@ -223,6 +234,7 @@ public class ModernSoundPickerScreen extends Screen {
         public void scrollToEntry(SoundEntry entry) { ensureVisible(entry); }
         public void refresh(int tab) {
             clearEntries(); all.clear();
+            setScrollAmount(0);
             if (tab == 0) {
                 String[][] presets = {{"Explosion", "minecraft:entity.generic.explode"}, {"Anvil", "minecraft:block.anvil.land"}, {"Totem", "minecraft:item.totem.use"}};
                 for (String[] p : presets) all.add(new SoundEntry(p[0], p[1]));
@@ -235,7 +247,7 @@ public class ModernSoundPickerScreen extends Screen {
                         try (var stream = Files.list(dir)) {
                         stream.sorted().forEach(p -> {
                             String fn = p.getFileName().toString();
-                            if (fn.endsWith(".ogg") || fn.endsWith(".mp3") || fn.endsWith(".wav")) all.add(new SoundEntry(fn, p.toAbsolutePath().toString()));
+                            if (fn.matches("(?i).*\\.(ogg|mp3|wav)")) all.add(new SoundEntry(fn, p.toAbsolutePath().toString()));
                         });
                         }
                     }
@@ -244,9 +256,10 @@ public class ModernSoundPickerScreen extends Screen {
             all.forEach(this::addEntry);
         }
         public void filter(String q) {
-            String low = q.toLowerCase();
+            String low = q.toLowerCase(java.util.Locale.ROOT);
             clearEntries();
-            all.stream().filter(e -> e.name.toLowerCase().contains(low)).forEach(this::addEntry);
+            setScrollAmount(0);
+            all.stream().filter(e -> e.name.toLowerCase(java.util.Locale.ROOT).contains(low)).forEach(this::addEntry);
         }
     }
 
@@ -257,9 +270,9 @@ public class ModernSoundPickerScreen extends Screen {
         @Override
         public void render(GuiGraphics ctx, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float delta) {
             boolean selected = list.getSelected() == this;
-            if (selected) RenderUtils.drawRoundedRect(ctx, x, y, list.getRowWidth(), 32, 4, 0x4000A3FF);
+            if (selected) RenderUtils.drawRoundedRect(ctx, x, y, list.getRowWidth(), 32, 4, RenderUtils.fade(UiStyle.highlight(), 0x40));
             int availWidth = list.getRowWidth() - 10;
-            drawMarqueeText(ctx, name, x + 5, y + 5, availWidth, selected ? UiPalette.ACCENT_BLUE : UiPalette.TEXT_PRIMARY, selected);
+            drawMarqueeText(ctx, name, x + 5, y + 5, availWidth, selected ? UiStyle.highlight() : UiPalette.TEXT_PRIMARY, selected);
             drawMarqueeText(ctx, id, x + 5, y + 18, availWidth, 0xFF666666, selected);
         }
         private void drawMarqueeText(GuiGraphics ctx, String text, int tx, int ty, int availWidth, int color, boolean selected) {
@@ -315,7 +328,7 @@ public class ModernSoundPickerScreen extends Screen {
         @Override
         public void render(GuiGraphics ctx, int mx, int my, float delta) {
             RenderUtils.drawGradientRect(ctx, 0, 0, width, height, 0xCC000000, 0xCC000000);
-            RenderUtils.drawOutline(ctx, width / 2 - 100, height / 2 - 40, 200, 60, 1, UiPalette.BORDER);
+            RenderUtils.window(ctx, width / 2 - 100, height / 2 - 40, 200, 60);
             ctx.drawCenteredString(font, Component.literal("Remove?"), width / 2, height / 2 - 30, 0xFFFFFFFF);
             super.render(ctx, mx, my, delta);
         }

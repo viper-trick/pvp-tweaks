@@ -25,6 +25,9 @@ public class PvpTweaksHubScreen extends Screen {
     private double contentScroll = 0;
     private boolean refreshOnRelease = false;
     private static boolean fireChanged = false;
+    /** The competitive preset was just applied: the Home tab says so, with what it set. */
+    private boolean presetApplied = false;
+    private int appliedX, appliedY;
     private static String lastCategoryName = "Home";
     private int contentHeight = 300;
     private final java.util.IdentityHashMap<AbstractWidget, String> tooltips = new java.util.IdentityHashMap<>();
@@ -62,7 +65,10 @@ public class PvpTweaksHubScreen extends Screen {
         refreshCategoryWidgets();
     }
 
+    boolean overSidebar(double x) { return x < sidebarWidth; }
+
     private void refreshCategoryWidgets() {
+        if (!activeCategory.name.equals("Home")) presetApplied = false;
         this.clearWidgets();
         UiStyle.accent = UiStyle.categoryColor(activeCategory.name);
         tooltips.clear();
@@ -72,14 +78,7 @@ public class PvpTweaksHubScreen extends Screen {
         }));
         tooltips.put(uiBtn, "UI settings: style, colors, background and layout");
 
-        var doneBtn = addRenderableWidget(new ModernButtonWidget(this.width - 65, 12, 55, 20, Component.literal("Done"), () -> {
-            PvpTweaksConfig.save();
-            if (fireChanged) {
-                if (minecraft.levelExtractor != null) minecraft.levelExtractor.allChanged();
-                fireChanged = false;
-            }
-            minecraft.setScreenAndShow(parent);
-        }));
+        var doneBtn = addRenderableWidget(new ModernButtonWidget(this.width - 65, 12, 55, 20, Component.literal("Done"), this::onClose));
         tooltips.put(doneBtn, "Save configuration and close");
 
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
@@ -91,8 +90,8 @@ public class PvpTweaksHubScreen extends Screen {
 
         if (activeCategory.name.equals("Home")) {
             y += 10;
-            addTooltipped(x, y, bw, 20, "\u2694 Apply Competitive Preset",
-                "Apply competitive PVP settings preset", () -> { PvpTweaksProfiles.applyCompetitive(); refreshCategoryWidgets(); });
+            addTooltipped(x, y, bw, 20, presetApplied ? "\u00a7a\u2714 Applied" : "\u00a7c\u2694 Apply Competitive Preset",
+                "Made for crystal PvP: clear view, quiet explosions, useful HUDs", () -> { PvpTweaksProfiles.applyCompetitive(); presetApplied = true; fireChanged = true; refreshCategoryWidgets(); });
             y += spacing;
             
             String keyName = com.pvptweaks.PvpTweaksClient.openMenuKeyBinding.getTranslatedKeyMessage().getString();
@@ -106,10 +105,21 @@ public class PvpTweaksHubScreen extends Screen {
             y += spacing;
             
             addTooltipped(x, y, bw, 20, "\u21ba Reset to Vanilla",
-                "Restore all vanilla Minecraft defaults", () -> { PvpTweaksProfiles.applyVanilla(); refreshCategoryWidgets(); });
+                "Restore all vanilla Minecraft defaults", () -> { PvpTweaksProfiles.applyVanilla(); presetApplied = false; fireChanged = true; refreshCategoryWidgets(); });
             y += spacing;
-            addTooltipped(x, y, bw, 20, "\u26ef Reset to Profile Defaults",
-                "Reset to the saved profile defaults", () -> { PvpTweaksProfiles.applyDefault(); refreshCategoryWidgets(); });
+            String profile = PvpTweaksProfiles.current();
+            var profileBtn = addTooltipped(x, y, bw, 20, "\u26ef Reset to Saved Profile",
+                profile == null ? "Save or load a profile first, in the Profiles tab" : "Go back to your profile: " + profile,
+                () -> { if (PvpTweaksProfiles.load(profile)) { fireChanged = true; presetApplied = false; } refreshCategoryWidgets(); });
+            if (profileBtn != null) profileBtn.active = profile != null;
+            if (presetApplied) {
+                int textWidth = 0;
+                for (String line : PvpTweaksProfiles.competitiveSummary()) textWidth = Math.max(textWidth, font.width(line));
+                boolean beside = x + bw + 16 + textWidth <= this.width - 4;
+                appliedX = beside ? x + bw + 16 : x;
+                appliedY = beside ? 75 - (int)contentScroll : y + 28;
+                if (!beside) y = appliedY + 12 * PvpTweaksProfiles.competitiveSummary().size();
+            }
             this.contentHeight = y + (int)contentScroll;
         } else if (activeCategory.name.equals("Item Sizes")) {
             int x1 = x;
@@ -125,7 +135,7 @@ public class PvpTweaksHubScreen extends Screen {
 
             addTooltippedSlider(x1, y, sliderWidth(), "Global", cfg.itemScaleGlobalPct, 25, 300, true,
                 v -> { cfg.itemScaleGlobalPct = v.intValue(); refreshOnRelease = true; },
-                "Master scale for all items (25-300%)");
+                "Master scale for all items (25-300%)", SliderPreview.global(cfg));
             y += spacing;
 
             addTooltipped(x1, y, bw, 20, "Mode: " + modeLabels[fModeIdx],
@@ -162,8 +172,8 @@ public class PvpTweaksHubScreen extends Screen {
             List<String> customs = new ArrayList<>(cfg.customItemScales.keySet());
             for (String id : customs) {
                 String label = id.contains(":") ? id.substring(id.lastIndexOf(':') + 1) : id;
-                addSlider(x2, y, label, cfg.customItemScales.get(id), 25, 300, 100, v -> cfg.customItemScales.put(id, v.intValue()), "Custom item scale (25-300%)");
-                var delBtn = addRenderableWidget(new ModernButtonWidget(x2 + sliderWidth() + 28, y, 20, 20, Component.literal("\u2716"), () -> { cfg.customItemScales.remove(id); refreshCategoryWidgets(); }));
+                addSlider(x2, y, sliderWidth() - 23, label, cfg.customItemScales.get(id), 25, 300, 100, v -> cfg.customItemScales.put(id, v.intValue()), "Custom item scale (25-300%)", SliderPreview.item(id));
+                var delBtn = addRenderableWidget(new ModernButtonWidget(x2 + sliderWidth() + 5, y, 20, 20, Component.literal("\u2716"), () -> { cfg.customItemScales.remove(id); refreshCategoryWidgets(); }));
                 if (y < 40 || y > height - 10) removeWidget(delBtn);
                 tooltips.put(delBtn, "Remove this custom item entry");
                 y += spacing;
@@ -175,13 +185,19 @@ public class PvpTweaksHubScreen extends Screen {
             int startY = y;
 
             y += 5;
-            addTooltipped(x1, y, bw, 20, "Fire Block Height: " + cfg.firePreset.toUpperCase(),
-                "Cycle through fire height presets (vanilla/mid/low/flat/none)", () -> {
-                int idx = (java.util.Arrays.asList("vanilla", "mid", "low", "flat", "none").indexOf(cfg.firePreset) + 1) % 5;
-                cfg.firePreset = new String[]{"vanilla", "mid", "low", "flat", "none"}[idx];
-                fireChanged = true;
-                refreshCategoryWidgets();
-            }); y += spacing;
+            if (y >= 40 && y <= height - 10) {
+                String[] heights = {"vanilla", "mid", "low", "flat", "none"};
+                var heightSlider = addRenderableWidget(new CustomSliderWidget(x1, y, bw, 20, "Fire Block Height",
+                    Math.max(0, java.util.Arrays.asList(heights).indexOf(cfg.firePreset)), 0, 4, true, v -> {
+                    if (heights[v.intValue()].equals(cfg.firePreset)) return;
+                    cfg.firePreset = heights[v.intValue()];
+                    fireChanged = true;
+                    refreshOnRelease = true;
+                }).names("VANILLA", "MID", "LOW", "FLAT", "NONE"));
+                heightSlider.sample = SliderPreview.fireBlock();
+                tooltips.put(heightSlider, "Height of fire on blocks (vanilla/mid/low/flat/none)");
+            }
+            y += spacing;
 
             if (fireChanged) {
                 addTooltipped(x1, y, bw, 20, "\u00a7aSave Fire",
@@ -192,7 +208,7 @@ public class PvpTweaksHubScreen extends Screen {
                     refreshCategoryWidgets();
                 }); y += spacing;
             }
-            addSlider(x1, y, "Fire Overlay", cfg.fireOverlayScalePct, 0, 200, 100, v -> { cfg.fireOverlayScalePct = v.intValue(); fireChanged = true; }, "Scale of the fire overlay effect (0-200%)"); y += spacing;
+            addSlider(x1, y, "Fire Overlay", cfg.fireOverlayScalePct, 0, 200, 100, v -> cfg.fireOverlayScalePct = v.intValue(), "Scale of the fire overlay effect (0-200%)", SliderPreview.fireOverlay()); y += spacing;
             addTooltipped(x1, y, bw, 20, "\ud83d\udca1 Fullbright...",
                 "Open fullbright and gamma settings screen", () -> minecraft.setScreenAndShow(new FullbrightScreen(this))); y += spacing;
             addTooltipped(x1, y, bw, 20, "Pumpkin Blur: " + (cfg.disablePumpkinBlur ? "HIDDEN" : "SHOWN"),
@@ -206,8 +222,11 @@ public class PvpTweaksHubScreen extends Screen {
             int leftColEndVisuals = y;
 
             y = startY + 5;
-            addSlider(x2, y, "Totem Anim Size", cfg.totemPopAnimScalePct, 0, 200, 100, v -> cfg.totemPopAnimScalePct = v.intValue(), "Size of totem pop animation (0-200%)"); y += spacing;
-            addSlider(x2, y, "Crystal Entity Size", cfg.endCrystalScalePct, 25, 300, 100, v -> cfg.endCrystalScalePct = v.intValue(), "Scale of end crystal entities (25-300%)"); y += spacing;
+            addSlider(x2, y, "Totem Anim Size", cfg.totemPopAnimScalePct, 0, 200, 100, v -> cfg.totemPopAnimScalePct = v.intValue(), "Size of totem pop animation (0-200%)", SliderPreview.totemAnimation()); y += spacing;
+            addSlider(x2, y, "Crystal Entity Size", cfg.endCrystalScalePct, 25, 300, 100, v -> cfg.endCrystalScalePct = v.intValue(), "Scale of end crystal entities (25-300%)", SliderPreview.crystal()); y += spacing;
+            addTooltipped(x2, y, bw, 20, "\u2692 Mace Glint...",
+                "A glint color of their own for Density and Breach maces", () -> minecraft.setScreenAndShow(
+                    new com.pvptweaks.addon.AddonSettingsScreen(this, com.pvptweaks.addon.AddonManager.maceGlintPage()))); y += spacing;
             this.contentHeight = Math.max(leftColEndVisuals, y) + (int)contentScroll;
         } else if (activeCategory.name.equals("HUD")) {
             y += 10;
@@ -247,21 +266,14 @@ public class PvpTweaksHubScreen extends Screen {
             this.contentHeight = y + (int)contentScroll;
         } else if (activeCategory.name.equals("Sounds")) {
             y += 10;
-            addSlider(x, y, "Hit Vol", cfg.hitVolumePct, 0, 200, 100, v -> cfg.hitVolumePct = v.intValue(), "Volume of hit sounds (0-200%)"); y += spacing;
             addTooltipped(x, y, 200, 20, "\ud83d\udca5 Explosions...",
-                "Configure explosion sound settings", () -> minecraft.setScreenAndShow(new SoundSubCategoryScreen(this, "Explosions")));
+                "Volume and sound of crystals, anchors, TNT and other explosions", () -> minecraft.setScreenAndShow(new SoundSubCategoryScreen(this, "Explosions")));
             y += spacing;
             addTooltipped(x, y, 200, 20, "\u2694 Combat...",
-                "Configure combat sound settings", () -> minecraft.setScreenAndShow(new SoundSubCategoryScreen(this, "Combat")));
-            y += spacing;
-            addTooltipped(x, y, 200, 20, "\ud83c\udfb6 Misc...",
-                "Configure miscellaneous sound settings", () -> minecraft.setScreenAndShow(new SoundSubCategoryScreen(this, "Misc")));
+                "Volume and sound of hits, totem pops, shields and low durability", () -> minecraft.setScreenAndShow(new SoundSubCategoryScreen(this, "Combat")));
             y += spacing;
             addTooltipped(x, y, 200, 20, "\ud83c\udfb5 Custom...",
                 "Add and configure custom sounds for any game event", () -> minecraft.setScreenAndShow(new SoundSubCategoryScreen(this, "Custom")));
-            y += spacing;
-            addTooltipped(x, y, 200, 20, "\ud83d\udd14 Durability Alert...",
-                "Configure the durability low alert sound", () -> minecraft.setScreenAndShow(new ModernSoundPickerScreen(this, cfg.soundDurabilityLow, "Durability Low", PvpTweaksConfig::save)));
             this.contentHeight = y + (int)contentScroll;
         } else if (activeCategory.name.equals("Profiles")) {
             y += 10;
@@ -271,7 +283,7 @@ public class PvpTweaksHubScreen extends Screen {
             List<String> profiles = PvpTweaksProfiles.list();
             for (String p : profiles) {
                 final String pn = p;
-                var loadBtn = addRenderableWidget(new ModernButtonWidget(x, y, 120, 20, Component.literal(pn), () -> { if (PvpTweaksProfiles.load(pn)) refreshCategoryWidgets(); }));
+                var loadBtn = addRenderableWidget(new ModernButtonWidget(x, y, 120, 20, Component.literal(pn), () -> { if (PvpTweaksProfiles.load(pn)) { fireChanged = true; refreshCategoryWidgets(); } }));
                 tooltips.put(loadBtn, "Load this profile");
                 var delBtn = addRenderableWidget(new ModernButtonWidget(x + 125, y, 35, 20, Component.literal("\u00a7c\u2716"), () -> { PvpTweaksProfiles.delete(pn); refreshCategoryWidgets(); }));
                 tooltips.put(delBtn, "Delete this profile");
@@ -292,7 +304,7 @@ public class PvpTweaksHubScreen extends Screen {
                 "Import keybindings from clipboard", () -> handleImport(false, true)); y2 += (int)(spacing * 1.5);
             addTooltipped(x2, y2, Math.min(160, bw), 20, "\ud83d\udcc1 Profiles Folder",
                 "Open the profiles folder in file manager", () -> {
-                try { java.awt.Desktop.getDesktop().browse(PvpTweaksProfiles.PROFILES_DIR.toUri()); } catch (Exception ignored) {}
+                try { Open.folder(PvpTweaksProfiles.PROFILES_DIR); } catch (Exception ignored) {}
             });
             this.contentHeight = Math.max(this.contentHeight, y2 + 20 + (int)contentScroll);
         } else if (activeCategory.name.equals("Addons")) {
@@ -323,18 +335,18 @@ public class PvpTweaksHubScreen extends Screen {
 
             addTooltipped(lx, ly, 300, 20, "\u00a79GitHub: \u00a77github.com/viper-trick/pvp-tweaks",
                 "Open the GitHub repository", () -> {
-                try { java.awt.Desktop.getDesktop().browse(new java.net.URI("https://github.com/viper-trick/pvp-tweaks")); } catch (Exception ignored) {}
+                try { Open.link("https://github.com/viper-trick/pvp-tweaks"); } catch (Exception ignored) {}
             }); ly += 26;
             addTooltipped(lx, ly, 300, 20, "\u00a79Issues: \u00a77github.com/viper-trick/pvp-tweaks/issues",
                 "Report bugs or request features", () -> {
-                try { java.awt.Desktop.getDesktop().browse(new java.net.URI("https://github.com/viper-trick/pvp-tweaks/issues")); } catch (Exception ignored) {}
+                try { Open.link("https://github.com/viper-trick/pvp-tweaks/issues"); } catch (Exception ignored) {}
             }); ly += 26;
             addTooltipped(lx, ly, 300, 20, "\u00a79Modrinth: \u00a77modrinth.com/mod/pvptweak",
                 "View the mod on Modrinth", () -> {
-                try { java.awt.Desktop.getDesktop().browse(new java.net.URI("https://modrinth.com/mod/pvptweak")); } catch (Exception ignored) {}
+                try { Open.link("https://modrinth.com/mod/pvptweak"); } catch (Exception ignored) {}
             });
 
-            this.contentHeight = 550;
+            this.contentHeight = 320; // where the contact lines below end
         }
     }
 
@@ -350,20 +362,26 @@ public class PvpTweaksHubScreen extends Screen {
         return Math.min(155, Math.min(200, (this.width - sidebarWidth - 29) / 2) - 26);
     }
 
-    private void addSlider(int x, int y, String label, double val, double min, double max, double defVal, java.util.function.Consumer<Double> setter, String tip) {
+    private void addSlider(int x, int y, String label, double val, double min, double max, double defVal, java.util.function.Consumer<Double> setter, String tip, SliderPreview.Sample sample) {
+        addSlider(x, y, sliderWidth(), label, val, min, max, defVal, setter, tip, sample);
+    }
+
+    private void addSlider(int x, int y, int w, String label, double val, double min, double max, double defVal, java.util.function.Consumer<Double> setter, String tip, SliderPreview.Sample sample) {
         if (y < 40 || y > height - 10) return;
-        var slider = addRenderableWidget(new CustomSliderWidget(x, y, sliderWidth(), 20, label, val, min, max, true, setter));
+        var slider = addRenderableWidget(new CustomSliderWidget(x, y, w, 20, label, val, min, max, true, setter));
+        slider.sample = sample;
         tooltips.put(slider, tip);
-        var resetBtn = addRenderableWidget(new ModernButtonWidget(x + sliderWidth() + 5, y, 20, 20, Component.literal("\u21ba"), () -> {
+        var resetBtn = addRenderableWidget(new ModernButtonWidget(x + w + 5, y, 20, 20, Component.literal("\u21ba"), () -> {
             setter.accept(defVal);
             refreshCategoryWidgets();
         }));
         tooltips.put(resetBtn, "Reset " + label + " to default (" + (int)defVal + "%)");
     }
 
-    private void addTooltippedSlider(int x, int y, int w, String label, double val, double min, double max, boolean isInt, java.util.function.Consumer<Double> setter, String tip) {
+    private void addTooltippedSlider(int x, int y, int w, String label, double val, double min, double max, boolean isInt, java.util.function.Consumer<Double> setter, String tip, SliderPreview.Sample sample) {
         if (y < 40 || y > height - 10) return;
         var slider = addRenderableWidget(new CustomSliderWidget(x, y, w, 20, label, val, min, max, isInt, setter));
+        slider.sample = sample;
         tooltips.put(slider, tip);
     }
 
@@ -374,19 +392,20 @@ public class PvpTweaksHubScreen extends Screen {
             || ("unlisted".equals(cfg.itemScaleGlobalMode) && "otherItems".equals(key)));
         int displayVal = forced ? cfg.itemScaleGlobalPct : currentVal;
         java.util.function.Consumer<Double> s = forced ? v -> {} : setter;
-        CustomSliderWidget slider = new CustomSliderWidget(x, y, sliderWidth(), 20, label, displayVal, 25, 300, true, s);
+        CustomSliderWidget slider = new CustomSliderWidget(x, y, sliderWidth() - ("custom".equals(cfg.itemScaleGlobalMode) ? 23 : 0), 20, label, displayVal, 25, 300, true, s);
         slider.forced = forced;
+        if (!forced) slider.sample = SliderPreview.group(key);
         addRenderableWidget(slider);
         tooltips.put(slider, forced ? "Currently controlled by Global slider" : tip);
         if ("custom".equals(cfg.itemScaleGlobalMode)) {
-            var linkBtn = addRenderableWidget(new ModernButtonWidget(x + 155, y, 20, 20,
+            var linkBtn = addRenderableWidget(new ModernButtonWidget(x + sliderWidth() - 19, y, 20, 20,
                 Component.literal(linked ? "\u26a1" : "\u26aa"), () -> {
                 if (linked) cfg.itemScaleGlobalLinked.remove(key);
                 else cfg.itemScaleGlobalLinked.add(key);
                 refreshCategoryWidgets();
             }));
             tooltips.put(linkBtn, linked ? "Unlink from Global" : "Link to Global");
-            var resetBtn = addRenderableWidget(new ModernButtonWidget(x + 180, y, 20, 20, Component.literal("\u21ba"), () -> {
+            var resetBtn = addRenderableWidget(new ModernButtonWidget(x + sliderWidth() + 5, y, 20, 20, Component.literal("\u21ba"), () -> {
                 setter.accept((double)100);
                 refreshCategoryWidgets();
             }));
@@ -401,7 +420,7 @@ public class PvpTweaksHubScreen extends Screen {
     }
 
         private void promptExport(boolean cfg, boolean keys) { minecraft.setScreenAndShow(new ProfileNameScreen(this, null, name -> { try { String json = PvpTweaksProfiles.exportJson(name, cfg, keys); minecraft.keyboardHandler.setClipboard(json); if (minecraft.player != null) minecraft.player.sendSystemMessage(Component.literal("\u00a7a[PVP Tweaks] Profile copied!")); } catch (Exception ignored) {} minecraft.execute(() -> minecraft.setScreenAndShow(new PvpTweaksHubScreen(parent, "Profiles"))); })); }
-        private void handleImport(boolean cfg, boolean keys) { try { String json = minecraft.keyboardHandler.getClipboard(); boolean ok = PvpTweaksProfiles.importPackage(json, cfg, keys); if (minecraft.player != null) minecraft.player.sendSystemMessage(Component.literal(ok ? "\u00a7a[PVP Tweaks] Imported successfully!" : "\u00a7c[PVP Tweaks] Import failed!")); if (ok) refreshCategoryWidgets(); } catch (Exception ignored) {} }
+        private void handleImport(boolean cfg, boolean keys) { try { String json = minecraft.keyboardHandler.getClipboard(); boolean ok = PvpTweaksProfiles.importPackage(json, cfg, keys); if (minecraft.player != null) minecraft.player.sendSystemMessage(Component.literal(ok ? "\u00a7a[PVP Tweaks] Imported successfully!" : "\u00a7c[PVP Tweaks] Import failed!")); if (ok) { fireChanged |= cfg; refreshCategoryWidgets(); } } catch (Exception ignored) {} }
 
     @Override
     public boolean keyPressed(KeyEvent input) {
@@ -467,8 +486,12 @@ public class PvpTweaksHubScreen extends Screen {
         }
         context.disableScissor();
 
-        context.text(font, Component.literal("\u00a7lPVP TWEAKS"), sidebarWidth + 20, 18, UiStyle.modernAccent());
-        context.text(font, Component.literal(" / " + activeCategory.name.toUpperCase()), sidebarWidth + 20 + font.width("PVP TWEAKS "), 18, UiPalette.TEXT_SECONDARY);
+        // only as much of the title as fits next to the buttons
+        int titleRoom = width - 142 - 6 - (sidebarWidth + 20);
+        if (font.width("\u00a7lPVP TWEAKS") <= titleRoom)
+            context.text(font, Component.literal("\u00a7lPVP TWEAKS"), sidebarWidth + 20, 18, UiStyle.highlight());
+        if (font.width("\u00a7lPVP TWEAKS") + font.width(" / " + activeCategory.name.toUpperCase(java.util.Locale.ROOT)) <= titleRoom)
+            context.text(font, Component.literal(" / " + activeCategory.name.toUpperCase(java.util.Locale.ROOT)), sidebarWidth + 20 + font.width("\u00a7lPVP TWEAKS"), 18, UiPalette.TEXT_SECONDARY);
         RenderUtils.drawOutline(context, sidebarWidth + 20, 32, width - sidebarWidth - 45, 1, 1, 0x30FFFFFF);
         
         if (activeCategory.name.equals("Info")) {
@@ -476,7 +499,7 @@ public class PvpTweaksHubScreen extends Screen {
             int iy = 65 - (int)contentScroll;
             int lh = 12;
 
-            context.text(font, Component.literal("\u00a7l\u2139 ABOUT PVP TWEAKS"), textX, iy, UiStyle.modernAccent());
+            context.text(font, Component.literal("\u00a7l\u2139 ABOUT PVP TWEAKS"), textX, iy, UiStyle.highlight());
             iy += 22;
 
             context.text(font, Component.literal("\u00a77Version: \u00a7f" + com.pvptweaks.api.PvpTweaksApi.modVersion()), textX, iy, 0xFFAAAAAA);
@@ -484,7 +507,7 @@ public class PvpTweaksHubScreen extends Screen {
             context.text(font, Component.literal("\u00a77Author: \u00a7fviper-trick"), textX, iy, 0xFFAAAAAA);
             iy += lh + 2;
 
-            context.text(font, Component.literal("\u00a7lDescription"), textX, iy, UiPalette.ACCENT_BLUE);
+            context.text(font, Component.literal("\u00a7lDescription"), textX, iy, UiStyle.highlight());
             iy += 16;
             context.text(font, Component.literal("\u00a77A comprehensive PVP visual customization mod"), textX, iy, 0xFFAAAAAA);
             iy += lh;
@@ -499,7 +522,7 @@ public class PvpTweaksHubScreen extends Screen {
 
             iy += 78;
 
-            context.text(font, Component.literal("\u00a7lContact"), textX, iy, UiPalette.ACCENT_BLUE);
+            context.text(font, Component.literal("\u00a7lContact"), textX, iy, UiStyle.highlight());
             iy += 16;
             context.text(font, Component.literal("\u00a77Email: \u00a7fyag.fvt@gmail.com"), textX, iy, 0xFFAAAAAA);
             iy += lh + 2;
@@ -507,6 +530,14 @@ public class PvpTweaksHubScreen extends Screen {
         }
 
         super.extractRenderState(context, mouseX, mouseY, delta);
+
+        if (presetApplied) {
+            int line = appliedY;
+            for (String text : PvpTweaksProfiles.competitiveSummary()) {
+                if (line >= 40) context.text(font, Component.literal(text), appliedX, line, 0xFFDDDDDD);
+                line += 12;
+            }
+        }
 
         AbstractWidget hovered = null;
         for (AbstractWidget cw : tooltips.keySet()) {
@@ -524,12 +555,12 @@ public class PvpTweaksHubScreen extends Screen {
         int tw = font.width(text);
         int tx = Math.max(3, Math.min(mx - tw / 2, width - tw - 3));
         int ty = Math.max(3, my - 22);
-        ctx.fill(tx - 2, ty - 2, tx + tw + 2, ty + font.lineHeight + 2, 0xC0202020);
+        RenderUtils.tooltip(ctx, tx, ty, tw);
         ctx.text(font, Component.literal(text), tx, ty, 0xFFFFFFFF);
     }
 
     @Override public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-        if (click.x() < sidebarWidth) {
+        if (click.x() < sidebarWidth && click.y() >= 40) {
             int y = 40 - (int)sidebarScroll;
             for (Category cat : categories) {
                 if (click.y() >= y && click.y() < y + 40) { 
@@ -545,6 +576,15 @@ public class PvpTweaksHubScreen extends Screen {
         return super.mouseClicked(click, doubled);
     }
 
-    @Override public void onClose() { minecraft.setScreenAndShow(parent); }
+    @Override
+    public void onClose() {
+        PvpTweaksConfig.save();
+        if (fireChanged) {
+            if (minecraft.levelExtractor != null) minecraft.levelExtractor.allChanged();
+            fireChanged = false;
+        }
+        minecraft.setScreenAndShow(parent);
+    }
+
     private static class Category { String name, icon; Category(String name, String icon) { this.name = name; this.icon = icon; } }
 }

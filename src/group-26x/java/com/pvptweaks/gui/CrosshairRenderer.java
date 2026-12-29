@@ -19,6 +19,7 @@ public final class CrosshairRenderer {
 
         float gapExt = Math.max(-gap, 0.0f);
         float halfThick = thick * 0.5f;
+        float xo = (float) Math.floor(halfThick); // keeps the squares of the X style around the center
 
         float rightX  = cx + gap + split;
         float rightW  = size + gapExt;
@@ -42,10 +43,10 @@ public final class CrosshairRenderer {
                     float end = gap + split + size + gapExt;
                     float tOuter = thick + 2.0f * outT;
                     for (float i = start; i < end; i++) {
-                        fillRectF(ctx, cx + i - outT, cy + i - outT, tOuter, tOuter, outline);
-                        fillRectF(ctx, cx - i - outT, cy + i - outT, tOuter, tOuter, outline);
-                        fillRectF(ctx, cx + i - outT, cy - i - outT, tOuter, tOuter, outline);
-                        fillRectF(ctx, cx - i - outT, cy - i - outT, tOuter, tOuter, outline);
+                        fillRectF(ctx, cx + i - xo - outT, cy + i - xo - outT, tOuter, tOuter, outline);
+                        fillRectF(ctx, cx - i - xo - outT, cy + i - xo - outT, tOuter, tOuter, outline);
+                        fillRectF(ctx, cx + i - xo - outT, cy - i - xo - outT, tOuter, tOuter, outline);
+                        fillRectF(ctx, cx - i - xo - outT, cy - i - xo - outT, tOuter, tOuter, outline);
                     }
                 }
                 default -> {
@@ -72,10 +73,10 @@ public final class CrosshairRenderer {
                 float start = gap + split;
                 float end = gap + split + size + gapExt;
                 for (float i = start; i < end; i++) {
-                    fillRectF(ctx, cx + i, cy + i, thick, thick, color);
-                    fillRectF(ctx, cx - i, cy + i, thick, thick, color);
-                    fillRectF(ctx, cx + i, cy - i, thick, thick, color);
-                    fillRectF(ctx, cx - i, cy - i, thick, thick, color);
+                    fillRectF(ctx, cx + i - xo, cy + i - xo, thick, thick, color);
+                    fillRectF(ctx, cx - i - xo, cy + i - xo, thick, thick, color);
+                    fillRectF(ctx, cx + i - xo, cy - i - xo, thick, thick, color);
+                    fillRectF(ctx, cx - i - xo, cy - i - xo, thick, thick, color);
                 }
             }
             default -> {

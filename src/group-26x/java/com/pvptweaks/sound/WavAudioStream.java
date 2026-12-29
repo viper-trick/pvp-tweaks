@@ -1,24 +1,24 @@
 package com.pvptweaks.sound;
 
-import net.minecraft.client.sounds.FiniteAudioStream;
+import it.unimi.dsi.fastutil.floats.FloatConsumer;
+import net.minecraft.client.sounds.FloatSampleSource;
+
 import javax.sound.sampled.AudioFormat;
-import javax.sound.sampled.AudioInputStream;
-import javax.sound.sampled.AudioSystem;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.ByteBuffer;
 
-public class WavAudioStream implements FiniteAudioStream {
-    private final AudioInputStream ais;
+/** Lets the game play a WAV file. */
+public class WavAudioStream implements FloatSampleSource {
+    private final Wav wav;
     private final AudioFormat format;
+    private int next = 0;
 
     public WavAudioStream(InputStream is) throws IOException {
-        try {
-            this.ais = AudioSystem.getAudioInputStream(is);
-            this.format = ais.getFormat();
-        } catch (Exception e) {
-            throw new IOException("Failed to parse WAV stream", e);
+        try (is) {
+            Wav file = Wav.read(is);
+            this.wav = file.channels() > 2 ? file.mono() : file;
         }
+        this.format = new AudioFormat(wav.sampleRate(), 16, wav.channels(), true, false);
     }
 
     @Override
@@ -27,29 +27,13 @@ public class WavAudioStream implements FiniteAudioStream {
     }
 
     @Override
-    public ByteBuffer read(int size) throws IOException {
-        int bytesPerSample = format.getSampleSizeInBits() / 8;
-        int totalBytes = size * bytesPerSample;
-        byte[] buf = new byte[totalBytes];
-        int read = ais.read(buf);
-        if (read <= 0) return ByteBuffer.allocate(0);
-        ByteBuffer result = ByteBuffer.allocate(read);
-        result.put(buf, 0, read);
-        result.flip();
-        return result;
+    public boolean readChunk(FloatConsumer consumer) {
+        short[] samples = wav.samples();
+        if (next >= samples.length) return false;
+        for (int end = Math.min(samples.length, next + 4096); next < end; next++) consumer.accept(samples[next] / 32768.0f);
+        return true;
     }
 
     @Override
-    public ByteBuffer readAll() throws IOException {
-        byte[] allBytes = ais.readAllBytes();
-        ByteBuffer result = ByteBuffer.allocate(allBytes.length);
-        result.put(allBytes);
-        result.flip();
-        return result;
-    }
-
-    @Override
-    public void close() throws IOException {
-        ais.close();
-    }
+    public void close() {}
 }

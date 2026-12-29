@@ -3,8 +3,7 @@ package com.pvptweaks.gui;
 import com.pvptweaks.PvpTweaksMod;
 import com.pvptweaks.config.PvpTweaksConfig;
 import com.pvptweaks.sound.AudioEditor;
-import javax.sound.sampled.AudioSystem;
-import javax.sound.sampled.Clip;
+import com.pvptweaks.sound.CustomSoundManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -32,7 +31,8 @@ public class SoundEditorScreen extends Screen {
     private double startVal = 0.0;
     private double endVal = 1.0;
     
-    private static Clip previewClip = null;
+    private net.minecraft.client.resources.sounds.SoundInstance preview = null;
+    private boolean left = false;
     private boolean processing = false;
     private Path origPath;
     private boolean firstInit = true;
@@ -46,13 +46,20 @@ public class SoundEditorScreen extends Screen {
 
     @Override
     protected void init() {
-        origPath = PvpTweaksConfig.SOUNDS_DIR.resolve(baseName(originalId) + ".orig");
+        left = false;
+        if (rangeSlider != null) { // the window was resized: keep what the player set
+            startVal = rangeSlider.getStartVal();
+            endVal = rangeSlider.getEndVal();
+        }
+        String typedName = nameField == null ? originalId : nameField.getValue();
+        String safeName = CustomSoundManager.safeId(baseName(originalId));
+        origPath = PvpTweaksConfig.SOUNDS_DIR.resolve(safeName + ".orig");
         Path sourcePath = Files.exists(origPath) ? origPath : Path.of(absolutePath);
         
-        duration = AudioEditor.getDuration(sourcePath);
+        if (firstInit) duration = AudioEditor.getDuration(sourcePath);
         if (duration <= 0) duration = 1.0; 
 
-        Path jsonPath = PvpTweaksConfig.SOUNDS_DIR.resolve(baseName(originalId) + ".json");
+        Path jsonPath = PvpTweaksConfig.SOUNDS_DIR.resolve(safeName + ".json");
         if (firstInit && Files.exists(jsonPath)) {
             try {
                 String json = Files.readString(jsonPath);
@@ -60,6 +67,8 @@ public class SoundEditorScreen extends Screen {
                 if (obj.has("start")) startVal = obj.get("start").getAsDouble() / duration;
                 if (obj.has("end")) endVal = obj.get("end").getAsDouble() / duration;
                 if (obj.has("speed")) speedVal = obj.get("speed").getAsDouble();
+                startVal = Math.clamp(startVal, 0.0, 0.99);
+                endVal = Math.clamp(endVal, startVal + 0.01, 1.0);
             } catch (Exception ignored) { }
         }
         firstInit = false;
@@ -74,12 +83,12 @@ public class SoundEditorScreen extends Screen {
         addRenderableWidget(speedSlider);
         addRenderableWidget(new ModernButtonWidget(cx + 130, sy + 35, 20, 20, Component.literal("\u21ba"), () -> {
             speedVal = 1.0;
-            this.clearWidgets();
-            this.init();
+            rebuildWidgets();
         }));
 
         nameField = new EditBox(font, cx - 150, sy + 65, 300, 20, Component.literal("Name"));
-        nameField.setValue(originalId);
+        nameField.setMaxLength(100);
+        nameField.setValue(typedName);
         addRenderableWidget(nameField);
 
         int by = height - 45;
@@ -90,11 +99,19 @@ public class SoundEditorScreen extends Screen {
     }
     
     private void closeScreen() {
-        if (previewClip != null && previewClip.isOpen()) {
-            previewClip.stop();
-            previewClip.close();
-        }
         minecraft.setScreen(parent);
+    }
+
+    private void stopPreview() {
+        if (preview != null) minecraft.getSoundManager().stop(preview);
+        preview = null;
+    }
+
+    @Override
+    public void removed() {
+        left = true;
+        stopPreview();
+        super.removed();
     }
 
     private void previewEdits() {
@@ -104,11 +121,6 @@ public class SoundEditorScreen extends Screen {
 
         new Thread(() -> {
             try {
-                if (previewClip != null && previewClip.isOpen()) {
-                    previewClip.stop();
-                    previewClip.close();
-                }
-
                 double start = rangeSlider.getStartVal() * duration;
                 double end = rangeSlider.getEndVal() * duration;
                 double speed = speedVal;
@@ -118,9 +130,10 @@ public class SoundEditorScreen extends Screen {
                 tempOutput.toFile().deleteOnExit();
 
                 if (AudioEditor.processAudio(sourcePath, tempOutput, start, end, speed)) {
-                    previewClip = AudioSystem.getClip();
-                    previewClip.open(AudioSystem.getAudioInputStream(tempOutput.toFile()));
-                    previewClip.start();
+                    minecraft.execute(() -> {
+                        stopPreview();
+                        if (!left) preview = com.pvptweaks.sound.CustomSoundManager.play(tempOutput);
+                    });
                     statusMsg = "§aPlaying preview...";
                 } else {
                     statusMsg = "§cFailed to process audio.";
@@ -145,45 +158,46 @@ public class SoundEditorScreen extends Screen {
                 double end = rangeSlider.getEndVal() * duration;
                 double speed = speedVal;
                 
-                String newName = nameField.getValue().trim();
-                if (newName.isEmpty()) newName = originalId;
-                newName = baseName(newName.replaceAll("[\\/]", "_"));
-                // Overwrite keeps the file's own name; Save As never replaces it
-                if (overwrite) newName = baseName(originalId);
-                else if (newName.equals(baseName(originalId))) newName += "_edit";
-                String base = newName;
-                newName = base + ".ogg";
+                // Overwrite keeps the file's own name; Save As never replaces a sound
+                String typed = nameField.getValue().trim();
+                String base = CustomSoundManager.safeId(baseName(overwrite || typed.isEmpty() ? originalId : typed));
+                if (!overwrite) {
+                    if (base.equals(CustomSoundManager.safeId(baseName(originalId)))) base += "_edit";
+                    String wanted = base;
+                    for (int i = 2; Files.exists(PvpTweaksConfig.SOUNDS_DIR.resolve(base + ".ogg")); i++) base = wanted + "_" + i;
+                }
 
-                Path sourcePath = Files.exists(origPath) ? origPath : Path.of(absolutePath);
-                Path output = PvpTweaksConfig.SOUNDS_DIR.resolve(newName);
+                Path original = Path.of(absolutePath);
+                Path sourcePath = Files.exists(origPath) ? origPath : original;
+                Path output = PvpTweaksConfig.SOUNDS_DIR.resolve(base + ".ogg");
                 Path backup = PvpTweaksConfig.SOUNDS_DIR.resolve(base + ".orig");
                 Path jsonPath = PvpTweaksConfig.SOUNDS_DIR.resolve(base + ".json");
 
-                if (!sourcePath.equals(backup)) {
-                    Files.copy(sourcePath, backup, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-                }
-
-                com.google.gson.JsonObject obj = new com.google.gson.JsonObject();
-                obj.addProperty("start", start);
-                obj.addProperty("end", end);
-                obj.addProperty("speed", speed);
-                Files.writeString(jsonPath, obj.toString());
+                boolean newBackup = !sourcePath.equals(backup);
+                if (newBackup) Files.copy(sourcePath, backup, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
 
                 boolean success = AudioEditor.processAudio(backup, output, start, end, speed);
                 if (success) {
+                    com.google.gson.JsonObject obj = new com.google.gson.JsonObject();
+                    obj.addProperty("start", start);
+                    obj.addProperty("end", end);
+                    obj.addProperty("speed", speed);
+                    Files.writeString(jsonPath, obj.toString());
+                    // "My Sound.wav" is saved as "my_sound.ogg"
+                    if (overwrite && original.startsWith(PvpTweaksConfig.SOUNDS_DIR.toAbsolutePath()) && Files.exists(original) && !Files.isSameFile(original, output)) Files.delete(original);
+
+                    CustomSoundManager.fileReplaced(output);
                     net.minecraft.client.Minecraft.getInstance().execute(() -> {
+                        if (parent instanceof ModernSoundPickerScreen picker) picker.refreshCustomTab();
+                        if (left) return; // the player went on to something else
                         if (parent instanceof ModernSoundPickerScreen picker) {
-                            if (previewClip != null && previewClip.isOpen()) {
-                                previewClip.stop();
-                                previewClip.close();
-                            }
-                            picker.refreshCustomTab();
                             picker.selectAndSaveSound(output.toAbsolutePath().toString());
                         } else {
                             closeScreen();
                         }
                     });
                 } else {
+                    if (newBackup) Files.deleteIfExists(backup);
                     statusMsg = "§cFailed to process audio. Check inputs.";
                 }
             } catch (Exception e) {
@@ -198,9 +212,9 @@ public class SoundEditorScreen extends Screen {
     @Override
     public void render(GuiGraphics ctx, int mx, int my, float delta) {
         RenderUtils.drawGradientRect(ctx, 0, 0, width, height, UiPalette.GRADIENT_START, UiPalette.GRADIENT_END);
-        RenderUtils.drawOutline(ctx, 20, 20, width - 40, height - 40, 1, UiPalette.BORDER);
+        RenderUtils.frame(ctx, 20, 20, width - 40, height - 40);
         
-        ctx.drawCenteredString(font, Component.literal("\u00a7lCUSTOM SOUND EDITOR"), width / 2, 30, UiPalette.ACCENT_BLUE);
+        ctx.drawCenteredString(font, Component.literal("\u00a7lCUSTOM SOUND EDITOR"), width / 2, 30, UiStyle.highlight());
         ctx.drawCenteredString(font, Component.literal("Editing: \u00a7e" + originalId + " \u00a77(Duration: \u00a7a" + String.format("%.2f", duration) + "s\u00a77)"), width / 2, 45, UiPalette.TEXT_SECONDARY);
 
         if (!statusMsg.isEmpty()) {
@@ -228,14 +242,27 @@ public class SoundEditorScreen extends Screen {
 
         @Override
         public void renderWidget(GuiGraphics ctx, int mx, int my, float delta) {
-            RenderUtils.drawRoundedRect(ctx, getX(), getY(), width, height, 4, 0xFF000000);
+            boolean modern = UiStyle.isModern();
+            if (modern) {
+                RenderUtils.drawRoundedRect(ctx, getX(), getY(), width, height, 4, 0x50000000);
+            } else {
+                ctx.fill(getX(), getY(), getX() + width, getY() + height, 0xFF000000);
+                ctx.fill(getX() + 1, getY() + 1, getX() + width - 1, getY() + height - 1, UiStyle.isMc() ? 0xFF2B2B2B : 0xFF141422);
+            }
             
             int sX = getX() + (int)(startVal * width);
             int eX = getX() + (int)(endVal * width);
-            RenderUtils.drawRoundedRect(ctx, sX, getY() + 2, eX - sX, height - 4, 2, 0xFF44AA44);
+            ctx.fill(sX, getY() + 2, eX, getY() + height - 2, RenderUtils.fade(UiStyle.highlight(), 0x70));
 
-            ctx.fill(sX - 2, getY(), sX + 2, getY() + height, 0xFFFFFFFF);
-            ctx.fill(eX - 2, getY(), eX + 2, getY() + height, 0xFFFFFFFF);
+            for (int knob : new int[] {sX, eX}) {
+                if (modern) {
+                    ctx.fill(knob - 2, getY(), knob + 2, getY() + height, 0xFFFFFFFF);
+                    continue;
+                }
+                ctx.fill(knob - 4, getY(), knob + 4, getY() + height, 0xFF000000);
+                ctx.fill(knob - 3, getY() + 1, knob + 3, getY() + height - 1, UiStyle.isMc() ? 0xFFAAAAAA : 0xFFEEEEEE);
+                ctx.fill(knob - 2, getY() + 2, knob + 3, getY() + height - 1, UiStyle.isMc() ? 0xFF6F6F6F : 0xFFEEEEEE);
+            }
 
             String msg = String.format("Trim: %.2fs -> %.2fs", startVal * duration, endVal * duration);
             ctx.drawCenteredString(Minecraft.getInstance().font, Component.literal(msg), getX() + width / 2, getY() + (height - 8) / 2, 0xFFFFFFFF);

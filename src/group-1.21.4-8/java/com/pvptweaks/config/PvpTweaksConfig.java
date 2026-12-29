@@ -326,10 +326,9 @@ public class PvpTweaksConfig {
 
         // Load new menu config
         if (Files.exists(newFile)) {
-            try (Reader r = Files.newBufferedReader(newFile)) {
-                PvpTweaksConfig loaded = GSON.fromJson(r, PvpTweaksConfig.class);
-                if (loaded != null) NEW_INSTANCE = loaded;
-            } catch (Exception ignored) {}
+            PvpTweaksConfig vanilla = new PvpTweaksConfig();
+            applyVanillaToConfig(vanilla);
+            NEW_INSTANCE = read(newFile, vanilla);
         } else {
             // First time load: Initialize NEW_INSTANCE to Vanilla defaults so it doesn't affect gameplay by default!
             NEW_INSTANCE = new PvpTweaksConfig();
@@ -337,9 +336,7 @@ public class PvpTweaksConfig {
             // Save it so we persist the clean default state
             try {
                 Files.createDirectories(FabricLoader.getInstance().getConfigDir().resolve("pvptweaks"));
-                try (Writer w = Files.newBufferedWriter(newFile)) {
-                    GSON.toJson(NEW_INSTANCE, w);
-                }
+                write(newFile, NEW_INSTANCE);
             } catch (Exception ignored) {}
         }
 
@@ -354,23 +351,15 @@ public class PvpTweaksConfig {
         separateHuds(NEW_INSTANCE);
         // Load legacy menu config
         if (Files.exists(legacyFile)) {
-            try (Reader r = Files.newBufferedReader(legacyFile)) {
-                PvpTweaksConfig loaded = GSON.fromJson(r, PvpTweaksConfig.class);
-                if (loaded != null) LEGACY_INSTANCE = loaded;
-            } catch (Exception ignored) {}
+            LEGACY_INSTANCE = read(legacyFile, new PvpTweaksConfig());
         } else if (Files.exists(oldSharedFile)) {
-            try (Reader r = Files.newBufferedReader(oldSharedFile)) {
-                PvpTweaksConfig loaded = GSON.fromJson(r, PvpTweaksConfig.class);
-                if (loaded != null) LEGACY_INSTANCE = loaded;
-            } catch (Exception ignored) {}
+            LEGACY_INSTANCE = read(oldSharedFile, new PvpTweaksConfig());
         } else {
             // First time load: Initialize LEGACY_INSTANCE to the Mod's default competitive settings
             LEGACY_INSTANCE = new PvpTweaksConfig();
             try {
                 Files.createDirectories(FabricLoader.getInstance().getConfigDir().resolve("pvptweaks"));
-                try (Writer w = Files.newBufferedWriter(legacyFile)) {
-                    GSON.toJson(LEGACY_INSTANCE, w);
-                }
+                write(legacyFile, LEGACY_INSTANCE);
             } catch (Exception ignored) {}
         }
 
@@ -401,23 +390,80 @@ public class PvpTweaksConfig {
             prefs.useLegacyMenu = useLegacyMenu;
             prefs.uiStyle = com.pvptweaks.gui.UiStyle.current;
             prefs.ui = com.pvptweaks.gui.UiStyle.options;
-            try (Writer w = Files.newBufferedWriter(prefsFile)) {
-                GSON.toJson(prefs, w);
-            }
+            write(prefsFile, prefs);
 
             // 2. Save configs
             Path newFile = FabricLoader.getInstance().getConfigDir().resolve("pvptweaks/new_menu_config.json");
             Path legacyFile = FabricLoader.getInstance().getConfigDir().resolve("pvptweaks/legacy_menu_config.json");
 
-            try (Writer w = Files.newBufferedWriter(newFile)) {
-                GSON.toJson(NEW_INSTANCE, w);
-            }
-            try (Writer w = Files.newBufferedWriter(legacyFile)) {
-                GSON.toJson(LEGACY_INSTANCE, w);
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
+            write(newFile, NEW_INSTANCE);
+            write(legacyFile, LEGACY_INSTANCE);
+        } catch (Exception e) {
+            com.pvptweaks.PvpTweaksMod.LOGGER.error("[PVP Tweaks] Could not save the settings", e);
         }
+    }
+
+    /**
+     * Reads a settings file on top of the given settings, so one it does not have keeps a sensible value.
+     * A file that cannot be read gives those settings, and a copy of it is kept next to it.
+     */
+    /** Settings that are missing or empty in the saved ones keep their value from the base. */
+    private static PvpTweaksConfig merge(com.google.gson.JsonObject saved, PvpTweaksConfig base) {
+        com.google.gson.JsonObject all = GSON.toJsonTree(base).getAsJsonObject();
+        saved.entrySet().forEach(e -> { if (!e.getValue().isJsonNull()) all.add(e.getKey(), e.getValue()); });
+        PvpTweaksConfig c = GSON.fromJson(all, PvpTweaksConfig.class);
+        joinVolumes(c);
+        return c;
+    }
+
+    /** These sounds used to have two volumes that were multiplied. Now there is one, which sounds the same as both did. */
+    private static void joinVolumes(PvpTweaksConfig c) {
+        c.hitVolumePct              = joinVolume(c.hitVolumePct, c.soundHit);
+        c.totemPopVolumePct         = joinVolume(c.totemPopVolumePct, c.soundTotem);
+        c.crystalPopVolumePct       = joinVolume(c.crystalPopVolumePct, c.soundCrystal);
+        c.respawnAnchorExplosionPct = joinVolume(c.respawnAnchorExplosionPct, c.soundAnchor);
+        c.tntExplosionVolumePct     = joinVolume(c.tntExplosionVolumePct, c.soundTnt);
+        c.bedExplosionVolumePct     = joinVolume(c.bedExplosionVolumePct, c.soundBed);
+        c.creeperExplosionVolumePct = joinVolume(c.creeperExplosionVolumePct, c.soundCreeper);
+        c.ghastExplosionVolumePct   = joinVolume(c.ghastExplosionVolumePct, c.soundGhast);
+        c.windChargeVolumePct       = joinVolume(c.windChargeVolumePct, c.soundWindCharge);
+        c.explosionVolumePct        = joinVolume(c.explosionVolumePct, c.soundExplosion);
+    }
+
+    private static int joinVolume(int volume, SoundProfile sound) {
+        int joined = Math.clamp(Math.round(volume * sound.volumePct / 100f), 0, 200);
+        sound.volumePct = 100;
+        return joined;
+    }
+
+    /** Reads the settings of a profile or a shared string, also from an older version of the mod. */
+    static PvpTweaksConfig fromSaved(com.google.gson.JsonObject saved) {
+        PvpTweaksConfig vanilla = new PvpTweaksConfig();
+        applyVanillaToConfig(vanilla);
+        PvpTweaksConfig c = merge(saved, vanilla);
+        if (c.fullbrightManagementMode == null) c.fullbrightManagementMode = get().fullbrightManagementMode;
+        if (c.zoomManagementMode == null) c.zoomManagementMode = get().zoomManagementMode;
+        separateHuds(c);
+        return c;
+    }
+
+    private static PvpTweaksConfig read(Path file, PvpTweaksConfig base) {
+        try {
+            return merge(com.google.gson.JsonParser.parseString(Files.readString(file)).getAsJsonObject(), base);
+        } catch (Exception e) {
+            com.pvptweaks.PvpTweaksMod.LOGGER.error("[PVP Tweaks] Could not read {}, starting from its default settings", file.getFileName(), e);
+            try {
+                Files.copy(file, file.resolveSibling(file.getFileName() + ".broken"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            } catch (IOException ignored) {}
+            return base;
+        }
+    }
+
+    /** Writes to a second file first, so closing the game in the middle never leaves half a file. */
+    private static void write(Path file, Object settings) throws IOException {
+        Path temp = file.resolveSibling(file.getFileName() + ".tmp");
+        Files.writeString(temp, GSON.toJson(settings));
+        Files.move(temp, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
     }
 
     private static void applyVanillaToConfig(PvpTweaksConfig cfg) {

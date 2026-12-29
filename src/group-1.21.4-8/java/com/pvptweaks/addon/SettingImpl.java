@@ -158,6 +158,8 @@ public abstract class SettingImpl<T> implements Setting<T> {
     }
 
     public static final class Color extends SettingImpl<Integer> {
+        java.util.function.Supplier<net.minecraft.world.item.ItemStack> icon;
+
         Color(AddonEntry owner, String key, String label, int def) {
             super(owner, key, label, def);
         }
@@ -167,6 +169,9 @@ public abstract class SettingImpl<T> implements Setting<T> {
         }
 
         @Override String write(Integer value) { return String.format("%08X", value); }
+
+        /** An item drawn next to the color, to show what it looks like. */
+        public void icon(java.util.function.Supplier<net.minecraft.world.item.ItemStack> icon) { this.icon = icon; }
     }
 
     public static final class Slider extends SettingImpl<Integer> implements SliderSetting {

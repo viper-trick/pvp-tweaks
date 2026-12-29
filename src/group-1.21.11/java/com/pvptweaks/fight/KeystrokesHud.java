@@ -43,7 +43,7 @@ public final class KeystrokesHud {
 
         page.hud("keystrokes", "Keystrokes", KeystrokesHud::render)
             .size(KeystrokesHud::width, KeystrokesHud::height)
-            .defaultPosition(HudAnchor.TOP_RIGHT, -4, 56)
+            .defaultPosition(HudAnchor.TOP_RIGHT, -4, 96)
             .defaultEnabled(false)
             .tooltip("Shows your movement keys and mouse buttons, and lights them up while you hold them");
         mouse = page.toggle("mouse", "Mouse Buttons", true);

@@ -7,10 +7,7 @@ import javazoom.jl.decoder.Header;
 import javazoom.jl.decoder.SampleBuffer;
 import net.minecraft.client.sounds.JOrbisAudioStream;
 
-import javax.sound.sampled.AudioFileFormat;
 import javax.sound.sampled.AudioFormat;
-import javax.sound.sampled.AudioInputStream;
-import javax.sound.sampled.AudioSystem;
 import java.io.*;
 import java.nio.ByteBuffer;
 import java.nio.file.Files;
@@ -32,7 +29,7 @@ public class Mp3Converter {
                 is.close();
                 boolean success = convertOggToMonoWav(src, dest);
                 if (!success) {
-                    Path wavPath = dest.resolveSibling(dest.getFileName().toString().replace(".ogg", ".wav"));
+                    Path wavPath = dest.resolveSibling(dest.getFileName() + ".tmp");
                     if (tryFfmpegConversion(src, wavPath)) {
                         try {
                             Files.deleteIfExists(dest);
@@ -40,15 +37,19 @@ public class Mp3Converter {
                             return true;
                         } catch (IOException e) { }
                     }
+                    Files.deleteIfExists(wavPath);
                     return false;
                 }
                 return true;
             } else if (isWav) {
                 is.close();
-                if (!src.equals(dest)) {
-                    Files.copy(src, dest, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                try {
+                    Wav wav = Wav.read(src);
+                    if (!src.equals(dest) || wav.channels() > 1) wav.mono().write(dest);
+                    return true;
+                } catch (IOException e) {
+                    PvpTweaksMod.LOGGER.warn("[PVP Tweaks] {}: {}, trying ffmpeg", src, e.getMessage());
                 }
-                return true;
             }
         } catch (IOException e) {
             PvpTweaksMod.LOGGER.error("[PVP Tweaks] Failed to read magic bytes of {}: {}", src, e.getMessage());
@@ -56,7 +57,7 @@ public class Mp3Converter {
         }
 
         // Assume MP3 (or other unsupported that JLayer might handle) and try to convert to WAV
-        Path wavPath = dest.resolveSibling(dest.getFileName().toString().replace(".ogg", ".wav"));
+        Path wavPath = dest.resolveSibling(dest.getFileName() + ".tmp");
         if (convertMp3ToWav(src, wavPath) || tryFfmpegConversion(src, wavPath)) {
             try {
                 // Rename wav to ogg so PvpTweaksDynamicPack still finds it
@@ -67,6 +68,7 @@ public class Mp3Converter {
                 PvpTweaksMod.LOGGER.error("[PVP Tweaks] Failed to rename WAV to OGG: {}", e.getMessage());
             }
         }
+        try { Files.deleteIfExists(wavPath); } catch (IOException ignored) {}
         return false;
     }
 
@@ -77,35 +79,11 @@ public class Mp3Converter {
             AudioFormat format = oggStream.getFormat();
             oggStream.close();
             
-            byte[] pcmBytes;
-            if (format.getChannels() > 1) {
-                // Downmix to mono
-                pcmBytes = new byte[pcmBuffer.remaining() / format.getChannels()];
-                int destIndex = 0;
-                while (pcmBuffer.hasRemaining()) {
-                    int sum = 0;
-                    for (int i = 0; i < format.getChannels(); i++) {
-                        if (pcmBuffer.hasRemaining()) {
-                            short sample = (short) ((pcmBuffer.get() & 0xFF) | (pcmBuffer.get() << 8));
-                            sum += sample;
-                        }
-                    }
-                    short averaged = (short) (sum / format.getChannels());
-                    pcmBytes[destIndex++] = (byte) (averaged & 0xFF);
-                    pcmBytes[destIndex++] = (byte) ((averaged >> 8) & 0xFF);
-                }
-                format = new AudioFormat(format.getSampleRate(), format.getSampleSizeInBits(), 1, true, false);
-            } else {
-                pcmBytes = new byte[pcmBuffer.remaining()];
-                pcmBuffer.get(pcmBytes);
-            }
-            
-            Path wavPath = dest.resolveSibling(dest.getFileName().toString().replace(".ogg", ".wav"));
-            try (ByteArrayInputStream bais = new ByteArrayInputStream(pcmBytes);
-                 AudioInputStream ais = new AudioInputStream(bais, format, pcmBytes.length / format.getFrameSize())) {
-                AudioSystem.write(ais, AudioFileFormat.Type.WAVE, wavPath.toFile());
-            }
-            
+            short[] samples = new short[pcmBuffer.remaining() / 2];
+            pcmBuffer.order(java.nio.ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(samples);
+            Path wavPath = dest.resolveSibling(dest.getFileName() + ".tmp");
+            new Wav((int) format.getSampleRate(), format.getChannels(), samples).mono().write(wavPath);
+
             Files.deleteIfExists(dest);
             Files.move(wavPath, dest);
             return true;
@@ -146,17 +124,10 @@ public class Mp3Converter {
                 bitstream.closeFrame();
             }
             
-            byte[] bytes = new byte[pcmData.size() * 2];
-            for (int i = 0; i < pcmData.size(); i++) {
-                short s = pcmData.get(i);
-                bytes[i * 2] = (byte) (s & 0xff);
-                bytes[i * 2 + 1] = (byte) ((s >> 8) & 0xff);
-            }
-            
-            AudioFormat format = new AudioFormat(sampleRate, 16, 1, true, false);
-            try (AudioInputStream ais = new AudioInputStream(new ByteArrayInputStream(bytes), format, pcmData.size())) {
-                AudioSystem.write(ais, AudioFileFormat.Type.WAVE, dest.toFile());
-            }
+            if (pcmData.isEmpty()) return false; // not an MP3 at all
+            short[] samples = new short[pcmData.size()];
+            for (int i = 0; i < samples.length; i++) samples[i] = pcmData.get(i);
+            new Wav(sampleRate, 1, samples).write(dest);
             return true;
         } catch (Exception e) {
             PvpTweaksMod.LOGGER.error("[PVP Tweaks] MP3 to WAV conversion failed: {}", e.getMessage());
@@ -171,7 +142,10 @@ public class Mp3Converter {
                 "-ac", "1", "-ar", "44100", "-f", "wav",
                 destWav.toAbsolutePath().toString()
             ).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
-            p.waitFor();
+            if (!p.waitFor(60, java.util.concurrent.TimeUnit.SECONDS)) {
+                p.destroyForcibly().waitFor();
+                return false;
+            }
             return p.exitValue() == 0;
         } catch (Exception e) {
             return false;

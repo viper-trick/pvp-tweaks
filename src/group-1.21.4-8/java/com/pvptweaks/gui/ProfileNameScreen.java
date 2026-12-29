@@ -51,8 +51,8 @@ public class ProfileNameScreen extends Screen {
     @Override
     public void renderBackground(GuiGraphics ctx, int mx, int my, float delta) {
         super.renderBackground(ctx, mx, my, delta);
-        RenderUtils.drawGradientRect(ctx, 0, 0, width, height, 0xAA101010, 0xCC101010);
-        RenderUtils.drawOutline(ctx, width / 2 - 120, height / 2 - 50, 240, 100, 1, UiPalette.BORDER);
-        ctx.drawCenteredString(font, Component.literal("\u00a7lSAVE PROFILE"), this.width / 2, this.height / 2 - 40, UiPalette.ACCENT_BLUE);
+        RenderUtils.drawGradientRect(ctx, 0, 0, width, height, UiPalette.GRADIENT_START, UiPalette.GRADIENT_END);
+        RenderUtils.window(ctx, width / 2 - 120, height / 2 - 50, 240, 100);
+        ctx.drawCenteredString(font, Component.literal("\u00a7lSAVE PROFILE"), this.width / 2, this.height / 2 - 40, UiStyle.highlight());
     }
 }

@@ -230,7 +230,7 @@ public class ColorPickerScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor ctx, int mouseX, int mouseY, float delta) {
         super.extractRenderState(ctx, mouseX, mouseY, delta);
-        ctx.centeredText(font, Component.literal("\u00a7lCOLOR PICKER"), width / 2, 14, UiStyle.modernAccent());
+        ctx.centeredText(font, Component.literal("\u00a7lCOLOR PICKER"), width / 2, 14, UiStyle.highlight());
 
         // every column fades from its full color at the top to black at the bottom
         for (int i = 0; i < SQUARE_W; i++) {

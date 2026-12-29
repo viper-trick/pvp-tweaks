@@ -1,5 +1,9 @@
 package com.pvptweaks;
 
+/**
+ * Remembers what the recent explosions were, so their sounds and particles get the right settings.
+ * With several explosions close together, each sound and particle belongs to the nearest one.
+ */
 public final class ExplosionTracker {
 
     private static final long   WINDOW_MS = 800L;
@@ -8,60 +12,68 @@ public final class ExplosionTracker {
     /** Types of "Other Explosions" (non-crystal, non-anchor). */
     public enum OtherType { TNT, CREEPER, BED, GHAST, WIND_CHARGE, GENERIC }
 
-    // Crystal / Anchor tracking (unchanged)
-    private static double anchorX, anchorY, anchorZ;
-    private static long   anchorTime = 0L;
+    private enum Kind { CRYSTAL, ANCHOR, OTHER }
 
-    private static double crystalX, crystalY, crystalZ;
-    private static long   crystalTime = 0L;
+    private record Explosion(Kind kind, OtherType type, double x, double y, double z, long time) {}
 
-    // "Other" explosion - latest recorded position + type
-    private static double   otherX, otherY, otherZ;
-    private static long     otherTime = 0L;
-    private static OtherType otherType = OtherType.GENERIC;
+    private static final Explosion[] RECENT = new Explosion[64];
+    private static int next = 0;
 
     private ExplosionTracker() {}
 
     public static void recordAnchor(double x, double y, double z) {
-        anchorX = x; anchorY = y; anchorZ = z;
-        anchorTime = System.currentTimeMillis();
+        record(Kind.ANCHOR, null, x, y, z);
     }
 
     public static void recordCrystal(double x, double y, double z) {
-        crystalX = x; crystalY = y; crystalZ = z;
-        crystalTime = System.currentTimeMillis();
+        record(Kind.CRYSTAL, null, x, y, z);
     }
 
     /** Record a "other" explosion (TNT / Creeper / Bed / Ghast / Wind Charge). */
     public static void recordOther(double x, double y, double z, OtherType type) {
-        otherX = x; otherY = y; otherZ = z;
-        otherTime = System.currentTimeMillis();
-        otherType = type;
+        record(Kind.OTHER, type, x, y, z);
     }
 
     public static boolean isNearAnchor(double x, double y, double z) {
-        if (System.currentTimeMillis() - anchorTime > WINDOW_MS) return false;
-        return distSq(x, y, z, anchorX, anchorY, anchorZ) < RADIUS_SQ;
+        Explosion e = nearest(x, y, z);
+        return e != null && e.kind == Kind.ANCHOR;
     }
 
     public static boolean isNearCrystal(double x, double y, double z) {
-        if (System.currentTimeMillis() - crystalTime > WINDOW_MS) return false;
-        return distSq(x, y, z, crystalX, crystalY, crystalZ) < RADIUS_SQ;
+        Explosion e = nearest(x, y, z);
+        return e != null && e.kind == Kind.CRYSTAL;
     }
 
     /**
-     * Returns the OtherType for an explosion at (x,y,z), or null if there is
-     * no recent "other" explosion near that position.
+     * Returns the OtherType for an explosion at (x,y,z), or null if the nearest
+     * recent explosion was not an "other" one.
      */
     public static OtherType getOtherType(double x, double y, double z) {
-        if (System.currentTimeMillis() - otherTime > WINDOW_MS) return null;
-        if (distSq(x, y, z, otherX, otherY, otherZ) >= RADIUS_SQ) return null;
-        return otherType;
+        Explosion e = nearest(x, y, z);
+        return e == null ? null : e.type;
     }
 
-    private static double distSq(double x1, double y1, double z1,
-                                  double x2, double y2, double z2) {
-        double dx = x1-x2, dy = y1-y2, dz = z1-z2;
-        return dx*dx + dy*dy + dz*dz;
+    // The packet is seen on the network thread as well
+    private static synchronized void record(Kind kind, OtherType type, double x, double y, double z) {
+        RECENT[next] = new Explosion(kind, type, x, y, z, System.currentTimeMillis());
+        next = (next + 1) % RECENT.length;
+    }
+
+    /** The nearest recent explosion; the newest one when two were at the same place. */
+    private static synchronized Explosion nearest(double x, double y, double z) {
+        long now = System.currentTimeMillis();
+        Explosion best = null;
+        double bestDist = RADIUS_SQ;
+        for (int i = 1; i <= RECENT.length; i++) {
+            Explosion e = RECENT[Math.floorMod(next - i, RECENT.length)];
+            if (e == null || now - e.time > WINDOW_MS) break;
+            double dx = x - e.x, dy = y - e.y, dz = z - e.z;
+            double dist = dx * dx + dy * dy + dz * dz;
+            if (dist < bestDist) {
+                bestDist = dist;
+                best = e;
+            }
+        }
+        return best;
     }
 }

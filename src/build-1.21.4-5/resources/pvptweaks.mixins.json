@@ -7,7 +7,18 @@
   "refmap": "pvptweaks-refmap.json",
   "mixins": [],
   "client": [
+    "GameRendererAccessor",
+    "DisplayAccessor",
+    "ItemDisplayAccessor",
+    "SliderScreenMixin",
+    "SliderFadeMixin",
+    "SliderBlurMixin",
+    "SliderHandMixin",
+    "SliderFireMixin",
+    "ExplosionPacketMixin",
+    "RemovedEntityMixin",
     "SoundInstanceMixin",
+    "SoundEngineMixin",
     "ParticleManagerMixin",
     "ShieldRendererMixin",
     "LivingEntityShieldMixin",
@@ -26,6 +37,7 @@
     "PumpkinBlurMixin",
     "ResourcePackManagerMixin",
     "SoundManagerMixin",
+    "SharedZoomKeyMixin",
     "SoundLoaderMixin",
     "SoundManagerAccessor",
     "GameRendererMixin",
@@ -35,7 +47,13 @@
     "GammaUtilsMixin",
     "CrosshairMixin",
     "EffectIconsMixin",
-    "GameOptionsMixin"
+    "GlintModelMixin",
+    "GlintStateMixin",
+    "GlintLayerMixin",
+    "GlintFoilMixin",
+    "GlintBuffersMixin",
+    "GlintBatchMixin",
+    "GlintCopyMixin"
   ],
   "injectors": {
     "defaultRequire": 1

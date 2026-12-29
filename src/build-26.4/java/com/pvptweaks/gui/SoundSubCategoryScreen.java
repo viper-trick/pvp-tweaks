@@ -20,36 +20,32 @@ public class SoundSubCategoryScreen extends Screen {
     protected void init() {
         this.clearWidgets();
         
-        int x = width / 2 - 100;
+        int x = width / 2 - 120;
         int y = 60 - scroll;
         int spacing = 26;
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
 
         if (category.equals("Explosions")) {
-            addRenderableWidget(new ModernButtonWidget(x, y, 200, 20, Component.literal("Volume by Type..."), () -> minecraft.setScreenAndShow(new ExplosionSettingsScreen(this)))); y += spacing;
-            addSoundRow(x, y, "Crystal", cfg.soundCrystal); y += spacing;
-            addSoundRow(x, y, "TNT", cfg.soundTnt); y += spacing;
-            addSoundRow(x, y, "Bed", cfg.soundBed); y += spacing;
-            addSoundRow(x, y, "Creeper", cfg.soundCreeper); y += spacing;
-            addSlider(x, y, "Other Explosions", cfg.explosionVolumePct, 0, 200, 100, v -> cfg.explosionVolumePct = v.intValue());
+            addSoundRow(x, y, "Crystal", cfg.soundCrystal, cfg.crystalPopVolumePct, v -> cfg.crystalPopVolumePct = v); y += spacing;
+            addSoundRow(x, y, "Anchor", cfg.soundAnchor, cfg.respawnAnchorExplosionPct, v -> cfg.respawnAnchorExplosionPct = v); y += spacing;
+            addSoundRow(x, y, "TNT", cfg.soundTnt, cfg.tntExplosionVolumePct, v -> cfg.tntExplosionVolumePct = v); y += spacing;
+            addSoundRow(x, y, "Bed", cfg.soundBed, cfg.bedExplosionVolumePct, v -> cfg.bedExplosionVolumePct = v); y += spacing;
+            addSoundRow(x, y, "Creeper", cfg.soundCreeper, cfg.creeperExplosionVolumePct, v -> cfg.creeperExplosionVolumePct = v); y += spacing;
+            addSoundRow(x, y, "Ghast", cfg.soundGhast, cfg.ghastExplosionVolumePct, v -> cfg.ghastExplosionVolumePct = v); y += spacing;
+            addSoundRow(x, y, "Wind Charge", cfg.soundWindCharge, cfg.windChargeVolumePct, v -> cfg.windChargeVolumePct = v); y += spacing;
+            addSoundRow(x, y, "Other", cfg.soundExplosion, cfg.explosionVolumePct, v -> cfg.explosionVolumePct = v); y += spacing;
         } else if (category.equals("Combat")) {
-            addSoundRow(x, y, "Hit", cfg.soundHit); y += spacing;
-            addSoundRow(x, y, "Totem", cfg.soundTotem); y += spacing;
-            addSoundRow(x, y, "Shield Brk", cfg.soundShieldBreak); y += spacing;
-            addSoundRow(x, y, "Anchor", cfg.soundAnchor); y += spacing;
-            addSlider(x, y, "Hit Vol", cfg.hitVolumePct, 0, 200, 100, v -> cfg.hitVolumePct = v.intValue()); y += spacing;
-            addSlider(x, y, "Totem Vol", cfg.totemPopVolumePct, 0, 200, 100, v -> cfg.totemPopVolumePct = v.intValue());
-        } else if (category.equals("Misc")) {
-            addSoundRow(x, y, "Durability Low", cfg.soundDurabilityLow); y += spacing;
-            addSoundRow(x, y, "Ghast", cfg.soundGhast); y += spacing;
-            addSoundRow(x, y, "Wind Charge", cfg.soundWindCharge);
+            addSoundRow(x, y, "Hit", cfg.soundHit, cfg.hitVolumePct, v -> cfg.hitVolumePct = v); y += spacing;
+            addSoundRow(x, y, "Totem", cfg.soundTotem, cfg.totemPopVolumePct, v -> cfg.totemPopVolumePct = v); y += spacing;
+            addSoundRow(x, y, "Shield Break", cfg.soundShieldBreak); y += spacing;
+            addSoundRow(x, y, "Low Durability", cfg.soundDurabilityLow); y += spacing;
         } else if (category.equals("Custom")) {
             for (java.util.Map.Entry<String, com.pvptweaks.config.SoundProfile> e : cfg.extraSounds.entrySet()) {
                 String id = e.getKey();
                 com.pvptweaks.config.SoundProfile profile = e.getValue();
                 String shortLabel = id.contains(":") ? id.substring(id.lastIndexOf(':') + 1) : id;
                 addSoundRow(x, y, shortLabel, profile);
-                addRenderableWidget(new ModernButtonWidget(x + 205, y, 20, 20, Component.literal("\u2716"), () -> {
+                addRenderableWidget(new ModernButtonWidget(x + 245, y, 20, 20, Component.literal("\u2716"), () -> {
                     cfg.extraSounds.remove(id);
                     PvpTweaksConfig.save();
                     init();
@@ -81,22 +77,19 @@ public class SoundSubCategoryScreen extends Screen {
         }));
     }
 
+    /** A sound with a volume of its own: one the player added, or one without a setting elsewhere. */
     private void addSoundRow(int x, int y, String label, com.pvptweaks.config.SoundProfile profile) {
-        addRenderableWidget(new CustomSliderWidget(x, y, 115, 20, label + " V", profile.volumePct, 0, 200, true, v -> profile.volumePct = v.intValue()));
-        addRenderableWidget(new ModernButtonWidget(x + 120, y, 20, 20, Component.literal("\u21ba"), () -> {
-            profile.volumePct = 100;
-            init();
-        }));
-        addRenderableWidget(new ModernButtonWidget(x + 145, y, 55, 20, Component.literal("Adv..."), () -> {
-            this.minecraft.setScreenAndShow(new ModernSoundPickerScreen(this, profile, label, PvpTweaksConfig::save));
-        }));
+        addSoundRow(x, y, label, profile, profile.volumePct, v -> profile.volumePct = v);
     }
 
-    private void addSlider(int x, int y, String label, double val, double min, double max, double defVal, java.util.function.Consumer<Double> setter) {
-        addRenderableWidget(new CustomSliderWidget(x, y, 175, 20, label, val, min, max, true, setter)); 
-        addRenderableWidget(new ModernButtonWidget(x + 180, y, 20, 20, Component.literal("\u21ba"), () -> {
-            setter.accept(defVal);
+    private void addSoundRow(int x, int y, String label, com.pvptweaks.config.SoundProfile profile, int volume, java.util.function.IntConsumer setter) {
+        addRenderableWidget(new CustomSliderWidget(x, y, 155, 20, label, volume, 0, 200, true, v -> setter.accept(v.intValue())));
+        addRenderableWidget(new ModernButtonWidget(x + 160, y, 20, 20, Component.literal("\u21ba"), () -> {
+            setter.accept(100);
             init();
+        }));
+        addRenderableWidget(new ModernButtonWidget(x + 185, y, 55, 20, Component.literal("Adv..."), () -> {
+            this.minecraft.setScreenAndShow(new ModernSoundPickerScreen(this, profile, label, PvpTweaksConfig::save));
         }));
     }
 
@@ -106,10 +99,10 @@ public class SoundSubCategoryScreen extends Screen {
         int mouseY = context.mouseY();
         float delta = context.partialTicks();
         RenderUtils.drawGradientRect(context, 0, 0, this.width, this.height, UiPalette.GRADIENT_START, UiPalette.GRADIENT_END);
-        RenderUtils.drawOutline(context, 20, 20, width - 40, height - 40, 1, UiPalette.BORDER);
+        RenderUtils.frame(context, 20, 20, width - 40, height - 40);
         
-        context.text(font, Component.literal("\u00a7l" + category.toUpperCase() + " SOUNDS"), width / 2 - font.width(Component.literal("\u00a7l" + category.toUpperCase() + " SOUNDS")) / 2, 25, UiPalette.ACCENT_BLUE);
-        context.text(font, Component.literal("Customize pitch and advanced sound overrides"), width / 2 - font.width(Component.literal("Customize pitch and advanced sound overrides")) / 2, 38, UiPalette.TEXT_SECONDARY);
+        context.text(font, Component.literal("\u00a7l" + category.replace("Explosions", "Explosion").toUpperCase(java.util.Locale.ROOT) + " SOUNDS"), width / 2 - font.width(Component.literal("\u00a7l" + category.replace("Explosions", "Explosion").toUpperCase(java.util.Locale.ROOT) + " SOUNDS")) / 2, 25, UiStyle.highlight());
+        context.text(font, Component.literal("Volume of each sound. Adv... changes its pitch or replaces it"), width / 2 - font.width(Component.literal("Volume of each sound. Adv... changes its pitch or replaces it")) / 2, 38, UiPalette.TEXT_SECONDARY);
         
         super.extractRenderState(context);
     }

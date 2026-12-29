@@ -59,11 +59,11 @@ public class LungeAdjusterScreen extends Screen {
         int mouseX = context.mouseX();
         int mouseY = context.mouseY();
         float delta = context.partialTicks();
-        context.centeredText(font, Component.literal("\u00a7lLUNGE COUNTER ADJUSTER"), width / 2, 10, UiPalette.ACCENT_BLUE);
+        context.centeredText(font, Component.literal("\u00a7lLUNGE COUNTER ADJUSTER"), width / 2, 10, UiStyle.highlight());
         context.centeredText(font, Component.literal("Drag to move, scroll to resize, arrows to nudge"), width / 2, 24, UiPalette.TEXT_SECONDARY);
         LungeHudRenderer.Box box = box();
         LungeHudRenderer.draw(context, minecraft, config, box, LungeHudRenderer.sampleIcon(), SAMPLE, 0xFF55FF55);
-        RenderUtils.drawOutline(context, box.x() - 2, box.y() - 2, box.width() + 4, box.height() + 4, 1, UiPalette.ACCENT_BLUE);
+        RenderUtils.drawOutline(context, box.x() - 2, box.y() - 2, box.width() + 4, box.height() + 4, 1, UiStyle.highlight());
         super.extractRenderState(context);
     }
 

@@ -26,7 +26,7 @@ public final class AddonHud {
             graphics -> render(graphics));
     }
 
-    static boolean hudHidden(Minecraft client) {
+    public static boolean hudHidden(Minecraft client) {
         return client.gui.hud.isHidden();
     }
 
@@ -71,6 +71,11 @@ public final class AddonHud {
         GuiGraphicsExtractor graphics = (GuiGraphicsExtractor) canvas.graphics();
         graphics.item(stack, x, y);
         graphics.itemDecorations(Minecraft.getInstance().font, stack, x, y, count == null ? "" : count);
+    }
+
+    /** Draws the off hand's slot from next to the hotbar around a 16x16 item. It is the game's own picture, so resource packs change it too. */
+    public static void drawSlot(GuiGraphicsExtractor graphics, int x, int y) {
+        graphics.blitSprite(net.minecraft.client.gui.GuiPipeline.TEXTURED, Identifier.withDefaultNamespace("hud/hotbar_offhand_left"), x - 3, y - 4, 29, 24); // its right side is empty
     }
 
     /** Draws the 18x18 icon of an effect. */

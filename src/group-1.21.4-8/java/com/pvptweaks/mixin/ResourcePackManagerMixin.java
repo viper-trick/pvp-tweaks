@@ -33,7 +33,7 @@ public class ResourcePackManagerMixin {
         );
         net.minecraft.server.packs.PackSelectionConfig pos = new net.minecraft.server.packs.PackSelectionConfig(
             true, // required
-            net.minecraft.server.packs.repository.Pack.Position.BOTTOM,
+            net.minecraft.server.packs.repository.Pack.Position.TOP, // above the vanilla pack, or its fire models win
             true  // fixedPosition
         );
         net.minecraft.server.packs.repository.Pack.ResourcesSupplier factory = new net.minecraft.server.packs.repository.Pack.ResourcesSupplier() {

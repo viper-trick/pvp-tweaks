@@ -27,9 +27,9 @@ public class FullbrightScreen extends Screen {
 
         String modeLabel;
         if (!gammaUtilsInstalled) {
-            modeLabel = "Fullbright Manager: pvp tweaks (default)";
+            modeLabel = "Fullbright Manager: PvP Tweaks";
         } else {
-            modeLabel = "Fullbright Manager: " + (gammaUtilsMode ? "\u00a7bGamma Utils (Fullbright)" : "pvp tweaks (default)");
+            modeLabel = "Fullbright Manager: " + (gammaUtilsMode ? "\u00a7bGamma Utils (Fullbright)" : "PvP Tweaks");
         }
 
         addTooltipped(cx - 100, y, 200, 20, modeLabel,
@@ -96,6 +96,7 @@ public class FullbrightScreen extends Screen {
     private void addSlider(int x, int y, int w, String label, double val, double min, double max, double defVal,
                            java.util.function.Consumer<Double> setter, String tip) {
         var slider = addRenderableWidget(new CustomSliderWidget(x, y, w - 25, 20, label, val, min, max, true, setter));
+        slider.sample = SliderPreview.gamma();
         tooltips.put(slider, tip);
         addTooltipped(x + w - 20, y, 20, 20, "\u21ba", "Reset " + label + " to default", () -> {
             setter.accept(defVal);
@@ -162,16 +163,15 @@ public class FullbrightScreen extends Screen {
         boolean gammaUtilsMode = "gammautils".equals(PvpTweaksConfig.get().fullbrightManagementMode) && gammaUtilsInstalled;
 
         context.drawCenteredString(font,
-                Component.literal("\u00a7lFullbright Settings"), width / 2, 8, 0xFFFFFFFF);
+                Component.literal("\u00a7lFullbright Settings"), width / 2, 8, UiStyle.highlight());
 
         if (gammaUtilsMode) {
             context.drawCenteredString(font,
                     Component.literal("\u00a77Gamma Utils is managing fullbright. PvP Tweaks fullbright is OFF."),
                     width / 2, 20, 0xFFAAAAAA);
         } else {
-            context.drawCenteredString(font,
-                    Component.literal("\u00a77Adjust brightness for night vision. Values above 100% boost gamma."),
-                    width / 2, 20, 0xFFAAAAAA);
+            UiFit.centered(context, Component.literal("\u00a77Adjust brightness for night vision. Values above 100% boost gamma."),
+                    width / 2, 20, width - 12, 0xFFAAAAAA);
             if (gammaUtilsInstalled) {
                 context.drawCenteredString(font,
                         Component.literal("\u00a76Tip: Disable fullbright in Gamma Utils to avoid conflicts."),
@@ -195,7 +195,7 @@ public class FullbrightScreen extends Screen {
         int tw = font.width(text);
         int tx = Math.max(3, Math.min(mx - tw / 2, width - tw - 3));
         int ty = Math.max(3, my - 22);
-        ctx.fill(tx - 2, ty - 2, tx + tw + 2, ty + font.lineHeight + 2, 0xC0202020);
+        RenderUtils.tooltip(ctx, tx, ty, tw);
         ctx.drawString(font, Component.literal(text), tx, ty, 0xFFFFFFFF);
     }
 

@@ -33,6 +33,27 @@ public class CpsScreen extends Screen {
             minecraft.setScreen(new CpsAdjusterScreen(this));
         })); y += 26;
 
+        addRenderableWidget(new ModernButtonWidget(x, y, 180, 20,
+            Component.literal("Labels: " + (cfg.cpsShowLabel ? "ON" : "OFF")), () -> {
+            cfg.cpsShowLabel = !cfg.cpsShowLabel;
+            refresh();
+        })); y += 26;
+
+        addRenderableWidget(new ModernButtonWidget(x, y, 180, 20,
+            Component.literal("Shadow: " + (cfg.cpsShadow ? "ON" : "OFF")), () -> {
+            cfg.cpsShadow = !cfg.cpsShadow;
+            refresh();
+        })); y += 26;
+
+        addRenderableWidget(new ModernButtonWidget(x, y, 180, 20,
+            Component.literal("Rainbow: " + (cfg.cpsRainbow ? "ON" : "OFF")), () -> {
+            cfg.cpsRainbow = !cfg.cpsRainbow;
+            refresh();
+        })); y += 26;
+
+        addRenderableWidget(new ModernButtonWidget(x, y, 180, 20, Component.literal("Color..."), () ->
+            minecraft.setScreen(new ColorPickerScreen(this, cfg.cpsColor, color -> cfg.cpsColor = color)))).active = !cfg.cpsRainbow;
+
         addRenderableWidget(new ModernButtonWidget(this.width - PANEL_W + 20, height - 35, 60, 20,
             Component.literal("Done"), () -> {
             PvpTweaksConfig.save();
@@ -51,9 +72,9 @@ public class CpsScreen extends Screen {
 
     @Override
     public void render(GuiGraphics ctx, int mx, int my, float delta) {
-        RenderUtils.drawGradientRect(ctx, width - PANEL_W, 0, PANEL_W, height, 0xCC101010, 0xCC050505);
+        RenderUtils.drawGradientRect(ctx, width - PANEL_W, 0, PANEL_W, height, UiPalette.BACKGROUND, 0xCC050505);
         RenderUtils.drawOutline(ctx, width - PANEL_W - 1, 0, 1, height, 1, UiPalette.BORDER);
-        ctx.drawString(font, Component.literal("\u00a7lCPS HUD"), width - PANEL_W + 20, 15, UiPalette.ACCENT_BLUE);
+        ctx.drawString(font, Component.literal("\u00a7lCPS HUD"), width - PANEL_W + 20, 15, UiStyle.highlight());
         super.render(ctx, mx, my, delta);
     }
 

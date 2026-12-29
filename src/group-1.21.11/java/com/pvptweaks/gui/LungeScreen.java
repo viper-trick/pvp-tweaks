@@ -48,9 +48,9 @@ public class LungeScreen extends Screen {
 
     @Override
     public void render(GuiGraphics ctx, int mx, int my, float delta) {
-        RenderUtils.drawGradientRect(ctx, width - PANEL_W, 0, PANEL_W, height, 0xCC101010, 0xCC050505);
+        RenderUtils.drawGradientRect(ctx, width - PANEL_W, 0, PANEL_W, height, UiPalette.BACKGROUND, 0xCC050505);
         RenderUtils.drawOutline(ctx, width - PANEL_W - 1, 0, 1, height, 1, UiPalette.BORDER);
-        ctx.drawString(font, Component.literal("\u00a7lLUNGE COUNTER"), width - PANEL_W + 20, 15, UiPalette.ACCENT_BLUE);
+        ctx.drawString(font, Component.literal("\u00a7lLUNGE COUNTER"), width - PANEL_W + 20, 15, UiStyle.highlight());
         super.render(ctx, mx, my, delta);
     }
 

@@ -1,8 +1,63 @@
 ## 1.9.11
 
 ### Added
+- **Live preview for sliders**: hold a slider and the menu fades away, leaving only the slider and a sample of what it changes. The item in your hand, fire on your screen or on a block, a crystal in front of you, the totem animation, the shield, particles and brightness. Let go and the menu comes back. Works while you are in a world
 - **Keystrokes**: your movement keys, jump and mouse buttons on the screen, lit up while you hold them, with clicks per second. Shows the keys you really use, and can also show sneak and sprint. Change its colors and spacing, drag it anywhere and scroll to resize
 - **Potion HUD**: your active effects on the screen, with the time left as a number, a bar that gets shorter, or both. The time blinks when a good effect is about to end, with a sound if you want one. Show them in rows or side by side, and drag and scroll to place them. While it is on, it can hide Minecraft's own effect icons
+- **Mace Glint**: your Density and Breach maces get an enchantment glint in their own color, orange and cyan unless you pick others, so you can tell them apart in the hotbar and in your hand. Other players' maces keep the normal glint. Off by default; turn it on in the Visuals tab
+- **Double-click a HUD** to open the screen that moves and resizes it, in the HUD settings and in the chat
+
+### Changed
+- **Durability HUD** items now sit in slots that look exactly like the hotbar's. Resource packs that change the hotbar change these too
+- **Competitive preset** is now made for crystal PvP: no explosion particles, quiet explosions, a small totem, shield and sword, a small totem pop, and low fire that still shows when you burn. The pumpkin overlay is hidden, and the keystrokes, durability, potion, inventory and fight HUDs turn on. Gapples, pearls, obsidian, anchors, glowstone and XP bottles get a slot color, next to totems and crystals. The button now shows **✔ Applied** and lists what it set
+- The preset no longer deletes your custom sounds
+- **Sounds**: each sound now has one volume slider. Hits, totem pops and every kind of explosion had two or three sliders for the same volume. Your volumes are kept. All explosions are in one list, and the Misc page and the duplicate Volume by Type page are gone
+- **Fight Summary** now shows right after you kill a player. Choose After Every Fight to also see it when you die or the fight just stops, as before
+- **Particles**: the slider called Crystal Particles changed end rod particles, and is now called End Rod Particles. Crystal explosions are now Crystal Particles
+- **Fire Block Height** is now a slider, so it has a live preview too
+- Particle sliders above 100% now really add particles
+- **Reset to Saved Profile** (was "Reset to Profile Defaults") now brings back the profile you saved or loaded last. Before, it erased all your settings
+- CPS counter: labels, shadow, rainbow and color can be set in the menu. Durability HUD: choose armor, main hand, off hand and the low durability alert
+- The sound editor plays its preview through the game, at the game's volume
+
+### Fixed
+- **Alert Sound Once** still played the low durability sound every time you switched back to the same worn item. It now plays once for each worn item, until you repair it
+- Explosion volume sliders did almost nothing: Minecraft plays explosions four times louder than its limit, so 40% sounded the same as 100%. Every volume slider now changes what you really hear, and quiet explosions can still be heard from far away
+- 1.21.4-1.21.8: the mod could not tell explosions apart, so the crystal, anchor, TNT, creeper and bed sliders had no effect on real explosions, for particles and for sounds
+- Explosion particle sliders showed either all particles or none. They now show the part you set
+- Wind Particles had no effect on wind charge bursts
+- The Durability HUD and the CPS counter could not be moved all the way into the corners
+- Item background colors were missing on items in the Durability HUD and Inventory HUD
+- **Combo** counted things that are not combo hits: crystals, arrows, thorns, fire and falls, and others caught in a sweep. It is now melee hits on one opponent who does not hit you back, and a hit on someone else starts a new one. The time for the next hit was always 3 seconds; it now follows your weapon, about 1.3 seconds with a sword and 2.4 with a mace, and **Time for the Next Hit** changes it
+- Some parts of the menus ignored the UI style: the lists for adding items and sounds, the frames and small windows, the trim slider of the sound editor, tooltips and titles. They also ignored a custom accent color
+- Fire on blocks now updates when you leave the menu after a preset, a reset, a profile or an import
+- 1.21.x: **Fire Block Height** did nothing, and an error was written to the log on every start
+- 26.x: your own sound files did not play, and MP3 files could not be imported
+- 26.x: the menu key and the zoom key were missing from Controls and went back to default on every start
+- 26.x: the folder buttons and the GitHub and Modrinth links did nothing
+- 1.21.4-1.21.8: zoom did not work with its default key, because Minecraft already uses C
+- Zoom in toggle mode could start the wrong way round
+- 26.1: the CPS counter did not show, and Minecraft's own crosshair stayed under the custom one
+- The sound editor could freeze the game, and the game kept playing the old version of a sound after you edited it
+- 24-bit and 32-bit WAV files played as noise. A file that is not a sound now shows a message, where before the import just got stuck
+- Closing the menu with Escape did not save
+- A damaged or half-empty settings file could crash the game. Your settings are now kept and missing ones get their normal value
+- The reset buttons for totem, end rod, crystal and anchor particles set the wrong value
+- The custom crosshair and hotbar labels no longer show in spectator mode
+- The custom crosshair hid Minecraft's attack cooldown bar. The X shape was slightly off center, and a broken crosshair code could change some of your settings
+- Explosions close together could get each other's sound and particles
+- The end crystal particle slider also changed the flash of fireworks
+- The shield adjuster's sample shield could show in other players' hands
+- Hotbar labels were wrong when the game was not in English. On 26.1 they were drawn under the hotbar, and stayed when you hid the HUD with F1
+- A sound you added yourself in Custom sounds was ignored if a category, like hits, covered it too
+- A broken sound file was converted again every time it should play, which could make the game stutter
+- Sound preview in the sound list now plays the sound you picked, also when that sound is replaced or turned down
+- Sound editor: **Save As** could replace another file, and the reset button also cleared your cut and the file name
+- Importing a file with the name of a sound you edited before kept the old edits
+- Importing text that is not a profile said it worked and saved an empty profile
+- Searching for a sound after scrolling down showed an empty list
+- Enter and Space did not press the selected button, slow scrolling did nothing in the item and sound lists, and Escape in the zoom settings closed the whole menu
+- Buttons and text that were cut off in small windows, and the Info page scrolled past its end
 
 ## 1.9.10
 

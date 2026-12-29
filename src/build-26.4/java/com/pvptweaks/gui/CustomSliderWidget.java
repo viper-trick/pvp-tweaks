@@ -15,6 +15,9 @@ public class CustomSliderWidget extends AbstractSliderButton {
     private final Consumer<Double> setter;
     private final boolean isInt;
     public boolean forced = false;
+    /** What the game shows while this slider is held, or null to keep the menu visible. */
+    public SliderPreview.Sample sample;
+    private String[] names;
 
     public CustomSliderWidget(int x, int y, int width, int height, String prefix, double value, double min, double max, boolean isInt, Consumer<Double> setter) {
         super(x, y, width, height, Component.literal(""), (value - min) / (max - min));
@@ -24,6 +27,13 @@ public class CustomSliderWidget extends AbstractSliderButton {
         this.setter = setter;
         this.isInt = isInt;
         updateMessage();
+    }
+
+    /** Shows a name for each value instead of a number. The first one is the value 0. */
+    public CustomSliderWidget names(String... names) {
+        this.names = names;
+        updateMessage();
+        return this;
     }
 
     /** Whole numbers are rounded, so 60 is not shown and stored as 59. */
@@ -40,7 +50,7 @@ public class CustomSliderWidget extends AbstractSliderButton {
             this.setMessage(Component.literal("§7" + prefix + ": " + valStr + "% (Forced)"));
             return;
         }
-        String valStr = formatValueWithColor(val);
+        String valStr = names != null ? "\u00a7e" + names[(int) val] : formatValueWithColor(val);
         this.setMessage(Component.literal(prefix + ": " + valStr).withStyle(style -> style.withColor(UiStyle.text() & 0xFFFFFF)));
     }
 
@@ -55,7 +65,7 @@ public class CustomSliderWidget extends AbstractSliderButton {
             return "§c" + vs + "§r";
         }
 
-        String lowerPrefix = prefix.toLowerCase();
+        String lowerPrefix = prefix.toLowerCase(java.util.Locale.ROOT);
         boolean isCrosshair = lowerPrefix.contains("size") || lowerPrefix.contains("gap") || 
                               lowerPrefix.contains("thickness") || lowerPrefix.contains("outline") ||
                               lowerPrefix.contains("red") || lowerPrefix.contains("green") ||
@@ -69,7 +79,7 @@ public class CustomSliderWidget extends AbstractSliderButton {
         String valStr;
         if (val <= min + 0.001) {
             if (min == 0) {
-                String pLower = prefix.toLowerCase();
+                String pLower = prefix.toLowerCase(java.util.Locale.ROOT);
                 if (pLower.contains("vol")) {
                     valStr = "OFF";
                 } else if (pLower.contains("part")) {
@@ -135,22 +145,17 @@ public class CustomSliderWidget extends AbstractSliderButton {
             int knob = x + (int) (this.value * (this.width - 6));
             ctx.fill(knob, y, knob + 6, y + this.height, 0xFF000000);
             ctx.fill(knob + 1, y + 1, knob + 5, y + this.height - 1, 0xFFEEEEEE);
-            var font = net.minecraft.client.Minecraft.getInstance().font;
-            ctx.text(font, this.getMessage(), x + (this.width - font.width(this.getMessage())) / 2,
-                    y + (this.height - 8) / 2, this.active ? 0xFFFFFFFF : 0xFF888888);
+            UiFit.text(ctx, this, this.active ? 0xFFFFFFFF : 0xFF888888);
             return;
         }
         int mouseX = ctx.mouseX();
         int mouseY = ctx.mouseY();
         float delta = ctx.partialTicks();
-        net.minecraft.client.gui.Font tr = net.minecraft.client.Minecraft.getInstance().font;
 
         if (!this.active) {
             RenderUtils.drawRoundedRect(ctx, this.getX(), this.getY(), this.width, this.height, 8, 0x30000000);
             RenderUtils.drawRoundedOutline(ctx, this.getX(), this.getY(), this.width, this.height, 8, 1, 0x20FFFFFF);
-            int textX = this.getX() + (this.width - tr.width(this.getMessage())) / 2;
-            int textY = this.getY() + (this.height - 8) / 2;
-            ctx.text(tr, this.getMessage(), textX, textY, 0xFF888888);
+            UiFit.text(ctx, this, 0xFF888888);
             return;
         }
 
@@ -161,9 +166,7 @@ public class CustomSliderWidget extends AbstractSliderButton {
             if (fillWidth > 0) {
                 RenderUtils.drawRoundedFill(ctx, this.getX(), this.getY(), this.width, this.height, 8, fillWidth, 0x40808080);
             }
-            int textX = this.getX() + (this.width - tr.width(this.getMessage())) / 2;
-            int textY = this.getY() + (this.height - 8) / 2;
-            ctx.text(tr, this.getMessage(), textX, textY, 0xFFAAAAAA);
+            UiFit.text(ctx, this, 0xFFAAAAAA);
             return;
         }
 
@@ -181,8 +184,6 @@ public class CustomSliderWidget extends AbstractSliderButton {
         }
         
         // Center text message
-        int textX = this.getX() + (this.width - tr.width(this.getMessage())) / 2;
-        int textY = this.getY() + (this.height - 8) / 2;
-        ctx.text(tr, this.getMessage(), textX, textY, 0xFFFFFFFF);
+        UiFit.text(ctx, this, 0xFFFFFFFF);
     }
 }

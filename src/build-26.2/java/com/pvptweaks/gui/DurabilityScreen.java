@@ -44,10 +44,23 @@ public class DurabilityScreen extends Screen {
             minecraft.setScreenAndShow(new ModernSoundPickerScreen(this, cfg.soundDurabilityLow, "Durability Low", PvpTweaksConfig::save));
         })); y += 26;
 
+        toggle(x, y, "Armor", cfg.durabilityHudShowArmor, on -> cfg.durabilityHudShowArmor = on);
+        toggle(x + 92, y, "Main Hand", cfg.durabilityHudShowMainHand, on -> cfg.durabilityHudShowMainHand = on); y += 26;
+        toggle(x, y, "Off Hand", cfg.durabilityHudShowOffHand, on -> cfg.durabilityHudShowOffHand = on);
+        toggle(x + 92, y, "Low Alert", cfg.durabilityHudLowAlert, on -> cfg.durabilityHudLowAlert = on);
+
         addRenderableWidget(new ModernButtonWidget(this.width - PANEL_W + 20, height - 35, 60, 20,
             Component.literal("Done"), () -> {
             PvpTweaksConfig.save();
             minecraft.setScreenAndShow(parent);
+        }));
+    }
+
+    /** Half a row wide: two of these share a row. */
+    private void toggle(int x, int y, String label, boolean on, java.util.function.Consumer<Boolean> set) {
+        addRenderableWidget(new ModernButtonWidget(x, y, 88, 20, Component.literal(label + ": " + (on ? "ON" : "OFF")), () -> {
+            set.accept(!on);
+            refresh();
         }));
     }
 
@@ -62,9 +75,9 @@ public class DurabilityScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor ctx, int mx, int my, float delta) {
-        RenderUtils.drawGradientRect(ctx, width - PANEL_W, 0, PANEL_W, height, 0xCC101010, 0xCC050505);
+        RenderUtils.drawGradientRect(ctx, width - PANEL_W, 0, PANEL_W, height, UiPalette.BACKGROUND, 0xCC050505);
         RenderUtils.drawOutline(ctx, width - PANEL_W - 1, 0, 1, height, 1, UiPalette.BORDER);
-        ctx.text(font, Component.literal("\u00a7lDURABILITY HUD"), width - PANEL_W + 20, 15, UiPalette.ACCENT_BLUE);
+        ctx.text(font, Component.literal("\u00a7lDURABILITY HUD"), width - PANEL_W + 20, 15, UiStyle.highlight());
         super.extractRenderState(ctx, mx, my, delta);
     }
 

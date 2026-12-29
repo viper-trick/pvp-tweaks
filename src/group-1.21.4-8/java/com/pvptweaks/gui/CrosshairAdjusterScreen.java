@@ -11,6 +11,7 @@ import org.lwjgl.glfw.GLFW;
 public class CrosshairAdjusterScreen extends Screen {
 
     private final Screen parent;
+    private float fit = 1;
     private static final String[] STYLE_NAMES = { "Cross", "Dot", "T-Shape", "X-Cross" };
     private EditBox codeField;
     private String importStatus = "";
@@ -88,8 +89,8 @@ public class CrosshairAdjusterScreen extends Screen {
             v -> cfg.crosshairGap = v.floatValue(), "Arm offset from center (negative = overlap)");
         gapSld.active = !customOff;
         var gapReset = addTooltipped(cx - 28, 78, 22, sldH, "↺",
-            "Reset Gap to default (1.0)",
-            () -> { cfg.crosshairGap = 1.0f; init(); });
+            "Reset Gap to default (-2.0)",
+            () -> { cfg.crosshairGap = -2.0f; init(); });
         gapReset.active = !customOff;
         if (customOff) gapReset.setOnDisabledClick(flashCustom);
 
@@ -182,7 +183,7 @@ public class CrosshairAdjusterScreen extends Screen {
             "Restore all crosshair settings to defaults",
             () -> {
                 cfg.crosshairSize = 3.0f;
-                cfg.crosshairGap = 1.0f;
+                cfg.crosshairGap = -2.0f;
                 cfg.crosshairThickness = 1.0f;
                 cfg.crosshairOutlineThickness = 1.0f;
                 cfg.crosshairRed = 0;
@@ -211,6 +212,7 @@ public class CrosshairAdjusterScreen extends Screen {
             "Cancel",
             "Close without saving changes",
             () -> onClose());
+        fit = UiFit.narrow(this);
     }
 
     private ModernButtonWidget addTooltipped(int x, int y, int w, int h, String label, String tip, Runnable action) {
@@ -252,6 +254,11 @@ public class CrosshairAdjusterScreen extends Screen {
         String[] parts = text.trim().split(";");
         if (parts.length < 12 || !parts[0].equals("PVP1")) return false;
         try {
+            // the whole code is checked first, so a broken one changes nothing
+            for (int i = 1; i < 12; i++) {
+                if (i >= 5 && i <= 10) Integer.parseInt(parts[i]);
+                else if (!Float.isFinite(Float.parseFloat(parts[i]))) return false;
+            }
             cfg.crosshairSize = Float.parseFloat(parts[1]);
             cfg.crosshairGap = Float.parseFloat(parts[2]);
             cfg.crosshairThickness = Float.parseFloat(parts[3]);
@@ -267,6 +274,12 @@ public class CrosshairAdjusterScreen extends Screen {
             cfg.crosshairSize = Math.max(0f, Math.min(cfg.crosshairSize, 30f));
             cfg.crosshairGap = Math.max(-10f, Math.min(cfg.crosshairGap, 30f));
             cfg.crosshairThickness = Math.max(0f, Math.min(cfg.crosshairThickness, 15f));
+            cfg.crosshairOutlineThickness = Math.max(0.5f, Math.min(cfg.crosshairOutlineThickness, 3.5f));
+            cfg.crosshairSplitDistance = Math.max(0f, Math.min(cfg.crosshairSplitDistance, 10f));
+            cfg.crosshairRed = Math.max(0, Math.min(cfg.crosshairRed, 255));
+            cfg.crosshairGreen = Math.max(0, Math.min(cfg.crosshairGreen, 255));
+            cfg.crosshairBlue = Math.max(0, Math.min(cfg.crosshairBlue, 255));
+            cfg.crosshairAlpha = Math.max(0, Math.min(cfg.crosshairAlpha, 255));
             cfg.crosshairStyle = Math.max(0, Math.min(cfg.crosshairStyle, STYLE_NAMES.length - 1));
             cfg.customCrosshairEnabled = true;
             return true;
@@ -276,7 +289,7 @@ public class CrosshairAdjusterScreen extends Screen {
     }
 
     private static String exportPvpFormat(PvpTweaksConfig cfg) {
-        return String.format("PVP1;%s;%s;%s;%s;%d;%d;%d;%d;%d;%d;%s;%d",
+        return String.format(java.util.Locale.ROOT, "PVP1;%s;%s;%s;%s;%d;%d;%d;%d;%d;%d;%s;%d",
             fmt(cfg.crosshairSize), fmt(cfg.crosshairGap), fmt(cfg.crosshairThickness),
             fmt(cfg.crosshairOutlineThickness),
             cfg.crosshairRed, cfg.crosshairGreen, cfg.crosshairBlue, cfg.crosshairAlpha,
@@ -326,26 +339,25 @@ public class CrosshairAdjusterScreen extends Screen {
             UiPalette.GRADIENT_START, UiPalette.GRADIENT_END);
 
         ctx.drawCenteredString(font,
-            Component.literal("§lCrosshair Adjuster"), this.width / 2, 10, 0xFFFFFFFF);
+            Component.literal("§lCrosshair Adjuster"), this.width / 2, 10, UiStyle.highlight());
 
         if (!importStatus.isEmpty()) {
             ctx.drawCenteredString(font,
                 Component.literal(importStatus), this.width / 2, 22, 0xFFFFFFFF);
         }
 
-        int prevW = 185, prevH = 106;
-        int px = this.width / 2 + 5;
+        int prevW = (int) (185 * fit), prevH = 106;
+        int px = this.width / 2 + Math.round(5 * fit);
         int py = 80;
-        RenderUtils.drawRoundedRect(ctx, px, py, prevW, prevH, 4, 0xA0101020);
-        RenderUtils.drawOutline(ctx, px, py, prevW, prevH, 1, UiPalette.BORDER);
+        RenderUtils.list(ctx, px, py, prevW, prevH);
     }
 
     @Override
     public void render(GuiGraphics ctx, int mouseX, int mouseY, float delta) {
         super.render(ctx, mouseX, mouseY, delta);
 
-        int prevW = 185, prevH = 106;
-        int px = this.width / 2 + 5;
+        int prevW = (int) (185 * fit), prevH = 106;
+        int px = this.width / 2 + Math.round(5 * fit);
         int py = 80;
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
         float s = (float) this.minecraft.getWindow().getGuiScale();
@@ -387,7 +399,7 @@ public class CrosshairAdjusterScreen extends Screen {
         int tw = font.width(text);
         int tx = Math.max(3, Math.min(mx - tw / 2, width - tw - 3));
         int ty = Math.max(3, my - 22);
-        ctx.fill(tx - 2, ty - 2, tx + tw + 2, ty + font.lineHeight + 2, 0xC0202020);
+        RenderUtils.tooltip(ctx, tx, ty, tw);
         ctx.drawString(font, Component.literal(text), tx, ty, 0xFFFFFFFF);
     }
 

@@ -7,6 +7,7 @@ import net.minecraft.network.chat.Component;
 
 public class UiSettingsScreen extends Screen {
     private final Screen parent;
+    private float fit = 1;
 
     public UiSettingsScreen(Screen parent) {
         super(Component.literal("UI Settings"));
@@ -58,6 +59,7 @@ public class UiSettingsScreen extends Screen {
         addRenderableWidget(new ModernButtonWidget(px, 104, 180, 20, Component.literal("Pumpkin Blur: HIDDEN"), () -> {}));
 
         addRenderableWidget(new ModernButtonWidget(width - 65, 8, 55, 20, Component.literal("Done"), this::onClose));
+        fit = UiFit.narrow(this);
     }
 
     private static final UiStyle.Options DEFAULTS = new UiStyle.Options();
@@ -84,8 +86,8 @@ public class UiSettingsScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor ctx, int mx, int my, float delta) {
         RenderUtils.drawGradientRect(ctx, 0, 0, width, height, UiPalette.GRADIENT_START, UiPalette.GRADIENT_END);
-        ctx.centeredText(font, Component.literal("\u00a7lUI SETTINGS"), width / 2, 14, UiStyle.modernAccent());
-        ctx.centeredText(font, Component.literal("Live preview"), width / 2 + 100, 40, UiPalette.TEXT_SECONDARY);
+        ctx.centeredText(font, Component.literal("\u00a7lUI SETTINGS"), width / 2, 14, UiStyle.highlight());
+        ctx.centeredText(font, Component.literal("Live preview"), width / 2 + (int) (100 * fit), 40, UiPalette.TEXT_SECONDARY);
         super.extractRenderState(ctx, mx, my, delta);
     }
 

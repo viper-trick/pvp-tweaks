@@ -75,7 +75,7 @@ public final class PotionHud {
 
         hud = page.hud("potions", "Potion HUD", PotionHud::render)
             .size(PotionHud::width, PotionHud::height)
-            .defaultPosition(HudAnchor.CENTER_LEFT, 4, -50)
+            .defaultPosition(HudAnchor.TOP_RIGHT, -4, 4)
             .defaultEnabled(false)
             .tooltip("Shows your active effects and the time they have left")
             .visibleWhen(() -> !rows.isEmpty());

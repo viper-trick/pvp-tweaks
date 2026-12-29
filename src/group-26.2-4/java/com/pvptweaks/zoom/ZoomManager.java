@@ -28,13 +28,9 @@ public class ZoomManager {
     }
 
     public static void updateToggleState() {
-        if (PvpTweaksConfig.get().zoomToggle) {
-            while (PvpTweaksClient.zoomKeyBinding.consumeClick()) {
-                isZoomToggled = !isZoomToggled;
-            }
-        } else {
-            isZoomToggled = false;
-        }
+        // Presses are used up in both modes, or old ones would flip the zoom after switching to toggle
+        while (PvpTweaksClient.zoomKeyBinding.consumeClick()) isZoomToggled = !isZoomToggled;
+        if (!PvpTweaksConfig.get().zoomToggle) isZoomToggled = false;
     }
 
     public static float getSmoothZoom() {

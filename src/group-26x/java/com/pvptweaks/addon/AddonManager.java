@@ -25,10 +25,11 @@ public final class AddonManager {
     private static final List<Consumer<String>> PROFILE_LISTENERS = new ArrayList<>();
     private static final List<Runnable> TICK_LISTENERS = new ArrayList<>();
     private static boolean initialized;
-    /** The mod's own pages. They use the addon API too, but are opened from the HUD tab. */
+    /** The mod's own pages. They use the addon API too, but are opened from the mod's own tabs. */
     private static final AddonEntry FIGHT = new AddonEntry("pvptweaks.fight", "Fight HUD", modVersion(), "");
     private static final AddonEntry INVENTORY = new AddonEntry("pvptweaks.inventory", "Inventory HUD", modVersion(), "");
     private static final AddonEntry KEYSTROKES = new AddonEntry("pvptweaks.keystrokes", "Keystrokes", modVersion(), "");
+    private static final AddonEntry MACE_GLINT = new AddonEntry("pvptweaks.mace_glint", "Mace Glint", modVersion(), "");
     private static final AddonEntry POTIONS = new AddonEntry("pvptweaks.potions", "Potion HUD", modVersion(), "");
 
     private AddonManager() {}
@@ -41,6 +42,7 @@ public final class AddonManager {
         com.pvptweaks.fight.InventoryHud.register(INVENTORY);
         com.pvptweaks.fight.KeystrokesHud.register(KEYSTROKES);
         com.pvptweaks.fight.PotionHud.register(POTIONS);
+        com.pvptweaks.glint.MaceGlint.register(MACE_GLINT);
         for (EntrypointContainer<PvpTweaksAddon> container
                 : FabricLoader.getInstance().getEntrypointContainers(ENTRYPOINT, PvpTweaksAddon.class)) {
             ModMetadata meta = container.getProvider().getMetadata();
@@ -90,6 +92,10 @@ public final class AddonManager {
         return POTIONS;
     }
 
+    public static AddonEntry maceGlintPage() {
+        return MACE_GLINT;
+    }
+
     public static boolean hasAddons() {
         return !ADDONS.isEmpty();
     }
@@ -108,6 +114,7 @@ public final class AddonManager {
         all.add(INVENTORY);
         all.add(KEYSTROKES);
         all.add(POTIONS);
+        all.add(MACE_GLINT);
         all.addAll(ADDONS);
         return all;
     }
@@ -188,6 +195,17 @@ public final class AddonManager {
         for (AddonEntry entry : pages()) {
             for (SettingImpl<?> setting : entry.settings()) setting.applyVanilla();
             for (HudElementImpl hud : entry.huds()) hud.applyVanilla();
+        }
+    }
+
+    /** The competitive preset: keys, effects with their time, the inventory with its low totem warning, the fight and the mace colors. */
+    public static void applyCompetitive() {
+        for (HudElementImpl hud : POTIONS.huds()) hud.setEnabledWithoutSaving(true);
+        for (HudElementImpl hud : INVENTORY.huds()) hud.setEnabledWithoutSaving(true);
+        for (HudElementImpl hud : KEYSTROKES.huds()) hud.setEnabledWithoutSaving(true);
+        for (HudElementImpl hud : FIGHT.huds()) hud.setEnabledWithoutSaving(true);
+        for (SettingImpl<?> setting : MACE_GLINT.settings()) {
+            if (setting instanceof SettingImpl.Toggle toggle) toggle.setWithoutSaving(true);
         }
     }
 

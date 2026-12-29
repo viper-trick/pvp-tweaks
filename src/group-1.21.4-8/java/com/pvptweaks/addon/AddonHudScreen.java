@@ -36,6 +36,19 @@ public class AddonHudScreen extends Screen {
         if (!elements.isEmpty()) selected = elements.get(0);
     }
 
+    /** Opens with the element that is shown at this place picked, or null if there is none. */
+    public static AddonHudScreen at(Screen parent, double x, double y, int width, int height) {
+        List<HudElementImpl> shown = AddonManager.drawnElements();
+        for (int i = shown.size() - 1; i >= 0; i--) { // the last one is on top
+            HudElementImpl element = shown.get(i);
+            if (element.failed || !element.isEnabled() || !element.visibleNow() || !element.box(width, height).contains(x, y)) continue;
+            AddonHudScreen screen = new AddonHudScreen(parent, element.owner());
+            screen.selected = element;
+            return screen;
+        }
+        return null;
+    }
+
     @Override
     protected void init() {
         int y = 40;
@@ -55,14 +68,14 @@ public class AddonHudScreen extends Screen {
 
     @Override
     public void render(GuiGraphics ctx, int mx, int my, float delta) {
-        ctx.drawCenteredString(font, Component.literal("\u00a7lMOVE HUD ELEMENTS"), width / 2, 10, UiStyle.modernAccent());
+        ctx.drawCenteredString(font, Component.literal("\u00a7lMOVE HUD ELEMENTS"), width / 2, 10, UiStyle.highlight());
         String hint = elements.isEmpty() ? "No HUD element is turned on"
             : "Drag to move \u2022 scroll to resize \u2022 arrows to nudge";
         ctx.drawCenteredString(font, Component.literal(hint), width / 2, 24, UiPalette.TEXT_SECONDARY);
         for (HudElementImpl element : elements) {
             HudElementImpl.Box box = box(element);
             AddonHud.draw(ctx, element, box, true);
-            int color = element == selected ? UiStyle.modernAccent() : 0x80FFFFFF;
+            int color = element == selected ? UiStyle.highlight() : 0x80FFFFFF;
             RenderUtils.drawOutline(ctx, box.x() - 2, box.y() - 2, box.width() + 4, box.height() + 4, 1, color);
         }
         if (selected != null) {
