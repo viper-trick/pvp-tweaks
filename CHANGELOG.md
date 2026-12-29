@@ -2,6 +2,7 @@
 
 ### Added
 - **Keystrokes**: your movement keys, jump and mouse buttons on the screen, lit up while you hold them, with clicks per second. Shows the keys you really use, and can also show sneak and sprint. Change its colors and spacing, drag it anywhere and scroll to resize
+- **Potion HUD**: your active effects on the screen, with the time left as a number, a bar that gets shorter, or both. The time blinks when a good effect is about to end, with a sound if you want one. Show them in rows or side by side, and drag and scroll to place them. While it is on, it can hide Minecraft's own effect icons
 
 ## 1.9.10
 

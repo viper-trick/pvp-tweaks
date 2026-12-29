@@ -20,7 +20,7 @@ Client-side Fabric mod for Minecraft 1.21.4 to 26.4.
 | **Item sizes** | Resize swords, axes, shields, totems, crystals and any other item you hold |
 | **Fire** | Lower the fire on your screen, and the flames on burning blocks |
 | **Visuals** | Fullbright, zoom, shield position, crystal size, totem animation size, no pumpkin overlay |
-| **HUD** | CPS counter, keystrokes, armor and item durability, spear Lunge counter (1.21.11 and newer), compact inventory with a low totem warning, reach, combo and fight summary, hotbar key labels, colored backgrounds behind important items |
+| **HUD** | CPS counter, keystrokes, potion timers, armor and item durability, spear Lunge counter (1.21.11 and newer), compact inventory with a low totem warning, reach, combo and fight summary, hotbar key labels, colored backgrounds behind important items |
 | **Crosshair** | Design your own, or paste a CS2 crosshair code |
 | **Sounds** | Replace any game sound with your own `.mp3`, `.wav` or `.ogg`, and trim it in the game |
 | **Explosions** | Separate volume and particle amount for crystals, anchors, TNT, creepers, beds, ghasts and wind charges |

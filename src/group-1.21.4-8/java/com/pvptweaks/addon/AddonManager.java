@@ -29,6 +29,7 @@ public final class AddonManager {
     private static final AddonEntry FIGHT = new AddonEntry("pvptweaks.fight", "Fight HUD", modVersion(), "");
     private static final AddonEntry INVENTORY = new AddonEntry("pvptweaks.inventory", "Inventory HUD", modVersion(), "");
     private static final AddonEntry KEYSTROKES = new AddonEntry("pvptweaks.keystrokes", "Keystrokes", modVersion(), "");
+    private static final AddonEntry POTIONS = new AddonEntry("pvptweaks.potions", "Potion HUD", modVersion(), "");
 
     private AddonManager() {}
 
@@ -39,6 +40,7 @@ public final class AddonManager {
         com.pvptweaks.fight.FightHud.register(FIGHT);
         com.pvptweaks.fight.InventoryHud.register(INVENTORY);
         com.pvptweaks.fight.KeystrokesHud.register(KEYSTROKES);
+        com.pvptweaks.fight.PotionHud.register(POTIONS);
         for (EntrypointContainer<PvpTweaksAddon> container
                 : FabricLoader.getInstance().getEntrypointContainers(ENTRYPOINT, PvpTweaksAddon.class)) {
             ModMetadata meta = container.getProvider().getMetadata();
@@ -84,6 +86,10 @@ public final class AddonManager {
         return KEYSTROKES;
     }
 
+    public static AddonEntry potionPage() {
+        return POTIONS;
+    }
+
     public static boolean hasAddons() {
         return !ADDONS.isEmpty();
     }
@@ -101,6 +107,7 @@ public final class AddonManager {
         all.add(FIGHT);
         all.add(INVENTORY);
         all.add(KEYSTROKES);
+        all.add(POTIONS);
         all.addAll(ADDONS);
         return all;
     }
@@ -111,6 +118,7 @@ public final class AddonManager {
         all.addAll(FIGHT.huds());
         all.addAll(INVENTORY.huds());
         all.addAll(KEYSTROKES.huds());
+        all.addAll(POTIONS.huds());
         all.addAll(hudElements());
         return all;
     }

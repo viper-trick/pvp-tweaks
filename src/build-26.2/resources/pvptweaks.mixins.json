@@ -36,6 +36,7 @@
     "ZoomifyMixin",
     "GammaUtilsMixin",
     "CrosshairMixin",
+    "EffectIconsMixin",
     "LungeJabMixin",
     "LungeFoodSyncMixin"
   ],

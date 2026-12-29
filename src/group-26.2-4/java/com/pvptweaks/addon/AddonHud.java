@@ -8,8 +8,10 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix3x2fStack;
 
@@ -69,6 +71,18 @@ public final class AddonHud {
         GuiGraphicsExtractor graphics = (GuiGraphicsExtractor) canvas.graphics();
         graphics.item(stack, x, y);
         graphics.itemDecorations(Minecraft.getInstance().font, stack, x, y, count == null ? "" : count);
+    }
+
+    /** Draws the 18x18 icon of an effect. */
+    public static void drawEffect(HudCanvas canvas, Holder<MobEffect> holder, int x, int y) {
+        GuiGraphicsExtractor graphics = (GuiGraphicsExtractor) canvas.graphics();
+        graphics.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+            net.minecraft.client.gui.Hud.getMobEffectSprite(holder), x, y, 18, 18);
+    }
+
+    /** The effect with this id, or null when there is none. */
+    public static Holder<MobEffect> effect(String id) {
+        return BuiltInRegistries.MOB_EFFECT.get(Identifier.parse(id)).orElse(null);
     }
 
     /** The item with this id, or an empty stack when it is unknown or items are not ready yet. */

@@ -224,6 +224,9 @@ public class PvpTweaksHubScreen extends Screen {
             addTooltipped(x, y, bw, 20, "\u25a6 Inventory HUD...",
                 "Your inventory on the screen, with a warning when totems run low", () -> minecraft.setScreenAndShow(
                     new com.pvptweaks.addon.AddonSettingsScreen(this, com.pvptweaks.addon.AddonManager.inventoryPage()))); y += spacing;
+            addTooltipped(x, y, bw, 20, "\u2697 Potion HUD...",
+                "Your potion effects and how long they last", () -> minecraft.setScreenAndShow(
+                    new com.pvptweaks.addon.AddonSettingsScreen(this, com.pvptweaks.addon.AddonManager.potionPage()))); y += spacing;
             addTooltipped(x, y, bw, 20, "\u2694 Fight HUD...",
                 "Reach, combo and a summary after each fight", () -> minecraft.setScreenAndShow(
                     new com.pvptweaks.addon.AddonSettingsScreen(this, com.pvptweaks.addon.AddonManager.fightPage()))); y += spacing;

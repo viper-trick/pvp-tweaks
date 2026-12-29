@@ -9,8 +9,10 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.ItemStack;
 
 /** Draws the HUD elements of addons. This file differs between Minecraft versions; the API does not. */
@@ -68,6 +70,19 @@ public final class AddonHud {
         GuiGraphics graphics = (GuiGraphics) canvas.graphics();
         graphics.renderItem(stack, x, y);
         graphics.renderItemDecorations(Minecraft.getInstance().font, stack, x, y, count == null ? "" : count);
+    }
+
+    /** Draws the 18x18 icon of an effect. */
+    public static void drawEffect(HudCanvas canvas, Holder<MobEffect> holder, int x, int y) {
+        GuiGraphics graphics = (GuiGraphics) canvas.graphics();
+        // The texture itself: 1.21.4 and 1.21.5 keep the icons in different places, but the file is the same
+        holder.unwrapKey().ifPresent(key -> graphics.blit(net.minecraft.client.renderer.RenderType::guiTextured,
+            key.location().withPath(path -> "textures/mob_effect/" + path + ".png"), x, y, 0, 0, 18, 18, 18, 18));
+    }
+
+    /** The effect with this id, or null when there is none. */
+    public static Holder<MobEffect> effect(String id) {
+        return BuiltInRegistries.MOB_EFFECT.get(ResourceLocation.parse(id)).orElse(null);
     }
 
     /** The item with this id, or an empty stack when it is unknown or items are not ready yet. */
