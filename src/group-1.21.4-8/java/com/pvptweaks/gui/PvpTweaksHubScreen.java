@@ -213,6 +213,9 @@ public class PvpTweaksHubScreen extends Screen {
             y += 10;
             addTooltipped(x, y, bw, 20, "\u26a1 CPS...",
                 "Open CPS HUD settings", () -> minecraft.setScreen(new CpsScreen(this))); y += spacing;
+            addTooltipped(x, y, bw, 20, "\u2328 Keystrokes...",
+                "Your movement keys and mouse buttons on the screen", () -> minecraft.setScreen(
+                    new com.pvptweaks.addon.AddonSettingsScreen(this, com.pvptweaks.addon.AddonManager.keystrokesPage()))); y += spacing;
             addTooltipped(x, y, bw, 20, "\u2764 Durability HUD...",
                 "Open durability HUD settings", () -> minecraft.setScreen(new DurabilityScreen(this))); y += spacing;
             addTooltipped(x, y, bw, 20, "\u25a6 Inventory HUD...",

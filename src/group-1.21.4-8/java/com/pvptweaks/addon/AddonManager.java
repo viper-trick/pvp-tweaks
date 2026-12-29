@@ -28,6 +28,7 @@ public final class AddonManager {
     /** The mod's own pages. They use the addon API too, but are opened from the HUD tab. */
     private static final AddonEntry FIGHT = new AddonEntry("pvptweaks.fight", "Fight HUD", modVersion(), "");
     private static final AddonEntry INVENTORY = new AddonEntry("pvptweaks.inventory", "Inventory HUD", modVersion(), "");
+    private static final AddonEntry KEYSTROKES = new AddonEntry("pvptweaks.keystrokes", "Keystrokes", modVersion(), "");
 
     private AddonManager() {}
 
@@ -37,6 +38,7 @@ public final class AddonManager {
         initialized = true;
         com.pvptweaks.fight.FightHud.register(FIGHT);
         com.pvptweaks.fight.InventoryHud.register(INVENTORY);
+        com.pvptweaks.fight.KeystrokesHud.register(KEYSTROKES);
         for (EntrypointContainer<PvpTweaksAddon> container
                 : FabricLoader.getInstance().getEntrypointContainers(ENTRYPOINT, PvpTweaksAddon.class)) {
             ModMetadata meta = container.getProvider().getMetadata();
@@ -78,6 +80,10 @@ public final class AddonManager {
         return INVENTORY;
     }
 
+    public static AddonEntry keystrokesPage() {
+        return KEYSTROKES;
+    }
+
     public static boolean hasAddons() {
         return !ADDONS.isEmpty();
     }
@@ -94,6 +100,7 @@ public final class AddonManager {
         List<AddonEntry> all = new ArrayList<>();
         all.add(FIGHT);
         all.add(INVENTORY);
+        all.add(KEYSTROKES);
         all.addAll(ADDONS);
         return all;
     }
@@ -103,6 +110,7 @@ public final class AddonManager {
         List<HudElementImpl> all = new ArrayList<>();
         all.addAll(FIGHT.huds());
         all.addAll(INVENTORY.huds());
+        all.addAll(KEYSTROKES.huds());
         all.addAll(hudElements());
         return all;
     }

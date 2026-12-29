@@ -1,3 +1,8 @@
+## 1.9.11
+
+### Added
+- **Keystrokes**: your movement keys, jump and mouse buttons on the screen, lit up while you hold them, with clicks per second. Shows the keys you really use, and can also show sneak and sprint. Change its colors and spacing, drag it anywhere and scroll to resize
+
 ## 1.9.10
 
 Only for Minecraft 1.21.4-1.21.5.
