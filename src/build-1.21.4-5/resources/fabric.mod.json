@@ -4,7 +4,7 @@
   "version": "${version}",
 
   "name": "PVP Tweaks",
-  "description": "Comprehensive PVP visual customization: HUD adjusters, custom crosshair and custom combat visuals.",
+  "description": "Low fire, item sizes, shield position, crosshair, crystal and totem pop size, particles, fullbright, zoom. Control and replace any game sound. HUDs for keystrokes, CPS, durability, inventory and fight stats. Profiles, addons and more in one menu.",
   "authors": [ "viper-trick" ],
   "contact": {
     "homepage": "https://github.com/viper-trick/pvp-tweaks",
