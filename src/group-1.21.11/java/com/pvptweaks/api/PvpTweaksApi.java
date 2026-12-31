@@ -13,7 +13,7 @@ import java.util.function.Consumer;
 public final class PvpTweaksApi {
 
     /** Goes up by one whenever something is added to the API. Nothing is removed within a major version of the mod. */
-    public static final int API_VERSION = 1;
+    public static final int API_VERSION = 2;
 
     private PvpTweaksApi() {}
 
@@ -61,6 +61,11 @@ public final class PvpTweaksApi {
         return AddonManager.isLoaded(modId);
     }
 
+    /** {@code true} when that addon is loaded and the player has it turned on. Since API version 2. */
+    public static boolean isAddonEnabled(String modId) {
+        return AddonManager.isEnabled(modId);
+    }
+
     /** Saves the PvP Tweaks config, including all addon settings. {@link Setting#set} already does this. */
     public static void save() {
         PvpTweaksConfig.save();
@@ -74,12 +79,13 @@ public final class PvpTweaksApi {
     /**
      * Called at the end of every client tick (20 times a second), in menus too. Lets an addon that
      * only uses this API keep its state without touching Minecraft or Fabric API classes.
+     * Listeners added in {@link PvpTweaksAddon#register} pause while the addon is turned off.
      */
     public static void onTick(Runnable listener) {
         AddonManager.onTick(listener);
     }
 
-    /** Called with the profile name after the player loads a PvP Tweaks profile. */
+    /** Called with the profile name after the player loads a PvP Tweaks profile, unless the addon that added it is off. */
     public static void onProfileLoaded(Consumer<String> listener) {
         AddonManager.onProfileLoaded(listener);
     }

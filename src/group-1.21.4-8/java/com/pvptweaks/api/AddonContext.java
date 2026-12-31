@@ -19,6 +19,31 @@ public interface AddonContext {
     /** One or two short sentences shown at the top of the addon's page. Defaults to the mod description. */
     AddonContext description(String text);
 
+    /**
+     * Whether the addon starts turned on. Default {@code true}. Use {@code false} when players should
+     * turn it on themselves, for example because not every server allows it. Since API version 2.
+     */
+    AddonContext defaultEnabled(boolean enabled);
+
+    /**
+     * Whether the player has this addon turned on. PvP Tweaks adds the ON/OFF switch by itself and,
+     * while it is off, hides the addon's HUD elements, pauses its {@link PvpTweaksApi#onTick} and
+     * {@link PvpTweaksApi#onProfileLoaded} listeners, and makes its settings return their values for
+     * vanilla ({@code false} for a toggle). Check this in anything PvP Tweaks does not run for you:
+     * mixins, Fabric events, key bindings. Cheap enough for every frame. Since API version 2.
+     */
+    boolean isEnabled();
+
+    /** Turns the whole addon on or off, like its switch, and saves the config. Since API version 2. */
+    void setEnabled(boolean enabled);
+
+    /**
+     * Called with the new state after the addon was turned on or off, by the switch, a profile, an
+     * import or a reset. Not called at startup. When it turns off, undo what is still in effect and
+     * forget what you were tracking. Since API version 2.
+     */
+    AddonContext onEnabledChange(java.util.function.Consumer<Boolean> listener);
+
     /** A heading that groups the rows registered after it. */
     AddonContext section(String title);
 

@@ -76,7 +76,7 @@ public final class LungeHudRenderer {
         if (!cfg.lungeCounterEnabled) return;
 
         Minecraft client = Minecraft.getInstance();
-        if (client.gui.screen() instanceof LungeAdjusterScreen) return; // it draws its own preview
+        if (client.gui.screen() instanceof LungeAdjusterScreen || AllHudsScreen.isShown()) return; // it draws its own preview
         LocalPlayer player = client.player;
         if (player == null || client.gui.hud.isHidden() || player.isSpectator()
                 || player.getAbilities().invulnerable) return;

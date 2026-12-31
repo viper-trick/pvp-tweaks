@@ -44,14 +44,12 @@ public class CpsAdjusterScreen extends Screen {
         int renderX = (int) (width * (config.cpsX / 100.0f));
         int renderY = (int) (height * (config.cpsY / 100.0f));
         String text = config.cpsShowLabel ? "L: 0  R: 0" : "0 | 0";
-        var matrices = context.pose();
-        matrices.pushMatrix();
-        matrices.scale((float)config.cpsScale, (float)config.cpsScale);
         int color = config.cpsRainbow ? CpsHudRenderer.getRainbowColor() : config.cpsColor;
-        context.drawString(font, text, (int)(renderX / config.cpsScale), (int)(renderY / config.cpsScale), color);
         int w = font.width(text);
-        RenderUtils.drawOutline(context, (int)(renderX / config.cpsScale) - 2, (int)(renderY / config.cpsScale) - 2, w + 4, 12, 1, dragging ? UiStyle.highlight() : 0x80FFFFFF);
-        matrices.popMatrix();
+        HudScale.push(context, renderX, renderY, config.cpsScale);
+        context.drawString(font, text, 0, 0, color, config.cpsShadow);
+        RenderUtils.drawOutline(context, -2, -2, w + 4, 12, 1, dragging ? UiStyle.highlight() : 0x80FFFFFF);
+        HudScale.pop(context);
         super.render(context, mouseX, mouseY, delta);
     }
 

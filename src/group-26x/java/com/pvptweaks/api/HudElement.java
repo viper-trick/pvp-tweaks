@@ -40,6 +40,7 @@ public interface HudElement {
      */
     HudElement visibleWhen(BooleanSupplier condition);
 
+    /** Whether it is turned on. Always {@code false} while the whole addon is off. */
     boolean isEnabled();
 
     /** Turns the element on or off and saves the config. */

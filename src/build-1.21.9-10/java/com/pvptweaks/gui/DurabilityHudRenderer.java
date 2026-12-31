@@ -26,30 +26,14 @@ public class DurabilityHudRenderer {
     private static final Map<Worn, Integer> alerted = new HashMap<>();
 
     public static void render(GuiGraphics context, DeltaTracker tickCounter) {
-        if (sampleActive) return;
+        if (sampleActive || AllHudsScreen.isShown()) return;
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
         if (!cfg.durabilityHudEnabled) return;
 
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || client.options.hideGui) return;
 
-        List<ItemStack> items = new ArrayList<>();
-        if (cfg.durabilityHudShowArmor) {
-            EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-            for (EquipmentSlot slot : slots) {
-                ItemStack stack = client.player.getItemBySlot(slot);
-                if (stack != null && !stack.isEmpty()) items.add(stack);
-            }
-        }
-        if (cfg.durabilityHudShowMainHand) {
-            ItemStack stack = client.player.getMainHandItem();
-            if (stack != null && !stack.isEmpty()) items.add(stack);
-        }
-        if (cfg.durabilityHudShowOffHand) {
-            ItemStack stack = client.player.getOffhandItem();
-            if (stack != null && !stack.isEmpty()) items.add(stack);
-        }
-
+        List<ItemStack> items = shownItems(cfg);
         if (items.isEmpty()) {
             drawn = null;
             return;
@@ -67,6 +51,28 @@ public class DurabilityHudRenderer {
         boolean blink = cfg.durabilityHudLowAlert && System.currentTimeMillis() % 1000 < 500;
         if (blink) for (ItemStack stack : items) if (isLow(stack)) alert(stack, worn, cfg);
         drawn = draw(context, client.font, items, cfg, client.getWindow().getGuiScaledWidth(), client.getWindow().getGuiScaledHeight(), blink);
+    }
+
+    /** The items of the player that the HUD shows now. */
+    static List<ItemStack> shownItems(PvpTweaksConfig cfg) {
+        Minecraft client = Minecraft.getInstance();
+        List<ItemStack> items = new ArrayList<>();
+        if (cfg.durabilityHudShowArmor) {
+            EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+            for (EquipmentSlot slot : slots) {
+                ItemStack stack = client.player.getItemBySlot(slot);
+                if (stack != null && !stack.isEmpty()) items.add(stack);
+            }
+        }
+        if (cfg.durabilityHudShowMainHand) {
+            ItemStack stack = client.player.getMainHandItem();
+            if (stack != null && !stack.isEmpty()) items.add(stack);
+        }
+        if (cfg.durabilityHudShowOffHand) {
+            ItemStack stack = client.player.getOffhandItem();
+            if (stack != null && !stack.isEmpty()) items.add(stack);
+        }
+        return items;
     }
 
     private static void alert(ItemStack stack, Map<Worn, Integer> worn, PvpTweaksConfig cfg) {

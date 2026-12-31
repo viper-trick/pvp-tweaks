@@ -12,7 +12,7 @@ public class CpsHudRenderer {
         if (!cfg.cpsEnabled) return;
 
         if (client.options.hideGui) return;
-        if (client.screen instanceof CpsAdjusterScreen) return; // it draws its own preview
+        if (client.screen instanceof CpsAdjusterScreen || AllHudsScreen.isShown()) return; // it draws its own preview
 
         String text;
         if (cfg.cpsShowLabel) {
@@ -26,21 +26,10 @@ public class CpsHudRenderer {
         int x = (int) (width * (cfg.cpsX / 100.0f));
         int y = (int) (height * (cfg.cpsY / 100.0f));
 
-        var matrices = context.pose();
-        matrices.pushMatrix();
-        matrices.scale(cfg.cpsScale, cfg.cpsScale);
-        
-        float scaledX = x / cfg.cpsScale;
-        float scaledY = y / cfg.cpsScale;
-
         int color = cfg.cpsRainbow ? getRainbowColor() : cfg.cpsColor;
-
-        if (cfg.cpsShadow) {
-            context.drawString(client.font, text, (int)scaledX, (int)scaledY, color);
-        } else {
-            context.drawString(client.font, text, (int)scaledX, (int)scaledY, color, false);
-        }
-        matrices.popMatrix();
+        HudScale.push(context, x, y, cfg.cpsScale);
+        context.drawString(client.font, text, 0, 0, color, cfg.cpsShadow);
+        HudScale.pop(context);
     }
 
     public static int getRainbowColor() {

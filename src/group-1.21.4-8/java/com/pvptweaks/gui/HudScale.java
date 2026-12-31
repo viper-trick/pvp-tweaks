@@ -15,4 +15,13 @@ final class HudScale {
     static void pop(GuiGraphics g) {
         g.pose().popPose();
     }
+
+    /** Draws over what is already there, items too. */
+    static void over(GuiGraphics g, Runnable draw) {
+        // Items are drawn in front of everything at the usual depth
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 400);
+        draw.run();
+        g.pose().popPose();
+    }
 }

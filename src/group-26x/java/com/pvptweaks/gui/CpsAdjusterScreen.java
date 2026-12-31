@@ -5,7 +5,6 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import org.joml.Matrix3x2fStack;
 
 public class CpsAdjusterScreen extends Screen {
     private final Screen parent;
@@ -46,14 +45,12 @@ public class CpsAdjusterScreen extends Screen {
         int renderX = (int) (width * (config.cpsX / 100.0f));
         int renderY = (int) (height * (config.cpsY / 100.0f));
         String text = config.cpsShowLabel ? "L: 0  R: 0" : "0 | 0";
-        var matrices = context.pose();
-        matrices.pushMatrix();
-        matrices.scale((float)config.cpsScale, (float)config.cpsScale);
         int color = config.cpsRainbow ? CpsHudRenderer.getRainbowColor() : config.cpsColor;
-        context.text(font, text, (int)(renderX / config.cpsScale), (int)(renderY / config.cpsScale), color);
         int w = font.width(text);
-        RenderUtils.drawOutline(context, (int)(renderX / config.cpsScale) - 2, (int)(renderY / config.cpsScale) - 2, w + 4, 12, 1, dragging ? UiStyle.highlight() : 0x80FFFFFF);
-        matrices.popMatrix();
+        HudScale.push(context, renderX, renderY, config.cpsScale);
+        context.text(font, text, 0, 0, color, config.cpsShadow);
+        RenderUtils.drawOutline(context, -2, -2, w + 4, 12, 1, dragging ? UiStyle.highlight() : 0x80FFFFFF);
+        HudScale.pop(context);
         super.extractRenderState(context, mouseX, mouseY, delta);
     }
 

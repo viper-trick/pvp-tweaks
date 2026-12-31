@@ -1,3 +1,14 @@
+## 1.9.12
+
+### Added
+- **All HUDs**, at the top of the HUD tab: see every HUD on your screen at once, the ones that are off in gray. Drag to move, scroll to resize, double-click to turn on or off, and right-click for the settings and to reset the place. Undo takes back the last change. Turn All Off clears the screen, and the same button brings back the HUDs you had on. HUDs of addons are there too
+- **Addons can be turned off completely.** Every addon has an ON/OFF switch, in the Addons tab and on its page. While it is off, its HUDs are gone, its settings do nothing, and it stops running. Your settings are kept for when you turn it on again
+- For addon makers: `isEnabled`, `setEnabled`, `defaultEnabled` and `onEnabledChange` in `AddonContext`, and `PvpTweaksApi.isAddonEnabled`. Guide: `docs/ADDONS.md`
+
+### Fixed
+- Fight Summary is a bit wider, so the hits no longer touch their label
+- An enlarged CPS counter could be drawn up to 2 pixels away from where you put it
+
 ## 1.9.11
 
 ### Added

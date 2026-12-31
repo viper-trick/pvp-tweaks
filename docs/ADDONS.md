@@ -3,13 +3,14 @@
 An addon is a normal Fabric mod that plugs into PvP Tweaks. You describe your settings and HUD elements; PvP Tweaks does the rest:
 
 - your own page in the **Addons** tab, drawn in the UI style the player chose
+- a switch that turns your whole addon on or off
 - a reset button for every setting, and tooltips
 - HUD elements the player can turn on or off, drag, and resize
 - saving, profiles, export/import, "Reset to Vanilla" and "Reset to Saved Profile"
 
 The API is in `com.pvptweaks.api`. It is part of PvP Tweaks itself, so players install only PvP Tweaks and your addon. It needs PvP Tweaks 1.9.8 or newer.
 
-**Contents:** [Quick start](#quick-start) · [Settings](#settings) · [HUD elements](#hud-elements) · [Information and events](#information-and-events) · [Your own screen](#your-own-screen) · [One jar for every version](#one-jar-for-every-minecraft-version) · [Errors](#errors) · [Checklist](#before-you-publish)
+**Contents:** [Quick start](#quick-start) · [Settings](#settings) · [HUD elements](#hud-elements) · [On and off](#turning-the-whole-addon-on-and-off) · [Information and events](#information-and-events) · [Your own screen](#your-own-screen) · [One jar for every version](#one-jar-for-every-minecraft-version) · [Errors](#errors) · [Checklist](#before-you-publish)
 
 ## Quick start
 
@@ -127,6 +128,43 @@ private void drawTimer(HudCanvas canvas, boolean preview) {
 
 `HudCanvas` has `text`, `centeredText`, `textWidth`, `lineHeight`, `fill`, `outline`, `item("minecraft:totem_of_undying", x, y)`, `width`, `height`, `screenWidth`, `screenHeight` and `accentColor`. A color without an alpha byte (`0xFF5555`) is drawn opaque.
 
+## Turning the whole addon on and off
+
+Every addon gets an ON/OFF switch, in the Addons tab and at the top of its page. You don't need a "master" toggle of your own. While the addon is off, PvP Tweaks:
+
+- hides its HUD elements, also in All HUDs and in the Move screen
+- pauses the `onTick` and `onProfileLoaded` listeners you added in `register`
+- makes every setting return its vanilla value: `false` for a toggle, the default for the rest, or what you gave to `vanillaValue`. What the player chose is kept and comes back with the addon
+
+**Whatever PvP Tweaks does not run for you, you have to check yourself:** mixins, Fabric events, key bindings, packets. This part needs PvP Tweaks 1.9.12 (`API_VERSION` 2):
+
+```java
+private static AddonContext self;
+
+@Override
+public void register(AddonContext addon) {
+    self = addon;
+    addon.defaultEnabled(false);             // optional: the player has to turn it on first
+    addon.onEnabledChange(on -> tracked.clear()); // undo and forget what is still in effect
+}
+
+/** For mixins and events. */
+public static boolean isOn() {
+    return self != null && self.isEnabled();
+}
+```
+
+| `AddonContext` | |
+|---|---|
+| `isEnabled()` | the addon is on. Cheap enough for every frame |
+| `setEnabled(on)` | turns it on or off, like the switch |
+| `defaultEnabled(on)` | how it starts. On if you don't say |
+| `onEnabledChange(listener)` | runs after it was turned on or off, whatever did it. Not at startup |
+
+If your addon had its own toggle with the key `enabled`, remove the toggle and give `defaultEnabled` the default it had. The switch then takes over what the player chose there.
+
+"Reset to Vanilla" never turns an addon on, and turns off one that starts off.
+
 ## Information and events
 
 | `PvpTweaksApi` | |
@@ -139,6 +177,7 @@ private void drawTimer(HudCanvas canvas, boolean preview) {
 | `onTick(listener)` | runs 20 times a second |
 | `onProfileLoaded(listener)` | runs after a profile is loaded, with its name |
 | `isAddonLoaded(modId)` | another addon is installed and working |
+| `isAddonEnabled(modId)` | the same, and the player has it turned on |
 | `modVersion()`, `API_VERSION` | what is installed |
 
 Call all of these on the client thread. For anything about the game itself (entities, items, chat), use Minecraft and Fabric API as in any other mod.
@@ -176,6 +215,7 @@ The full error is in the log, on a line starting with `[PVP Tweaks]`. The usual 
 
 - [ ] HUD elements look right in the Move / Resize screen, not only in game
 - [ ] Your page works in all three UI styles (Modern, MC like, Colorful)
+- [ ] Nothing of your addon is left when it is turned off
 - [ ] Settings survive a restart and loading a profile
 - [ ] `depends` ends with `-`
 - [ ] Your license fits: PvP Tweaks is [GPL v3](../LICENSE.md), so use a GPL-compatible one

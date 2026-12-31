@@ -36,7 +36,7 @@ public final class AddonHud {
     public static void render(GuiGraphics graphics) {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || hudHidden(client)) return;
-        if (screen(client) instanceof AddonHudScreen) return; // it draws its own preview
+        if (screen(client) instanceof AddonHudScreen || com.pvptweaks.gui.AllHudsScreen.isShown()) return; // it draws its own preview
         int sw = client.getWindow().getGuiScaledWidth();
         int sh = client.getWindow().getGuiScaledHeight();
         for (HudElementImpl element : AddonManager.drawnElements()) {

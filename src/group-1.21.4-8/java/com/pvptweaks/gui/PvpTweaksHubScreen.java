@@ -230,6 +230,9 @@ public class PvpTweaksHubScreen extends Screen {
             this.contentHeight = Math.max(leftColEndVisuals, y) + (int)contentScroll;
         } else if (activeCategory.name.equals("HUD")) {
             y += 10;
+            addTooltipped(x, y, bw, 20, "\u2630 All HUDs...",
+                "See every HUD on the screen: move, resize, turn on or off", () -> minecraft.setScreen(
+                    new AllHudsScreen(this))); y += spacing;
             addTooltipped(x, y, bw, 20, "\u26a1 CPS...",
                 "Open CPS HUD settings", () -> minecraft.setScreen(new CpsScreen(this))); y += spacing;
             addTooltipped(x, y, bw, 20, "\u2328 Keystrokes...",
@@ -313,7 +316,10 @@ public class PvpTweaksHubScreen extends Screen {
                         font.plainSubstrByWidth(addon.error(), width - 10), () -> {});
                 } else {
                     String about = addon.descriptionText().isBlank() ? "Settings of " + addon.name() : addon.descriptionText();
-                    addTooltipped(x, y, bw, 20, addon.name() + "...", font.plainSubstrByWidth(about, width - 10),
+                    addTooltipped(x + bw - 40, y, 40, 20, addon.isEnabled() ? "\u00a7aON" : "\u00a7cOFF",
+                        addon.isEnabled() ? "Turns off everything in " + addon.name() : addon.name() + " is off: nothing in it runs",
+                        () -> { addon.setEnabled(!addon.isEnabled()); rebuildWidgets(); });
+                    addTooltipped(x, y, bw - 44, 20, addon.name() + "...", font.plainSubstrByWidth(about, width - 10),
                         () -> minecraft.setScreen(new com.pvptweaks.addon.AddonSettingsScreen(this, addon)));
                 }
                 y += spacing;

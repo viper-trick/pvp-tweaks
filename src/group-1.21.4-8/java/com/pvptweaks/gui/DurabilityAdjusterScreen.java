@@ -65,7 +65,7 @@ public class DurabilityAdjusterScreen extends Screen {
         }));
     }
 
-    private static List<ItemStack> createSampleItems() {
+    static List<ItemStack> createSampleItems() {
         List<ItemStack> list = new ArrayList<>();
         ItemStack helmet = new ItemStack(Items.NETHERITE_HELMET);
         helmet.setDamageValue((int)(helmet.getMaxDamage() * 0.25));

@@ -15,4 +15,10 @@ final class HudScale {
     static void pop(GuiGraphicsExtractor g) {
         g.pose().popMatrix();
     }
+
+    /** Draws over what is already there, items too. */
+    static void over(GuiGraphicsExtractor g, Runnable draw) {
+        g.nextStratum();
+        draw.run();
+    }
 }

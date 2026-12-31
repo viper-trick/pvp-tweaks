@@ -114,6 +114,11 @@ public final class HudElementImpl implements HudElement {
 
     @Override
     public boolean isEnabled() {
+        return owner.isEnabled() && isSwitchedOn();
+    }
+
+    /** Its own switch, also while the whole addon is off. For the settings page. */
+    public boolean isSwitchedOn() {
         String raw = AddonManager.raw(owner.modId, id("on"));
         return raw == null ? defaultEnabled : raw.equals("true");
     }

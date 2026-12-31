@@ -9,7 +9,7 @@ public final class AddonSliderWidget extends CustomSliderWidget {
     private final SettingImpl.Slider setting;
 
     public AddonSliderWidget(int x, int y, int width, SettingImpl.Slider setting, Runnable afterChange) {
-        super(x, y, width, 20, setting.label(), setting.getInt(), setting.min(), setting.max(), true, v -> {
+        super(x, y, width, 20, setting.label(), setting.stored(), setting.min(), setting.max(), true, v -> {
             setting.setWithoutSaving((int) Math.round(v));
             afterChange.run();
         });

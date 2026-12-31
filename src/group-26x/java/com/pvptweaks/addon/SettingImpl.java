@@ -60,11 +60,21 @@ public abstract class SettingImpl<T> implements Setting<T> {
     }
 
     public boolean isDefault() {
-        return get().equals(defaultValue);
+        return stored().equals(defaultValue);
     }
 
     @Override
     public T get() {
+        return owner.isEnabled() ? stored() : offValue();
+    }
+
+    /** What the addon sees while it is turned off, so that nothing of it stays in effect. */
+    T offValue() {
+        return vanillaValue == null ? defaultValue : vanillaValue;
+    }
+
+    /** What the player chose, also while the addon is off. For the settings page. */
+    public T stored() {
         String raw = AddonManager.raw(owner.modId, key);
         if (raw == null) return defaultValue;
         try {
@@ -155,6 +165,7 @@ public abstract class SettingImpl<T> implements Setting<T> {
         }
 
         @Override String write(Boolean value) { return value.toString(); }
+        @Override Boolean offValue() { return vanillaValue != null && vanillaValue; }
     }
 
     public static final class Color extends SettingImpl<Integer> {
@@ -229,7 +240,7 @@ public abstract class SettingImpl<T> implements Setting<T> {
 
         /** The option after the current one, wrapping around. */
         public String next() {
-            return options.get((index() + 1) % options.size());
+            return options.get((options.indexOf(stored()) + 1) % options.size());
         }
 
         @Override public ChoiceSetting tooltip(String text) { super.tooltip(text); return this; }

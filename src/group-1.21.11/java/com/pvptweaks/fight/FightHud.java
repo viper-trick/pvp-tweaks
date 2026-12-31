@@ -106,7 +106,7 @@ public final class FightHud {
 
         page.section("Fight Summary");
         page.hud("fight_summary", "Fight Summary", FightHud::renderSummary)
-            .size(130, 62)
+            .size(154, 62)
             .defaultPosition(HudAnchor.TOP_CENTER, 0, 70)
             .defaultEnabled(false)
             .tooltip("Your fight with a player: how long it was, hits, best combo and totems you used")

@@ -43,7 +43,7 @@ public class AddonSettingsScreen extends Screen {
     }
 
     private int contentHeight() {
-        int h = 0;
+        int h = addon.isSwitchable() ? ROW + 6 : 0;
         for (AddonEntry.Row row : addon.rows()) h += row instanceof AddonEntry.Section ? SECTION : ROW;
         return h;
     }
@@ -58,23 +58,41 @@ public class AddonSettingsScreen extends Screen {
 
         int x = width / 2 - COLUMN / 2;
         int y = TOP - (int) scroll;
+        if (addon.isSwitchable()) {
+            if (y >= TOP - 2 && y + 20 <= bottom()) {
+                tip(button(x, y, COLUMN, addon.name() + ": " + (addon.isEnabled() ? "\u00a7aON" : "\u00a7cOFF"), () -> addon.setEnabled(!addon.isEnabled())),
+                    addon.isEnabled() ? "Turns off everything in this addon" : "Everything in this addon is off");
+            }
+            y += ROW + 6;
+        }
         for (AddonEntry.Row row : addon.rows()) {
             if (row instanceof AddonEntry.Section section) {
                 if (y + 10 >= TOP && y + 14 <= bottom()) labels.add(new Label(section.title(), y + 8));
                 y += SECTION;
                 continue;
             }
-            if (y >= TOP - 2 && y + 20 <= bottom()) addRow(row, x, y);
+            if (y >= TOP - 2 && y + 20 <= bottom()) {
+                int first = children().size();
+                addRow(row, x, y);
+                if (!addon.isEnabled()) children().subList(first, children().size()).forEach(AddonSettingsScreen::gray);
+            }
             y += ROW;
         }
 
         int by = height - 28;
         tip(addRenderableWidget(new ModernButtonWidget(x, by, COLUMN / 2 - 4, 20, Component.literal("Reset all"), () -> {
-            AddonManager.resetAddon(addon.modId());
+            AddonManager.resetAddon(addon);
             AddonManager.checkChanges();
             rebuildWidgets();
         })), "Every setting of " + addon.name() + " back to its default");
         addRenderableWidget(new ModernButtonWidget(x + COLUMN / 2 + 4, by, COLUMN / 2 - 4, 20, Component.literal("Done"), this::onClose));
+    }
+
+    /** A row of an addon that is off: still readable, but it does nothing. */
+    private static void gray(Object child) {
+        if (!(child instanceof AbstractWidget widget)) return;
+        widget.active = false;
+        widget.setMessage(Component.literal(widget.getMessage().getString().replaceAll("\u00a7.", "")).withColor(0x888888));
     }
 
     private void addRow(AddonEntry.Row row, int x, int y) {
@@ -93,16 +111,16 @@ public class AddonSettingsScreen extends Screen {
         ModernButtonWidget[] reset = new ModernButtonWidget[1];
         AbstractWidget widget;
         if (setting instanceof SettingImpl.Toggle t) {
-            widget = button(x, y, w, t.label() + ": " + (t.get() ? "\u00a7aON" : "\u00a7cOFF"), () -> t.setWithoutSaving(!t.get()));
+            widget = button(x, y, w, t.label() + ": " + (t.stored() ? "\u00a7aON" : "\u00a7cOFF"), () -> t.setWithoutSaving(!t.stored()));
         } else if (setting instanceof SettingImpl.Choice c) {
-            widget = button(x, y, w, c.label() + ": \u00a7e" + c.get(), () -> c.setWithoutSaving(c.next()));
+            widget = button(x, y, w, c.label() + ": \u00a7e" + c.stored(), () -> c.setWithoutSaving(c.next()));
         } else if (setting instanceof SettingImpl.Slider s) {
             widget = addRenderableWidget(new AddonSliderWidget(x, y, w, s, () -> {
                 if (reset[0] != null) reset[0].active = !s.isDefault();
             }));
         } else if (setting instanceof SettingImpl.Color c) {
             widget = button(x, y, w, c.label(), () -> minecraft.setScreenAndShow(
-                new ColorPickerScreen(this, c.get(), c::setWithoutSaving)));
+                new ColorPickerScreen(this, c.stored(), c::setWithoutSaving)));
             swatches.add(new Swatch(x + w - 22, y + 5, c));
         } else {
             return;
@@ -121,8 +139,8 @@ public class AddonSettingsScreen extends Screen {
 
     private void addHud(HudElementImpl element, int x, int y) {
         int w = COLUMN - 24 - 64;
-        tip(button(x, y, w, element.label() + ": " + (element.isEnabled() ? "\u00a7aON" : "\u00a7cOFF"),
-            () -> element.setEnabledWithoutSaving(!element.isEnabled())), element.tooltipText());
+        tip(button(x, y, w, element.label() + ": " + (element.isSwitchedOn() ? "\u00a7aON" : "\u00a7cOFF"),
+            () -> element.setEnabledWithoutSaving(!element.isSwitchedOn())), element.tooltipText());
         tip(button(x + w + 4, y, 60, "Move...", () -> minecraft.setScreenAndShow(new AddonHudScreen(this, addon))),
             "Drag the HUD elements of " + addon.name() + " to move them, scroll to resize. Or double-click one on the screen");
         ModernButtonWidget reset = button(x + COLUMN - 20, y, 20, "\u21ba", element::resetPlacement);
@@ -179,11 +197,11 @@ public class AddonSettingsScreen extends Screen {
         String about = addon.descriptionText().isBlank() ? "Version " + addon.version() : addon.descriptionText();
         ctx.centeredText(font, Component.literal(font.plainSubstrByWidth(about, width - 40)), width / 2, 26, UiPalette.TEXT_SECONDARY);
         for (Label label : labels) {
-            ctx.text(font, Component.literal("\u00a7l" + label.text()), width / 2 - COLUMN / 2, label.y(), UiStyle.highlight());
+            ctx.text(font, Component.literal("\u00a7l" + label.text()), width / 2 - COLUMN / 2, label.y(), addon.isEnabled() ? UiStyle.highlight() : 0xFF888888);
         }
         super.extractRenderState(ctx);
         for (Swatch swatch : swatches) {
-            int color = swatch.setting().get();
+            int color = swatch.setting().stored();
             ctx.fill(swatch.x() - 1, swatch.y() - 1, swatch.x() + 17, swatch.y() + 11, 0xFF000000);
             ctx.fill(swatch.x(), swatch.y(), swatch.x() + 16, swatch.y() + 10, color | 0xFF000000);
             if (swatch.setting().icon != null) ctx.item(swatch.setting().icon.get(), swatch.x() - 22, swatch.y() - 3);
