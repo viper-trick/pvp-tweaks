@@ -1,4 +1,4 @@
-## 1.9.12
+## 2.0.0
 
 ### Added
 - **All HUDs**, at the top of the HUD tab: see every HUD on your screen at once, the ones that are off in gray. Drag to move, scroll to resize, double-click to turn on or off, and right-click for the settings and to reset the place. Undo takes back the last change. Turn All Off clears the screen, and the same button brings back the HUDs you had on. HUDs of addons are there too

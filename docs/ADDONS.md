@@ -136,7 +136,7 @@ Every addon gets an ON/OFF switch, in the Addons tab and at the top of its page.
 - pauses the `onTick` and `onProfileLoaded` listeners you added in `register`
 - makes every setting return its vanilla value: `false` for a toggle, the default for the rest, or what you gave to `vanillaValue`. What the player chose is kept and comes back with the addon
 
-**Whatever PvP Tweaks does not run for you, you have to check yourself:** mixins, Fabric events, key bindings, packets. This part needs PvP Tweaks 1.9.12 (`API_VERSION` 2):
+**Whatever PvP Tweaks does not run for you, you have to check yourself:** mixins, Fabric events, key bindings, packets. This part needs PvP Tweaks 2.0.0 (`API_VERSION` 2):
 
 ```java
 private static AddonContext self;
@@ -177,7 +177,7 @@ If your addon had its own toggle with the key `enabled`, remove the toggle and g
 | `onTick(listener)` | runs 20 times a second |
 | `onProfileLoaded(listener)` | runs after a profile is loaded, with its name |
 | `isAddonLoaded(modId)` | another addon is installed and working |
-| `isAddonEnabled(modId)` | the same, and the player has it turned on. Needs PvP Tweaks 1.9.12 |
+| `isAddonEnabled(modId)` | the same, and the player has it turned on. Needs PvP Tweaks 2.0.0 |
 | `modVersion()`, `API_VERSION` | what is installed |
 
 Call all of these on the client thread. For anything about the game itself (entities, items, chat), use Minecraft and Fabric API as in any other mod.
