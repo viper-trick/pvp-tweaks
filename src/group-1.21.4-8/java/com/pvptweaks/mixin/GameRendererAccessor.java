@@ -7,5 +7,6 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(GameRenderer.class)
 public interface GameRendererAccessor {
-    @Accessor("screenEffectRenderer") ScreenEffectRenderer pvptweaks$getScreenEffects();
+    @Accessor("screenEffectRenderer")
+    ScreenEffectRenderer pvptweaks$getScreenEffects();
 }

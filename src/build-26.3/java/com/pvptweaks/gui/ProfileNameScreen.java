@@ -1,12 +1,12 @@
 package com.pvptweaks.gui;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.network.chat.Component;
-import net.minecraft.client.input.KeyEvent;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.function.Consumer;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.network.chat.Component;
 
 public class ProfileNameScreen extends Screen {
     private final Screen parent;
@@ -31,8 +31,10 @@ public class ProfileNameScreen extends Screen {
         addRenderableWidget(nameField);
         setInitialFocus(nameField);
 
-        addRenderableWidget(new ModernButtonWidget(midX - 102, this.height / 2 + 16, 100, 20, Component.literal("Save"), () -> confirm()));
-        addRenderableWidget(new ModernButtonWidget(midX + 2, this.height / 2 + 16, 100, 20, Component.literal("Cancel"), () -> minecraft.setScreenAndShow(parent)));
+        addRenderableWidget(new ModernButtonWidget(midX - 102, this.height / 2 + 16, 100, 20, Component.literal("Save"),
+                () -> confirm()));
+        addRenderableWidget(new ModernButtonWidget(midX + 2, this.height / 2 + 16, 100, 20, Component.literal("Cancel"),
+                () -> minecraft.setScreenAndShow(parent)));
     }
 
     private void confirm() {
@@ -43,8 +45,14 @@ public class ProfileNameScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent input) {
-        if (input.key() == InputConstants.KEY_RETURN) { confirm(); return true; }
-        if (input.key() == InputConstants.KEY_ESCAPE) { minecraft.setScreenAndShow(parent); return true; }
+        if (input.key() == InputConstants.KEY_RETURN) {
+            confirm();
+            return true;
+        }
+        if (input.key() == InputConstants.KEY_ESCAPE) {
+            minecraft.setScreenAndShow(parent);
+            return true;
+        }
         return super.keyPressed(input);
     }
 
@@ -52,7 +60,8 @@ public class ProfileNameScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor ctx, int mx, int my, float delta) {
         RenderUtils.drawGradientRect(ctx, 0, 0, width, height, UiPalette.GRADIENT_START, UiPalette.GRADIENT_END);
         RenderUtils.window(ctx, width / 2 - 120, height / 2 - 50, 240, 100);
-        ctx.centeredText(font, Component.literal("\u00a7lSAVE PROFILE"), this.width / 2, this.height / 2 - 40, UiStyle.highlight());
+        ctx.centeredText(font, Component.literal("§lSAVE PROFILE"), this.width / 2, this.height / 2 - 40,
+                UiStyle.highlight());
         super.extractRenderState(ctx, mx, my, delta);
     }
 }

@@ -1,10 +1,10 @@
 package com.pvptweaks.gui;
 
-import net.minecraft.util.Util;
-
+import com.pvptweaks.PvpTweaksMod;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import net.minecraft.util.Util;
 
 /** Opens folders and web pages the way the game does. Java's own Desktop class is switched off in Minecraft. */
 public final class Open {
@@ -15,7 +15,7 @@ public final class Open {
             Files.createDirectories(dir);
             Util.getPlatform().openPath(dir);
         } catch (Exception e) {
-            com.pvptweaks.PvpTweaksMod.LOGGER.warn("[PVP Tweaks] Could not open {}: {}", dir, e.toString());
+            PvpTweaksMod.LOGGER.warn("[PVP Tweaks] Could not open {}: {}", dir, e.toString());
         }
     }
 
@@ -23,7 +23,7 @@ public final class Open {
         try {
             Util.getPlatform().openUri(URI.create(url));
         } catch (Exception e) {
-            com.pvptweaks.PvpTweaksMod.LOGGER.warn("[PVP Tweaks] Could not open {}: {}", url, e.toString());
+            PvpTweaksMod.LOGGER.warn("[PVP Tweaks] Could not open {}: {}", url, e.toString());
         }
     }
 }

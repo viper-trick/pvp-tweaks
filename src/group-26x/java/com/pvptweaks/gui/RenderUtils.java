@@ -4,7 +4,8 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public class RenderUtils {
 
-    public static void drawRoundedRect(GuiGraphicsExtractor ctx, int x, int y, int width, int height, int radius, int color) {
+    public static void drawRoundedRect(GuiGraphicsExtractor ctx, int x, int y, int width, int height, int radius,
+            int color) {
         if (!UiStyle.isModern()) radius = 0;
         if (radius <= 0) {
             ctx.fill(x, y, x + width, y + height, color);
@@ -29,7 +30,8 @@ public class RenderUtils {
         }
     }
 
-    public static void drawRoundedFill(GuiGraphicsExtractor ctx, int x, int y, int totalWidth, int height, int radius, int fillWidth, int color) {
+    public static void drawRoundedFill(GuiGraphicsExtractor ctx, int x, int y, int totalWidth, int height, int radius,
+            int fillWidth, int color) {
         if (!UiStyle.isModern()) radius = 0;
         if (fillWidth <= 0 || height <= 0) return;
         fillWidth = Math.min(fillWidth, totalWidth);
@@ -59,7 +61,8 @@ public class RenderUtils {
         }
     }
 
-    public static void drawGradientRect(GuiGraphicsExtractor context, int x, int y, int width, int height, int startColor, int endColor) {
+    public static void drawGradientRect(GuiGraphicsExtractor context, int x, int y, int width, int height,
+            int startColor, int endColor) {
         boolean side = startColor == UiPalette.BACKGROUND; // the panels next to a preview
         if (side && UiStyle.isColorful()) {
             startColor = 0xE62A1C52;
@@ -81,10 +84,11 @@ public class RenderUtils {
         }
         context.fillGradient(x, y, x + width, y + height, startColor, endColor);
     }
-    
+
     /** The line around a whole screen. Minecraft's own screens have none. */
     public static void frame(GuiGraphicsExtractor ctx, int x, int y, int w, int h) {
-        if (!UiStyle.isMc()) drawOutline(ctx, x, y, w, h, 1, UiStyle.isColorful() ? fade(UiStyle.accent(), 0x80) : UiPalette.BORDER);
+        if (!UiStyle.isMc())
+            drawOutline(ctx, x, y, w, h, 1, UiStyle.isColorful() ? fade(UiStyle.accent(), 0x80) : UiPalette.BORDER);
     }
 
     /** The area behind a list. MC like: dark, between the two lines Minecraft draws around its lists. */
@@ -135,14 +139,16 @@ public class RenderUtils {
         return (argb & 0x00FFFFFF) | (alpha << 24);
     }
 
-    public static void drawOutline(GuiGraphicsExtractor context, int x, int y, int width, int height, int thickness, int color) {
+    public static void drawOutline(GuiGraphicsExtractor context, int x, int y, int width, int height, int thickness,
+            int color) {
         context.fill(x, y, x + width, y + thickness, color);
         context.fill(x, y + height - thickness, x + width, y + height, color);
         context.fill(x, y, x + thickness, y + height, color);
         context.fill(x + width - thickness, y, x + width, y + height, color);
     }
 
-    public static void drawRoundedOutline(GuiGraphicsExtractor ctx, int x, int y, int width, int height, int radius, int thickness, int color) {
+    public static void drawRoundedOutline(GuiGraphicsExtractor ctx, int x, int y, int width, int height, int radius,
+            int thickness, int color) {
         if (!UiStyle.isModern()) radius = 0;
         if (radius <= 0 || radius >= Math.min(width / 2, height / 2)) {
             drawOutline(ctx, x, y, width, height, thickness, color);

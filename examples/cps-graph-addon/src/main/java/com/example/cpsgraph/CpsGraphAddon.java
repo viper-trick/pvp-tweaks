@@ -39,24 +39,24 @@ public class CpsGraphAddon implements PvpTweaksAddon {
 
         addon.section("Graph");
         seconds = addon.slider("seconds", "History", 5, MAX_SECONDS, 20)
-            .format(v -> v + "s")
-            .tooltip("How many seconds the graph shows");
+                .format(v -> v + "s")
+                .tooltip("How many seconds the graph shows");
         style = addon.choice("style", "Style", "Bars", "Bars", "Line");
         showRight = addon.toggle("show_right", "Right clicks", true)
-            .tooltip("Also draw right clicks, in a second color");
+                .tooltip("Also draw right clicks, in a second color");
         leftColor = addon.color("left_color", "Left click color", 0xFF55AAFF);
         rightColor = addon.color("right_color", "Right click color", 0xFFFF7755)
-            .enabledWhen(() -> showRight.get());
+                .enabledWhen(() -> showRight.get());
 
         addon.section("Best CPS");
         showBest = addon.toggle("show_best", "Show best CPS", true);
         addon.button("Reset best CPS", "Forget the highest CPS of this session", () -> best = 0);
 
         addon.hud("graph", "CPS Graph", this::draw)
-            .size(this::width, () -> GRAPH_HEIGHT + 14)
-            .defaultPosition(HudAnchor.BOTTOM_LEFT, 4, -40)
-            .visibleWhen(PvpTweaksApi::isInWorld)
-            .tooltip("Clicks per second over the last seconds");
+                .size(this::width, () -> GRAPH_HEIGHT + 14)
+                .defaultPosition(HudAnchor.BOTTOM_LEFT, 4, -40)
+                .visibleWhen(PvpTweaksApi::isInWorld)
+                .tooltip("Clicks per second over the last seconds");
 
         PvpTweaksApi.onTick(this::tick);
     }
@@ -77,13 +77,11 @@ public class CpsGraphAddon implements PvpTweaksAddon {
 
     private String header(boolean preview) {
         int now = preview ? 9 : PvpTweaksApi.leftCps();
-        return "CPS " + now + (showBest.get() ? " \u00a77| best " + (preview ? 14 : best) : "");
+        return "CPS " + now + (showBest.get() ? " §7| best " + (preview ? 14 : best) : "");
     }
 
     /** Width of one second on the graph. */
-    private int slot() {
-        return showRight.get() ? 4 : 3;
-    }
+    private int slot() { return showRight.get() ? 4 : 3; }
 
     /** Value {@code age} seconds ago (0 = newest). In the Move / Resize screen it draws sample data. */
     private int sample(int[] values, int age, boolean preview, int seed) {

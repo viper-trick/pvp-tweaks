@@ -13,7 +13,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Screen.class)
 public class SliderScreenMixin {
     @Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At("HEAD"), cancellable = true)
-    private void pvptweaks$fadeMenu(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void pvptweaks$fadeMenu(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta,
+            CallbackInfo ci) {
         if (!SliderPreview.begin((Screen) (Object) this)) return;
         CustomSliderWidget slider = SliderPreview.end();
         if (slider != null) slider.extractRenderState(graphics, mouseX, mouseY, delta);
@@ -21,7 +22,8 @@ public class SliderScreenMixin {
     }
 
     @Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At("RETURN"))
-    private void pvptweaks$drawSlider(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void pvptweaks$drawSlider(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta,
+            CallbackInfo ci) {
         CustomSliderWidget slider = SliderPreview.end();
         if (slider == null) return;
         graphics.nextStratum();
@@ -29,7 +31,5 @@ public class SliderScreenMixin {
     }
 
     @Inject(method = "removed", at = @At("HEAD"))
-    private void pvptweaks$closed(CallbackInfo ci) {
-        SliderPreview.closed((Screen) (Object) this);
-    }
+    private void pvptweaks$closed(CallbackInfo ci) { SliderPreview.closed((Screen) (Object) this); }
 }

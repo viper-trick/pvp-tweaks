@@ -26,5 +26,4 @@ public class PlayerUseItemMixin {
             cir.setReturnValue(InteractionHand.OFF_HAND);
         }
     }
-
 }

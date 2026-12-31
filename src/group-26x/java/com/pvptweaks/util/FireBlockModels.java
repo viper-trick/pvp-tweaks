@@ -1,5 +1,7 @@
 package com.pvptweaks.util;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
@@ -8,14 +10,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import org.joml.Vector3f;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class FireBlockModels {
 
-    public static BlockStateModel emptyModel(Material.Baked particleMat) {
-        return new EmptyModel(particleMat);
-    }
+    public static BlockStateModel emptyModel(Material.Baked particleMat) { return new EmptyModel(particleMat); }
 
     public static BlockStateModel scaledModel(BlockStateModel delegate, float scale) {
         return new ScaledModel(delegate, scale);
@@ -23,6 +20,7 @@ public class FireBlockModels {
 
     private static class EmptyModel implements BlockStateModel {
         private final Material.Baked particleMat;
+
         EmptyModel(Material.Baked particleMat) { this.particleMat = particleMat; }
 
         @Override
@@ -38,7 +36,11 @@ public class FireBlockModels {
     private static class ScaledModel implements BlockStateModel {
         private final BlockStateModel delegate;
         private final float scale;
-        ScaledModel(BlockStateModel delegate, float scale) { this.delegate = delegate; this.scale = scale; }
+
+        ScaledModel(BlockStateModel delegate, float scale) {
+            this.delegate = delegate;
+            this.scale = scale;
+        }
 
         @Override
         public void collectParts(RandomSource random, List<BlockStateModelPart> parts) {
@@ -59,7 +61,11 @@ public class FireBlockModels {
     private static class ScaledPart implements BlockStateModelPart {
         private final BlockStateModelPart delegate;
         private final float scale;
-        ScaledPart(BlockStateModelPart delegate, float scale) { this.delegate = delegate; this.scale = scale; }
+
+        ScaledPart(BlockStateModelPart delegate, float scale) {
+            this.delegate = delegate;
+            this.scale = scale;
+        }
 
         @Override
         public List<BakedQuad> getQuads(Direction direction) {
@@ -76,8 +82,7 @@ public class FireBlockModels {
                         quad.packedUV2(),
                         quad.packedUV3(),
                         quad.direction(),
-                        quad.materialInfo()
-                ));
+                        quad.materialInfo()));
             }
             return scaled;
         }

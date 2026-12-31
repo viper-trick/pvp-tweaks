@@ -1,6 +1,7 @@
 package com.pvptweaks.mixin;
 
 import com.pvptweaks.config.PvpTweaksConfig;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -14,7 +15,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Hud.class)
 public class HotbarLabelsMixin {
 
-    @Inject(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractHotbarAndDecorations(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", shift = At.Shift.AFTER), require = 0)
+    @Inject(method = "extractRenderState", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/Hud;extractHotbarAndDecorations(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
+            shift = At.Shift.AFTER), require = 0)
     private void pvptweaks$hotbarLabels(GuiGraphicsExtractor context, CallbackInfo ci) {
         Minecraft client = Minecraft.getInstance();
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
@@ -23,7 +26,7 @@ public class HotbarLabelsMixin {
         if (client.player == null || client.player.isSpectator()) return; // no hotbar to label
 
         int centerX = context.guiWidth() / 2;
-        // Shifted inside the hotbar slot box to avoid XP bar overlap
+        // Inside the slot, so it does not cover the XP bar
         int slotY = context.guiHeight() - 21;
         Font font = client.font;
 
@@ -41,7 +44,7 @@ public class HotbarLabelsMixin {
         }
     }
 
-    private static String shortenKeyName(net.minecraft.client.KeyMapping key) {
+    private static String shortenKeyName(KeyMapping key) {
         if (key.isUnbound()) return "";
         // The id is the same in every game language
         String id = key.saveString();
@@ -68,28 +71,50 @@ public class HotbarLabelsMixin {
             };
         }
         switch (id) {
-            case "key.keyboard.left.shift": return "LS";
-            case "key.keyboard.right.shift": return "RS";
-            case "key.keyboard.left.control": return "LC";
-            case "key.keyboard.right.control": return "RC";
-            case "key.keyboard.left.alt": return "LA";
-            case "key.keyboard.right.alt": return "RA";
-            case "key.keyboard.caps.lock": return "CAPS";
-            case "key.keyboard.space": return "SPC";
-            case "key.keyboard.backspace": return "BS";
-            case "key.keyboard.delete": return "DEL";
-            case "key.keyboard.insert": return "INS";
-            case "key.keyboard.page.up": return "PU";
-            case "key.keyboard.page.down": return "PD";
-            case "key.keyboard.home": return "HM";
-            case "key.keyboard.end": return "END";
-            case "key.keyboard.escape": return "ESC";
-            case "key.keyboard.enter": return "ENT";
-            case "key.keyboard.tab": return "TAB";
-            case "key.keyboard.up": return "UP";
-            case "key.keyboard.down": return "DN";
-            case "key.keyboard.left": return "LF";
-            case "key.keyboard.right": return "RT";
+            case "key.keyboard.left.shift":
+                return "LS";
+            case "key.keyboard.right.shift":
+                return "RS";
+            case "key.keyboard.left.control":
+                return "LC";
+            case "key.keyboard.right.control":
+                return "RC";
+            case "key.keyboard.left.alt":
+                return "LA";
+            case "key.keyboard.right.alt":
+                return "RA";
+            case "key.keyboard.caps.lock":
+                return "CAPS";
+            case "key.keyboard.space":
+                return "SPC";
+            case "key.keyboard.backspace":
+                return "BS";
+            case "key.keyboard.delete":
+                return "DEL";
+            case "key.keyboard.insert":
+                return "INS";
+            case "key.keyboard.page.up":
+                return "PU";
+            case "key.keyboard.page.down":
+                return "PD";
+            case "key.keyboard.home":
+                return "HM";
+            case "key.keyboard.end":
+                return "END";
+            case "key.keyboard.escape":
+                return "ESC";
+            case "key.keyboard.enter":
+                return "ENT";
+            case "key.keyboard.tab":
+                return "TAB";
+            case "key.keyboard.up":
+                return "UP";
+            case "key.keyboard.down":
+                return "DN";
+            case "key.keyboard.left":
+                return "LF";
+            case "key.keyboard.right":
+                return "RT";
         }
         String name = key.getTranslatedKeyMessage().getString();
         return name.length() > 5 ? name.substring(0, 4) : name;

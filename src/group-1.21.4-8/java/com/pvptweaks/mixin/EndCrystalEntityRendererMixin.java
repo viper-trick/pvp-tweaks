@@ -1,5 +1,6 @@
 package com.pvptweaks.mixin;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.pvptweaks.config.PvpTweaksConfig;
 import net.minecraft.client.renderer.entity.EndCrystalRenderer;
@@ -7,7 +8,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import com.llamalad7.mixinextras.sugar.Local;
 
 /** "Crystal Entity Size" for 1.21.4-1.21.8 (1.21.9+ has its own version of this mixin). */
 @Mixin(EndCrystalRenderer.class)

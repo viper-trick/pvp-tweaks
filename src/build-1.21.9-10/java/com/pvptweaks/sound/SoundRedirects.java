@@ -11,15 +11,9 @@ public class SoundRedirects {
         REDIRECTS.put(original, replacement);
     }
 
-    public static ResourceLocation get(ResourceLocation original) {
-        return REDIRECTS.get(original);
-    }
+    public static ResourceLocation get(ResourceLocation original) { return REDIRECTS.get(original); }
 
-    public static void remove(ResourceLocation original) {
-        REDIRECTS.remove(original);
-    }
+    public static void remove(ResourceLocation original) { REDIRECTS.remove(original); }
 
-    public static void clear() {
-        REDIRECTS.clear();
-    }
+    public static void clear() { REDIRECTS.clear(); }
 }

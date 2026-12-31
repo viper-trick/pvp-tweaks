@@ -11,15 +11,23 @@ final class SliderHooks {
 
     static void showTotem(Minecraft mc, ItemStack totem) { mc.gameRenderer.displayItemActivation(totem); }
 
-    static void tickTotem(Minecraft mc) { ((GameRendererAccessor) mc.gameRenderer).pvptweaks$getScreenEffects().tick(); }
+    static void tickTotem(Minecraft mc) {
+        ((GameRendererAccessor) mc.gameRenderer).pvptweaks$getScreenEffects().tick();
+    }
 
-    static void hideTotem(Minecraft mc) { ((GameRendererAccessor) mc.gameRenderer).pvptweaks$getScreenEffects().resetItemActivation(); }
+    static void hideTotem(Minecraft mc) {
+        ((GameRendererAccessor) mc.gameRenderer).pvptweaks$getScreenEffects().resetItemActivation();
+    }
 
     /** The light only updates while the game is not paused. */
-    static void tickLight(Minecraft mc) { ((GameRendererAccessor) mc.gameRenderer).pvptweaks$getLightmapExtractor().tick(); }
+    static void tickLight(Minecraft mc) {
+        ((GameRendererAccessor) mc.gameRenderer).pvptweaks$getLightmapExtractor().tick();
+    }
 
     /** The model of the sample fire, and how much of its height is left. */
-    static String fireModel() { return "vanilla"; }
+    static String fireModel() {
+        return "vanilla";
+    }
 
     static float fireHeight() { return PvpTweaksConfig.get().getFireEntityScale(); }
 }

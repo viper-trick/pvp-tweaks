@@ -1,11 +1,11 @@
 package com.pvptweaks.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.pvptweaks.config.PvpTweaksConfig;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
-import com.mojang.blaze3d.platform.InputConstants;
 
 public class LungeScreen extends Screen {
     private final Screen parent;
@@ -23,18 +23,19 @@ public class LungeScreen extends Screen {
         int y = 45;
 
         addRenderableWidget(new ModernButtonWidget(x, y, 180, 20,
-            Component.literal("Lunge Counter: " + (cfg.lungeCounterEnabled ? "ON" : "OFF")), () -> {
-            cfg.lungeCounterEnabled = !cfg.lungeCounterEnabled;
-            refresh();
-        })); y += 26;
+                Component.literal("Lunge Counter: " + (cfg.lungeCounterEnabled ? "ON" : "OFF")), () -> {
+                    cfg.lungeCounterEnabled = !cfg.lungeCounterEnabled;
+                    refresh();
+                }));
+        y += 26;
 
         addRenderableWidget(new ModernButtonWidget(x, y, 180, 20,
-            Component.literal("\u26ef Move / Resize"), () -> {
-            minecraft.setScreenAndShow(new LungeAdjusterScreen(this));
-        }));
+                Component.literal("⛯ Move / Resize"), () -> {
+                    minecraft.setScreenAndShow(new LungeAdjusterScreen(this));
+                }));
 
         addRenderableWidget(new ModernButtonWidget(x, height - 35, 60, 20,
-            Component.literal("Done"), this::onClose));
+                Component.literal("Done"), this::onClose));
     }
 
     private void refresh() {
@@ -43,8 +44,7 @@ public class LungeScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor context) {
-    }
+    public void extractBackground(GuiGraphicsExtractor context) {}
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor ctx) {
@@ -53,7 +53,7 @@ public class LungeScreen extends Screen {
         float delta = ctx.partialTicks();
         RenderUtils.drawGradientRect(ctx, width - PANEL_W, 0, PANEL_W, height, UiPalette.BACKGROUND, 0xCC050505);
         RenderUtils.drawOutline(ctx, width - PANEL_W - 1, 0, 1, height, 1, UiPalette.BORDER);
-        ctx.text(font, Component.literal("\u00a7lLUNGE COUNTER"), width - PANEL_W + 20, 15, UiStyle.highlight());
+        ctx.text(font, Component.literal("§lLUNGE COUNTER"), width - PANEL_W + 20, 15, UiStyle.highlight());
         super.extractRenderState(ctx);
     }
 
@@ -72,5 +72,6 @@ public class LungeScreen extends Screen {
         minecraft.setScreenAndShow(parent);
     }
 
-    @Override public boolean isPauseScreen() { return false; }
+    @Override
+    public boolean isPauseScreen() { return false; }
 }

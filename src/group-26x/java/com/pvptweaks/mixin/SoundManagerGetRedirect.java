@@ -1,5 +1,7 @@
 package com.pvptweaks.mixin;
 
+import com.pvptweaks.sound.SoundRedirects;
+import java.util.Map;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.resources.Identifier;
@@ -10,8 +12,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.Map;
-
 @Mixin(SoundManager.class)
 public class SoundManagerGetRedirect {
 
@@ -19,7 +19,7 @@ public class SoundManagerGetRedirect {
 
     @Inject(method = "getSoundEvent", at = @At("HEAD"), cancellable = true)
     private void pvptweaks$redirectGet(Identifier id, CallbackInfoReturnable<WeighedSoundEvents> cir) {
-        Identifier target = com.pvptweaks.sound.SoundRedirects.get(id);
+        Identifier target = SoundRedirects.get(id);
         if (target == null) return;
         WeighedSoundEvents replacement = this.registry.get(target);
         if (replacement != null) {

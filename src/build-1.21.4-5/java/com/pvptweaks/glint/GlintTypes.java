@@ -20,7 +20,8 @@ public final class GlintTypes {
     public static RenderType get(RenderType vanilla, int kind) {
         RenderType[] copies = COPIES.computeIfAbsent(vanilla, type -> new RenderType[3]);
         if (copies[kind] == null) {
-            RenderStateShard texture = new RenderStateShard.TextureStateShard(MaceGlint.texture(kind), TriState.DEFAULT, false);
+            RenderStateShard texture = new RenderStateShard.TextureStateShard(MaceGlint.texture(kind), TriState.DEFAULT,
+                    false);
             copies[kind] = (RenderType) ((GlintCopy) vanilla).pvptweaks$copyWith(texture::setupRenderState);
         }
         return copies[kind];

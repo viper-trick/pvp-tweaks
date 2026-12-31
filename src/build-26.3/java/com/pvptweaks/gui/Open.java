@@ -1,7 +1,7 @@
 package com.pvptweaks.gui;
 
 import com.mojang.blaze3d.Blaze3D;
-
+import com.pvptweaks.PvpTweaksMod;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -15,7 +15,7 @@ public final class Open {
             Files.createDirectories(dir);
             Blaze3D.openPath(dir);
         } catch (Exception e) {
-            com.pvptweaks.PvpTweaksMod.LOGGER.warn("[PVP Tweaks] Could not open {}: {}", dir, e.toString());
+            PvpTweaksMod.LOGGER.warn("[PVP Tweaks] Could not open {}: {}", dir, e.toString());
         }
     }
 
@@ -23,7 +23,7 @@ public final class Open {
         try {
             Blaze3D.openUri(URI.create(url));
         } catch (Exception e) {
-            com.pvptweaks.PvpTweaksMod.LOGGER.warn("[PVP Tweaks] Could not open {}: {}", url, e.toString());
+            PvpTweaksMod.LOGGER.warn("[PVP Tweaks] Could not open {}: {}", url, e.toString());
         }
     }
 }

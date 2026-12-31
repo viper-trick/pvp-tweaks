@@ -29,7 +29,5 @@ public class SliderScreenMixin {
     }
 
     @Inject(method = "removed", at = @At("HEAD"))
-    private void pvptweaks$closed(CallbackInfo ci) {
-        SliderPreview.closed((Screen) (Object) this);
-    }
+    private void pvptweaks$closed(CallbackInfo ci) { SliderPreview.closed((Screen) (Object) this); }
 }

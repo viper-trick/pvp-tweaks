@@ -31,7 +31,6 @@
     "minecraft":    "${minecraft_version_range}"
   },
   "suggests": {
-    "cloth-config": "*",
     "modmenu":      "*"
   }
 }

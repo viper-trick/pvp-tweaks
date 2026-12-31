@@ -12,9 +12,7 @@ final class HudScale {
         g.pose().scale(scale, scale, 1.0f);
     }
 
-    static void pop(GuiGraphics g) {
-        g.pose().popPose();
-    }
+    static void pop(GuiGraphics g) { g.pose().popPose(); }
 
     /** Draws over what is already there, items too. */
     static void over(GuiGraphics g, Runnable draw) {

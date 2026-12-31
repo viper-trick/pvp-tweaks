@@ -1,7 +1,7 @@
 package com.pvptweaks.glint;
 
-import java.io.IOException;
 import com.mojang.blaze3d.platform.NativeImage;
+import java.io.IOException;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.SimpleTexture;
 import net.minecraft.client.renderer.texture.TextureContents;
@@ -26,7 +26,8 @@ final class GlintTextures extends SimpleTexture {
         TextureContents contents = super.loadContents(resources);
         NativeImage image = contents.image();
         for (int y = 0; y < image.getHeight(); y++) {
-            for (int x = 0; x < image.getWidth(); x++) image.setPixel(x, y, MaceGlint.recolor(image.getPixel(x, y), color));
+            for (int x = 0; x < image.getWidth(); x++)
+                image.setPixel(x, y, MaceGlint.recolor(image.getPixel(x, y), color));
         }
         return contents;
     }

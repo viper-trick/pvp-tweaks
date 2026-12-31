@@ -3,6 +3,9 @@ package com.pvptweaks.gui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -17,10 +20,10 @@ public class ModernButtonWidget extends AbstractWidget {
         this.onPress = onPress;
     }
 
-    private net.minecraft.client.gui.components.Button vanilla;
+    private Button vanilla;
 
-    private net.minecraft.client.gui.components.Button newVanilla() {
-        return net.minecraft.client.gui.components.Button.builder(this.getMessage(), b -> {})
+    private Button newVanilla() {
+        return Button.builder(this.getMessage(), b -> {})
                 .bounds(this.getX(), this.getY(), this.width, this.height).build();
     }
 
@@ -33,12 +36,12 @@ public class ModernButtonWidget extends AbstractWidget {
 
     /** Sidebar entry of the hub for the two non modern styles. */
     static void drawCategory(GuiGraphics context, String name, String glyph, int x, int y, int w, int h,
-                             boolean selected, int mouseX, int mouseY, float delta) {
+            boolean selected, int mouseX, int mouseY, float delta) {
         var font = Minecraft.getInstance().font;
         boolean hovered = mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
         int color = UiStyle.categoryColor(name);
         if (UiStyle.isMc()) {
-            var vanilla = net.minecraft.client.gui.components.Button.builder(Component.empty(), b -> {})
+            var vanilla = Button.builder(Component.empty(), b -> {})
                     .bounds(x, y, w, h).build();
             vanilla.setFocused(selected);
             vanilla.render(context, mouseX, mouseY, delta);
@@ -63,7 +66,8 @@ public class ModernButtonWidget extends AbstractWidget {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-        if (this.visible && click.x() >= this.getX() && click.x() <= this.getX() + this.width && click.y() >= this.getY() && click.y() <= this.getY() + this.height) {
+        if (this.visible && click.x() >= this.getX() && click.x() <= this.getX() + this.width
+                && click.y() >= this.getY() && click.y() <= this.getY() + this.height) {
             this.playDownSound(Minecraft.getInstance().getSoundManager());
             if (this.active) {
                 if (onPress != null) onPress.run();
@@ -77,7 +81,7 @@ public class ModernButtonWidget extends AbstractWidget {
 
     /** Enter and Space press the button that was reached with Tab. */
     @Override
-    public boolean keyPressed(net.minecraft.client.input.KeyEvent input) {
+    public boolean keyPressed(KeyEvent input) {
         if (!this.active || !this.visible || !input.isSelection()) return false;
         this.playDownSound(Minecraft.getInstance().getSoundManager());
         if (onPress != null) onPress.run();
@@ -100,7 +104,7 @@ public class ModernButtonWidget extends AbstractWidget {
     public void renderWidget(GuiGraphics context, int mouseX, int mouseY, float delta) {
         if (!this.visible) return;
         Component label = this.getMessage();
-        if (!label.getString().equals("\u21ba")) {
+        if (!label.getString().equals("↺")) {
             drawSkin(context, mouseX, mouseY, delta);
             return;
         }
@@ -109,8 +113,9 @@ public class ModernButtonWidget extends AbstractWidget {
         drawSkin(context, mouseX, mouseY, delta);
         this.setMessage(label);
         boolean lit = this.active && (this.isHovered() || this.isFocused());
-        int color = !this.active ? 0xFF6A6A7A : !lit ? UiStyle.text()
-                : UiStyle.isColorful() ? 0xFFFFFFFF : UiStyle.isModern() ? UiStyle.modernAccent() : 0xFFFFFF55;
+        int color = !this.active ? 0xFF6A6A7A
+                : !lit ? UiStyle.text()
+                        : UiStyle.isColorful() ? 0xFFFFFFFF : UiStyle.isModern() ? UiStyle.modernAccent() : 0xFFFFFF55;
         int left = this.getX() + (this.width - 9) / 2;
         int top = this.getY() + (this.height - 9) / 2;
         for (int pass = 1; pass >= 0; pass--) {
@@ -145,8 +150,10 @@ public class ModernButtonWidget extends AbstractWidget {
         }
 
         if (!this.active) {
-            RenderUtils.drawRoundedRect(context, this.getX(), this.getY(), this.width, this.height, this.width <= 22 ? 4 : 8, 0x30000000);
-            RenderUtils.drawRoundedOutline(context, this.getX(), this.getY(), this.width, this.height, this.width <= 22 ? 4 : 8, 1, 0x20FFFFFF);
+            RenderUtils.drawRoundedRect(context, this.getX(), this.getY(), this.width, this.height,
+                    this.width <= 22 ? 4 : 8, 0x30000000);
+            RenderUtils.drawRoundedOutline(context, this.getX(), this.getY(), this.width, this.height,
+                    this.width <= 22 ? 4 : 8, 1, 0x20FFFFFF);
             UiFit.text(context, this, 0xFF888888);
             return;
         }
@@ -154,18 +161,20 @@ public class ModernButtonWidget extends AbstractWidget {
         boolean hovered = this.isHoveredOrFocused() || this.isHovered();
         hoverProgress = Mth.lerp(delta * 0.2f, hoverProgress, hovered ? 1.0f : 0.0f);
 
-        int bgColor = RenderUtils.lerpColor(UiPalette.BUTTON_IDLE, (UiStyle.modernAccent() & 0x00FFFFFF) | 0x40000000, hoverProgress);
-        int borderColor = RenderUtils.lerpColor(UiStyle.options.borders ? UiPalette.BORDER : 0x00FFFFFF, UiStyle.modernAccent(), hoverProgress);
+        int bgColor = RenderUtils.lerpColor(UiPalette.BUTTON_IDLE, (UiStyle.modernAccent() & 0x00FFFFFF) | 0x40000000,
+                hoverProgress);
+        int borderColor = RenderUtils.lerpColor(UiStyle.options.borders ? UiPalette.BORDER : 0x00FFFFFF,
+                UiStyle.modernAccent(), hoverProgress);
 
-        RenderUtils.drawRoundedRect(context, this.getX(), this.getY(), this.width, this.height, this.width <= 22 ? 4 : 8, bgColor);
-        RenderUtils.drawRoundedOutline(context, this.getX(), this.getY(), this.width, this.height, this.width <= 22 ? 4 : 8, 1, borderColor);
+        RenderUtils.drawRoundedRect(context, this.getX(), this.getY(), this.width, this.height,
+                this.width <= 22 ? 4 : 8, bgColor);
+        RenderUtils.drawRoundedOutline(context, this.getX(), this.getY(), this.width, this.height,
+                this.width <= 22 ? 4 : 8, 1, borderColor);
 
         int textColor = hovered ? UiStyle.modernAccent() : UiStyle.text();
         UiFit.text(context, this, textColor);
     }
 
     @Override
-    protected void updateWidgetNarration(net.minecraft.client.gui.narration.NarrationElementOutput builder) {
-        this.defaultButtonNarrationText(builder);
-    }
+    protected void updateWidgetNarration(NarrationElementOutput builder) { this.defaultButtonNarrationText(builder); }
 }

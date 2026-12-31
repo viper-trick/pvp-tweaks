@@ -16,10 +16,14 @@ final class SliderHooks {
     static void hideTotem(Minecraft mc) { if (mc.player != null) mc.player.resetItemActivation(); }
 
     /** The light only updates while the game is not paused. */
-    static void tickLight(Minecraft mc) { ((GameRendererAccessor) mc.gameRenderer).pvptweaks$getLightmapExtractor().tick(); }
+    static void tickLight(Minecraft mc) {
+        ((GameRendererAccessor) mc.gameRenderer).pvptweaks$getLightmapExtractor().tick();
+    }
 
     /** The model of the sample fire, and how much of its height is left. */
-    static String fireModel() { return "vanilla"; }
+    static String fireModel() {
+        return "vanilla";
+    }
 
     static float fireHeight() { return PvpTweaksConfig.get().getFireEntityScale(); }
 }

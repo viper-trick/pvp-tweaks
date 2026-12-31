@@ -16,6 +16,7 @@ public class ExplosionPacketMixin {
     private void pvptweaks$trackExplosionSource(ClientboundExplodePacket packet, CallbackInfo ci) {
         // Runs twice: first on the network thread, where the level must not be read
         Minecraft mc = Minecraft.getInstance();
-        if (mc.isSameThread() && mc.level != null) ExplosionSource.record(mc.level, packet.center(), packet.explosionParticle());
+        if (mc.isSameThread() && mc.level != null)
+            ExplosionSource.record(mc.level, packet.center(), packet.explosionParticle());
     }
 }

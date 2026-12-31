@@ -31,9 +31,7 @@ public final class FoodTracker {
         return estimate;
     }
 
-    public static void lunged(LocalPlayer player, int lungeLevel) {
-        estimate = get(player).afterLunge(lungeLevel);
-    }
+    public static void lunged(LocalPlayer player, int lungeLevel) { estimate = get(player).afterLunge(lungeLevel); }
 
     private static void reset(LocalPlayer player) {
         FoodData data = player.getFoodData();

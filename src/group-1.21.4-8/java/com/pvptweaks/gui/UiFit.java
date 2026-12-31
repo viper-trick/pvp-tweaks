@@ -13,7 +13,8 @@ final class UiFit {
 
     /** The widget's own text in its middle, smaller if it is too long for it. */
     static void text(GuiGraphics g, AbstractWidget w, int color) {
-        centered(g, w.getMessage(), w.getX() + w.getWidth() / 2.0f, w.getY() + (w.getHeight() - 8) / 2, w.getWidth() - 4, color);
+        centered(g, w.getMessage(), w.getX() + w.getWidth() / 2.0f, w.getY() + (w.getHeight() - 8) / 2,
+                w.getWidth() - 4, color);
     }
 
     /** One centered line, smaller if it is wider than the room it has. */
@@ -30,7 +31,10 @@ final class UiFit {
         HudScale.pop(g);
     }
 
-    /** Pulls the widgets of a finished page towards its middle until none is cut off. Returns how much narrower it got, 1 if everything fits. */
+    /**
+     * Pulls the widgets of a finished page towards its middle until none is cut off. Returns how much narrower it got,
+     * 1 if everything fits.
+     */
     static float narrow(Screen screen) {
         float middle = screen.width / 2.0f, factor = 1;
         for (var child : screen.children()) {
@@ -41,7 +45,8 @@ final class UiFit {
         if (factor >= 1) return 1;
         for (var child : screen.children()) {
             if (!(child instanceof AbstractWidget w) || w instanceof AbstractSelectionList<?>) continue;
-            int left = Math.round(middle + (w.getX() - middle) * factor), right = Math.round(middle + (w.getX() + w.getWidth() - middle) * factor);
+            int left = Math.round(middle + (w.getX() - middle) * factor),
+                    right = Math.round(middle + (w.getX() + w.getWidth() - middle) * factor);
             w.setX(left);
             w.setWidth(right - left);
         }

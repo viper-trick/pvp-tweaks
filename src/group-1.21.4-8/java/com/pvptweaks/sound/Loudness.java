@@ -19,7 +19,8 @@ public final class Loudness {
 
         String path = id.getPath();
         if (path.contains("wind_burst")) return cfg.getWindChargeMultiplier();
-        if (path.contains("explode") || path.contains("explosion")) return explosion(cfg, sound.getX(), sound.getY(), sound.getZ());
+        if (path.contains("explode") || path.contains("explosion"))
+            return explosion(cfg, sound.getX(), sound.getY(), sound.getZ());
         if (path.contains("totem")) return cfg.getTotemPopMultiplier();
         if (path.contains("hurt") || path.contains("damage")) return cfg.getHitMultiplier();
         if (path.contains("shield") && path.contains("break")) return cfg.soundShieldBreak.volumePct / 100f;
@@ -33,12 +34,12 @@ public final class Loudness {
         ExplosionTracker.OtherType type = ExplosionTracker.getOtherType(x, y, z);
         if (type == null) return cfg.getExplosionMultiplier();
         return switch (type) {
-            case TNT         -> cfg.getTntExplosionMultiplier();
-            case CREEPER     -> cfg.getCreeperExplosionMultiplier();
-            case BED         -> cfg.getBedExplosionMultiplier();
-            case GHAST       -> cfg.getGhastExplosionMultiplier();
+            case TNT -> cfg.getTntExplosionMultiplier();
+            case CREEPER -> cfg.getCreeperExplosionMultiplier();
+            case BED -> cfg.getBedExplosionMultiplier();
+            case GHAST -> cfg.getGhastExplosionMultiplier();
             case WIND_CHARGE -> cfg.getWindChargeMultiplier();
-            default          -> cfg.getExplosionMultiplier();
+            default -> cfg.getExplosionMultiplier();
         };
     }
 }

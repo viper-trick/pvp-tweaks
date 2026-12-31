@@ -1,23 +1,35 @@
 package com.pvptweaks;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import com.pvptweaks.addon.AddonHud;
+import com.pvptweaks.addon.AddonManager;
 import com.pvptweaks.config.PvpTweaksConfig;
+import com.pvptweaks.gui.CpsHudRenderer;
 import com.pvptweaks.gui.DurabilityHudRenderer;
+import com.pvptweaks.gui.HudDoubleClick;
+import com.pvptweaks.gui.LungeHudRenderer;
+import com.pvptweaks.gui.PvpTweaksHubScreen;
+import com.pvptweaks.gui.SliderPreview;
+import com.pvptweaks.mixin.OptionInstanceAccessor;
+import com.pvptweaks.zoom.ZoomManager;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.minecraft.client.Minecraft;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
-import net.minecraft.client.KeyMapping;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
-import com.mojang.blaze3d.platform.InputConstants;
 import org.lwjgl.glfw.GLFW;
 
 @Environment(EnvType.CLIENT)
 public class PvpTweaksClient implements ClientModInitializer {
 
     private static double savedGamma = -1.0;
-    
+
     public static KeyMapping openMenuKeyBinding;
     public static KeyMapping zoomKeyBinding;
 
@@ -29,33 +41,28 @@ public class PvpTweaksClient implements ClientModInitializer {
                 "key.pvptweaks.open_menu",
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_UNKNOWN,
-                KeyMapping.Category.MISC
-        ));
+                KeyMapping.Category.MISC));
 
         zoomKeyBinding = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.pvptweaks.zoom",
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_C,
-                KeyMapping.Category.MISC
-        ));
+                KeyMapping.Category.MISC));
 
         HudElementRegistry.addLast(
-            Identifier.fromNamespaceAndPath("pvptweaks", "cps_hud"),
-            com.pvptweaks.gui.CpsHudRenderer::extractRenderState
-        );
+                Identifier.fromNamespaceAndPath("pvptweaks", "cps_hud"),
+                CpsHudRenderer::extractRenderState);
 
         HudElementRegistry.addLast(
-            Identifier.fromNamespaceAndPath("pvptweaks", "durability_hud"),
-            DurabilityHudRenderer::extractRenderState
-        );
+                Identifier.fromNamespaceAndPath("pvptweaks", "durability_hud"),
+                DurabilityHudRenderer::extractRenderState);
 
         HudElementRegistry.addLast(
-            Identifier.fromNamespaceAndPath("pvptweaks", "lunge_counter"),
-            com.pvptweaks.gui.LungeHudRenderer::extractRenderState
-        );
+                Identifier.fromNamespaceAndPath("pvptweaks", "lunge_counter"),
+                LungeHudRenderer::extractRenderState);
 
         // options.txt must not keep the boosted gamma, the game would reject it on next start
-        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
             if (savedGamma >= 0.0) {
                 client.options.gamma().set(savedGamma);
                 savedGamma = -1.0;
@@ -64,47 +71,36 @@ public class PvpTweaksClient implements ClientModInitializer {
         });
 
         // Addons: see com.pvptweaks.api
-        com.pvptweaks.addon.AddonManager.init();
-        com.pvptweaks.addon.AddonHud.register();
-        com.pvptweaks.gui.HudDoubleClick.register();
+        AddonManager.init();
+        AddonHud.register();
+        HudDoubleClick.register();
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.level == null) return;
-            
-            while (openMenuKeyBinding.consumeClick()) {
-                if (client.screen == null) {
-                    if (PvpTweaksConfig.get().useLegacyMenu) {
-                        if (!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("cloth-config")) {
-                            client.setScreen(new com.pvptweaks.gui.ClothConfigRequiredScreen(null));
-                        } else {
-                            client.setScreen(com.pvptweaks.integration.ClothConfigScreenHelper.buildScreen(null));
-                        }
-                    } else {
-                        client.setScreen(new com.pvptweaks.gui.PvpTweaksHubScreen(null));
-                    }
-                }
-            }
-
-            com.pvptweaks.zoom.ZoomManager.updateToggleState();
-
-            PvpTweaksConfig cfg = PvpTweaksConfig.get();
-
-            // ── Fullbright ────────────────────────────────────────────────────
-            boolean gammaUtilsMode = "gammautils".equals(cfg.fullbrightManagementMode)
-                && net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("gammautils");
-            var gammaOpt = client.options.gamma();
-            if (!gammaUtilsMode) {
-                if (cfg.fullbright || com.pvptweaks.gui.SliderPreview.brightness()) {
-                    if (savedGamma < 0.0) savedGamma = gammaOpt.get();
-                    ((com.pvptweaks.mixin.OptionInstanceAccessor) (Object) gammaOpt).pvptweaks$setRawValue((double) cfg.fullbrightGamma);
-                } else if (savedGamma >= 0.0) {
-                    gammaOpt.set(savedGamma);
-                    savedGamma = -1.0;
-                }
-            } else if (savedGamma >= 0.0) {
-                gammaOpt.set(savedGamma);
-                savedGamma = -1.0;
-            }
+            openMenu(client);
+            ZoomManager.updateToggleState();
+            updateBrightness(client);
         });
+    }
+
+    private static void openMenu(Minecraft client) {
+        while (openMenuKeyBinding.consumeClick()) {
+            if (client.screen == null) client.setScreen(new PvpTweaksHubScreen(null));
+        }
+    }
+
+    /** Fullbright: a gamma that the game's own slider does not allow, or the player's own when it is off. */
+    private static void updateBrightness(Minecraft client) {
+        PvpTweaksConfig cfg = PvpTweaksConfig.get();
+        boolean gammaUtilsMode = "gammautils".equals(cfg.fullbrightManagementMode)
+                && FabricLoader.getInstance().isModLoaded("gammautils");
+        var gammaOpt = client.options.gamma();
+        if (!gammaUtilsMode && (cfg.fullbright || SliderPreview.brightness())) {
+            if (savedGamma < 0.0) savedGamma = gammaOpt.get();
+            ((OptionInstanceAccessor) (Object) gammaOpt).pvptweaks$setRawValue((double) cfg.fullbrightGamma);
+        } else if (savedGamma >= 0.0) {
+            gammaOpt.set(savedGamma);
+            savedGamma = -1.0;
+        }
     }
 }

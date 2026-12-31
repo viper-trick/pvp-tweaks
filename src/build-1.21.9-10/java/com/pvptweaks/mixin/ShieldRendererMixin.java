@@ -1,5 +1,8 @@
 package com.pvptweaks.mixin;
 
+import com.llamalad7.mixinextras.sugar.Local;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import com.pvptweaks.config.PvpTweaksConfig;
 import com.pvptweaks.util.ShieldSampleStack;
 import net.minecraft.client.renderer.ItemInHandRenderer;
@@ -10,8 +13,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.blaze3d.vertex.PoseStack;
 
 @Mixin(ItemInHandRenderer.class)
 public class ShieldRendererMixin {
@@ -33,7 +34,6 @@ public class ShieldRendererMixin {
             CallbackInfo ci,
             @Local(argsOnly = true) PoseStack matrices,
             @Local(argsOnly = true) ItemStack item) {
-
         if (matrices == null || item == null || item.isEmpty()) return;
         if (item.getItem() != Items.SHIELD) return;
 
@@ -46,13 +46,13 @@ public class ShieldRendererMixin {
             matrices.translate(ox, oy, oz);
         }
         if (cfg.shieldRotX != 0) {
-            matrices.mulPose(com.mojang.math.Axis.XP.rotationDegrees(cfg.shieldRotX));
+            matrices.mulPose(Axis.XP.rotationDegrees(cfg.shieldRotX));
         }
         if (cfg.shieldRotY != 0) {
-            matrices.mulPose(com.mojang.math.Axis.YP.rotationDegrees(cfg.shieldRotY));
+            matrices.mulPose(Axis.YP.rotationDegrees(cfg.shieldRotY));
         }
         if (cfg.shieldRotZ != 0) {
-            matrices.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(cfg.shieldRotZ));
+            matrices.mulPose(Axis.ZP.rotationDegrees(cfg.shieldRotZ));
         }
     }
 }

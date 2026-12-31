@@ -21,13 +21,15 @@ public final class HudDoubleClick {
 
     public static void register() {
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-            if (watched(screen)) ScreenMouseEvents.allowMouseClick(screen).register((s, x, y, button) -> click(s, x, y, button));
+            if (watched(screen))
+                ScreenMouseEvents.allowMouseClick(screen).register((s, x, y, button) -> click(s, x, y, button));
         });
     }
 
     private static boolean watched(Screen screen) {
-        return screen instanceof ChatScreen || screen instanceof PvpTweaksHubScreen || screen instanceof AddonSettingsScreen
-            || screen instanceof DurabilityScreen || screen instanceof CpsScreen;
+        return screen instanceof ChatScreen || screen instanceof PvpTweaksHubScreen
+                || screen instanceof AddonSettingsScreen
+                || screen instanceof DurabilityScreen || screen instanceof CpsScreen;
     }
 
     /** False when the click was the second one on a HUD, and the screen should not see it. */
@@ -58,7 +60,8 @@ public final class HudDoubleClick {
         Screen addon = AddonHudScreen.at(parent, x, y, screen.width, screen.height);
         if (addon != null) return addon;
         DurabilityHudRenderer.Area items = DurabilityHudRenderer.drawn;
-        if (cfg.durabilityHudEnabled && items != null && inside(x, y, items.left(), items.top(), items.right(), items.bottom())) {
+        if (cfg.durabilityHudEnabled && items != null
+                && inside(x, y, items.left(), items.top(), items.right(), items.bottom())) {
             return new DurabilityAdjusterScreen(parent);
         }
         if (cfg.cpsEnabled) {

@@ -2,8 +2,9 @@ package com.pvptweaks.gui;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.pvptweaks.PvpTweaksClient;
-import com.pvptweaks.PvpTweaksMod;
 import com.pvptweaks.config.PvpTweaksConfig;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -24,10 +25,9 @@ public class ZoomScreen extends Screen {
         int cx = width / 2;
         int y = Math.max(height / 2 - 90, 44); // below the header text
 
-        boolean zoomifyInstalled = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("zoomify");
+        boolean zoomifyInstalled = FabricLoader.getInstance().isModLoaded("zoomify");
         boolean zoomifyMode = "zoomify".equals(cfg.zoomManagementMode) && zoomifyInstalled;
 
-        // ── Mode toggle ──────────────────────────────────────────────────
         String modeLabel;
         if (!zoomifyInstalled) {
             modeLabel = "Zoom Manager: pvp tweaks (default)";
@@ -38,7 +38,7 @@ public class ZoomScreen extends Screen {
         addRenderableWidget(new ModernButtonWidget(cx - 100, y, 200, 20, Component.literal(modeLabel), () -> {
             if (zoomifyInstalled) {
                 cfg.zoomManagementMode = zoomifyMode ? "pvp-tweaks" : "zoomify";
-                // When switching TO pvp-tweaks mode, ensure zoom is enabled
+                // Back to our own zoom: turn it on
                 if ("pvp-tweaks".equals(cfg.zoomManagementMode)) {
                     cfg.zoomEnabled = true;
                 }
@@ -48,41 +48,39 @@ public class ZoomScreen extends Screen {
         }));
         y += 28;
 
-        // ── Zoomify not installed indicator ──────────────────────────────
         if (!zoomifyInstalled) {
             ModernButtonWidget btn = new ModernButtonWidget(cx - 100, y, 200, 20,
-                    Component.literal("\u00a78Zoomify (Zoom) (not installed)"), () -> {});
+                    Component.literal("§8Zoomify (Zoom) (not installed)"), () -> {});
             btn.active = false;
             addRenderableWidget(btn);
             y += 28;
         }
 
-        // ── ZOOMIFY MODE: show Zoomify controls only ─────────────────────
+        // Zoomify does the zoom, so only its settings are shown
         if (zoomifyMode) {
             addRenderableWidget(new ModernButtonWidget(cx - 100, y, 200, 20,
-                    Component.literal("\u00a7bOpen Zoomify Settings..."), () -> openZoomifySettings()));
+                    Component.literal("§bOpen Zoomify Settings..."), () -> openZoomifySettings()));
             y += 28;
 
-            // pvp tweaks zoom is completely disabled - show a grayed button
+            // Our own zoom is off in this mode
             ModernButtonWidget disabledZoom = new ModernButtonWidget(cx - 100, y, 200, 20,
-                    Component.literal("\u00a78PvP Tweaks Zoom: DISABLED"), () -> {});
+                    Component.literal("§8PvP Tweaks Zoom: DISABLED"), () -> {});
             disabledZoom.active = false;
             addRenderableWidget(disabledZoom);
             y += 35;
-
         } else {
-            // ── PVP TWEAKS MODE: show full pvp-tweaks zoom controls ──────
+            // Our own zoom
             addRenderableWidget(new ModernButtonWidget(cx - 100, y, 200, 20,
                     Component.literal("Zoom Enabled: " + (cfg.zoomEnabled ? "ON" : "OFF")), () -> {
-                cfg.zoomEnabled = !cfg.zoomEnabled;
-                PvpTweaksConfig.save();
-                refresh();
-            }));
+                        cfg.zoomEnabled = !cfg.zoomEnabled;
+                        PvpTweaksConfig.save();
+                        refresh();
+                    }));
             y += 28;
 
             String keyName = PvpTweaksClient.zoomKeyBinding.getTranslatedKeyMessage().getString();
             Component btnText = listeningForKeybind
-                    ? Component.literal("> \u00a7e???\u00a7r <")
+                    ? Component.literal("> §e???§r <")
                     : Component.literal("Zoom Key: " + keyName);
             addRenderableWidget(new ModernButtonWidget(cx - 100, y, 200, 20, btnText, () -> {
                 listeningForKeybind = true;
@@ -92,33 +90,33 @@ public class ZoomScreen extends Screen {
 
             addRenderableWidget(new ModernButtonWidget(cx - 100, y, 200, 20,
                     Component.literal("Zoom Mode: " + (cfg.zoomToggle ? "TOGGLE" : "HOLD")), () -> {
-                cfg.zoomToggle = !cfg.zoomToggle;
-                PvpTweaksConfig.save();
-                refresh();
-            }));
+                        cfg.zoomToggle = !cfg.zoomToggle;
+                        PvpTweaksConfig.save();
+                        refresh();
+                    }));
             y += 28;
 
             addRenderableWidget(new ModernButtonWidget(cx - 100, y, 200, 20,
                     Component.literal("Smooth Camera: " + (cfg.zoomSmoothCamera ? "ON" : "OFF")), () -> {
-                cfg.zoomSmoothCamera = !cfg.zoomSmoothCamera;
-                PvpTweaksConfig.save();
-                refresh();
-            }));
+                        cfg.zoomSmoothCamera = !cfg.zoomSmoothCamera;
+                        PvpTweaksConfig.save();
+                        refresh();
+                    }));
             y += 35;
 
-            // If Zoomify is also installed in pvp-tweaks mode, offer its settings
+            // Zoomify's settings stay within reach
             if (zoomifyInstalled) {
                 addRenderableWidget(new ModernButtonWidget(cx - 100, y, 200, 20,
-                        Component.literal("\u00a77Open Zoomify Settings..."), () -> openZoomifySettings()));
+                        Component.literal("§7Open Zoomify Settings..."), () -> openZoomifySettings()));
                 y += 28;
             }
         }
 
-        // ── Back button ──────────────────────────────────────────────────
         addRenderableWidget(new ModernButtonWidget(cx - 100, y, 200, 20, Component.literal("Back"), this::onClose));
     }
+
     private void openZoomifySettings() {
-        // Close the GUI and send /zoomify chat command to open Zoomify's settings
+        // Zoomify opens its settings with a chat command
         minecraft.setScreen(null);
         if (minecraft.player != null) {
             minecraft.player.connection.sendCommand("zoomify");
@@ -144,7 +142,7 @@ public class ZoomScreen extends Screen {
             } else {
                 PvpTweaksClient.zoomKeyBinding.setKey(InputConstants.getKey(keyCode, scanCode));
             }
-            net.minecraft.client.KeyMapping.resetMapping();
+            KeyMapping.resetMapping();
             minecraft.options.save();
             listeningForKeybind = false;
             refresh();
@@ -157,23 +155,23 @@ public class ZoomScreen extends Screen {
     public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
         super.render(context, mouseX, mouseY, delta);
 
-        boolean zoomifyInstalled = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("zoomify");
+        boolean zoomifyInstalled = FabricLoader.getInstance().isModLoaded("zoomify");
         boolean zoomifyMode = "zoomify".equals(PvpTweaksConfig.get().zoomManagementMode) && zoomifyInstalled;
 
         context.drawCenteredString(font,
-                Component.literal("\u00a7lZoom Settings"), width / 2, 8, UiStyle.highlight());
+                Component.literal("§lZoom Settings"), width / 2, 8, UiStyle.highlight());
 
         if (zoomifyMode) {
             context.drawCenteredString(font,
-                    Component.literal("\u00a77Zoomify is managing zoom. PvP Tweaks zoom is OFF."),
+                    Component.literal("§7Zoomify is managing zoom. PvP Tweaks zoom is OFF."),
                     width / 2, 20, 0xFFAAAAAA);
         } else {
             context.drawCenteredString(font,
-                    Component.literal("\u00a77Scroll wheel while zooming changes zoom level."),
+                    Component.literal("§7Scroll wheel while zooming changes zoom level."),
                     width / 2, 20, 0xFFAAAAAA);
             if (zoomifyInstalled) {
                 context.drawCenteredString(font,
-                        Component.literal("\u00a76Tip: Disable zoom in Zoomify settings to avoid FOV conflicts."),
+                        Component.literal("§6Tip: Disable zoom in Zoomify settings to avoid FOV conflicts."),
                         width / 2, 31, 0xFFAAAAAA);
             }
         }

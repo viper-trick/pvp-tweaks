@@ -3,6 +3,7 @@ package com.pvptweaks.gui;
 import com.pvptweaks.config.PvpTweaksConfig;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -17,12 +18,12 @@ public class ItemSearchScreen extends Screen {
     private EditBox searchField;
     private List<String> allItems;
     private List<String> filtered = new ArrayList<>();
-    
+
     /** One + button per row, so each keeps its own hover fade. */
     private final List<ModernButtonWidget> plus = new ArrayList<>();
     private int scrollOffset = 0;
     private double scrolled = 0; // touchpads send less than one step at a time
-    private static final int ROW_H  = 20;
+    private static final int ROW_H = 20;
     private static final int LIST_Y = 75;
 
     private final boolean forBackgrounds;
@@ -36,23 +37,24 @@ public class ItemSearchScreen extends Screen {
     @Override
     protected void init() {
         allItems = BuiltInRegistries.ITEM.stream()
-            .map(b -> BuiltInRegistries.ITEM.getKey(b).toString())
-            .sorted()
-            .collect(Collectors.toList());
+                .map(b -> BuiltInRegistries.ITEM.getKey(b).toString())
+                .sorted()
+                .collect(Collectors.toList());
         filtered = new ArrayList<>(allItems);
 
         searchField = new EditBox(font, width / 2 - 150, 45, 300, 16, Component.empty());
         searchField.setHint(Component.literal("Search items (e.g. netherite_sword)..."));
         searchField.setResponder(q -> {
-            String low = q.toLowerCase(java.util.Locale.ROOT);
+            String low = q.toLowerCase(Locale.ROOT);
             filtered = allItems.stream()
-                .filter(id -> id.contains(low))
-                .collect(Collectors.toList());
+                    .filter(id -> id.contains(low))
+                    .collect(Collectors.toList());
             scrollOffset = 0;
         });
         addRenderableWidget(searchField);
 
-        addRenderableWidget(new ModernButtonWidget(width / 2 - 50, height - 30, 100, 20, Component.literal("Done"), () -> minecraft.setScreen(originalParent)));
+        addRenderableWidget(new ModernButtonWidget(width / 2 - 50, height - 30, 100, 20, Component.literal("Done"),
+                () -> minecraft.setScreen(originalParent)));
     }
 
     @Override
@@ -68,8 +70,9 @@ public class ItemSearchScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         int maxRows = (height - LIST_Y - 52) / ROW_H;
-        if (mouseX >= width / 2 + 100 && mouseX <= width / 2 + 145 && mouseY >= LIST_Y && mouseY < LIST_Y + maxRows * ROW_H) {
-            int i = (int)((mouseY - LIST_Y) / ROW_H) + scrollOffset;
+        if (mouseX >= width / 2 + 100 && mouseX <= width / 2 + 145 && mouseY >= LIST_Y
+                && mouseY < LIST_Y + maxRows * ROW_H) {
+            int i = (int) ((mouseY - LIST_Y) / ROW_H) + scrollOffset;
             if (i >= 0 && i < filtered.size()) {
                 String id = filtered.get(i);
                 PvpTweaksConfig cfg = PvpTweaksConfig.get();
@@ -98,9 +101,12 @@ public class ItemSearchScreen extends Screen {
         super.renderBackground(ctx, mx, my, delta);
         RenderUtils.drawGradientRect(ctx, 0, 0, width, height, UiPalette.GRADIENT_START, UiPalette.GRADIENT_END);
         RenderUtils.frame(ctx, 20, 20, width - 40, height - 40);
-        
-        ctx.drawCenteredString(font, Component.literal("\u00a7lADD CUSTOM ITEM"), width / 2, 9, UiStyle.highlight());
-        ctx.drawCenteredString(font, Component.literal("Click the + button to add an item to " + (forBackgrounds ? "Item Backgrounds" : "Item Sizes")), width / 2, 30, UiPalette.TEXT_SECONDARY);
+
+        ctx.drawCenteredString(font, Component.literal("§lADD CUSTOM ITEM"), width / 2, 9, UiStyle.highlight());
+        ctx.drawCenteredString(font,
+                Component.literal(
+                        "Click the + button to add an item to " + (forBackgrounds ? "Item Backgrounds" : "Item Sizes")),
+                width / 2, 30, UiPalette.TEXT_SECONDARY);
 
         int maxRows = (height - LIST_Y - 52) / ROW_H;
         RenderUtils.list(ctx, width / 2 - 150, LIST_Y, 300, maxRows * ROW_H);
@@ -111,18 +117,20 @@ public class ItemSearchScreen extends Screen {
             if (idx >= filtered.size()) break;
             String id = filtered.get(idx);
             int y = LIST_Y + i * ROW_H;
-            
+
             boolean rowHovered = mx >= width / 2 - 150 && mx <= width / 2 + 150 && my >= y && my < y + ROW_H;
-            
+
             if (rowHovered) {
                 RenderUtils.drawRoundedRect(ctx, width / 2 - 150, y, 300, ROW_H, 2, 0x20FFFFFF);
             }
-            
-            boolean added = forBackgrounds ? cfg.customItemBackgrounds.containsKey(id) : cfg.customItemScales.containsKey(id);
-            ctx.drawString(font, Component.literal(id), width / 2 - 145, y + (ROW_H - 8) / 2, added ? UiStyle.highlight() : UiPalette.TEXT_PRIMARY);
-            
+
+            boolean added = forBackgrounds ? cfg.customItemBackgrounds.containsKey(id)
+                    : cfg.customItemScales.containsKey(id);
+            ctx.drawString(font, Component.literal(id), width / 2 - 145, y + (ROW_H - 8) / 2,
+                    added ? UiStyle.highlight() : UiPalette.TEXT_PRIMARY);
+
             if (added) {
-                ctx.drawString(font, Component.literal("\u2714"), width / 2 + 120, y + (ROW_H - 8) / 2, 0xFF55FF55);
+                ctx.drawString(font, Component.literal("✔"), width / 2 + 120, y + (ROW_H - 8) / 2, 0xFF55FF55);
             } else {
                 while (plus.size() <= i) plus.add(new ModernButtonWidget(0, 0, 22, 18, Component.literal("+"), null));
                 ModernButtonWidget button = plus.get(i);
@@ -131,7 +139,8 @@ public class ItemSearchScreen extends Screen {
             }
         }
 
-        ctx.drawString(font, Component.literal("\u00a78" + filtered.size() + " items found"), width / 2 - 150, height - 45, UiPalette.TEXT_SECONDARY);
+        ctx.drawString(font, Component.literal("§8" + filtered.size() + " items found"), width / 2 - 150, height - 45,
+                UiPalette.TEXT_SECONDARY);
     }
 
     @Override

@@ -15,9 +15,7 @@ public final class LungeMath {
     private LungeMath() {}
 
     public record Food(int level, float saturation) {
-        public boolean canLunge() {
-            return level >= MIN_FOOD;
-        }
+        public boolean canLunge() { return level >= MIN_FOOD; }
 
         public Food afterLunge(int lungeLevel) {
             int food = level;

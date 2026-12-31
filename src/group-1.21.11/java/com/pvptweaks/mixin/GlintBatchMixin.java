@@ -14,7 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Draws our glints whenever Minecraft draws its own. */
 @Mixin(MultiBufferSource.BufferSource.class)
 public abstract class GlintBatchMixin {
-    @Shadow public abstract void endBatch(RenderType type);
+    @Shadow
+    public abstract void endBatch(RenderType type);
 
     @Inject(method = "endBatch(Lnet/minecraft/client/renderer/rendertype/RenderType;)V", at = @At("TAIL"))
     private void pvptweaks$drawGlints(RenderType type, CallbackInfo ci) {

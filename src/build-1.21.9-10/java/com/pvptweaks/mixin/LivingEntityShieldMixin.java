@@ -2,6 +2,7 @@ package com.pvptweaks.mixin;
 
 import com.pvptweaks.config.PvpTweaksConfig;
 import com.pvptweaks.util.ShieldSampleStack;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -14,7 +15,7 @@ public class LivingEntityShieldMixin {
 
     /** Only the player on the screen gets the sample, not other players, mobs or the game's own server. */
     private boolean pvptweaks$isMe() {
-        return (Object) this == net.minecraft.client.Minecraft.getInstance().player;
+        return (Object) this == Minecraft.getInstance().player;
     }
 
     private boolean shouldFakeActive() {

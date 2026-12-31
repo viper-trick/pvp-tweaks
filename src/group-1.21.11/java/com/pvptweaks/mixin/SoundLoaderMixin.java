@@ -3,6 +3,13 @@ package com.pvptweaks.mixin;
 import com.mojang.blaze3d.audio.SoundBuffer;
 import com.pvptweaks.sound.CustomSoundManager;
 import com.pvptweaks.sound.WavAudioStream;
+import java.io.BufferedInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import net.minecraft.client.sounds.AudioStream;
 import net.minecraft.client.sounds.FiniteAudioStream;
 import net.minecraft.client.sounds.JOrbisAudioStream;
@@ -19,14 +26,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.io.BufferedInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.Map;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionException;
-
-/** The player's own sounds are WAV data behind an .ogg name, which the game cannot read by itself. Other sounds are left to the game. */
+/**
+ * The player's own sounds are WAV data behind an .ogg name, which the game cannot read by itself. Other sounds are left
+ * to the game.
+ */
 @Mixin(SoundBufferLibrary.class)
 public abstract class SoundLoaderMixin {
 
@@ -47,7 +50,8 @@ public abstract class SoundLoaderMixin {
     }
 
     @Inject(method = "getStream", at = @At("HEAD"), cancellable = true)
-    private void pvptweaks$streamCustom(Identifier id, boolean looping, CallbackInfoReturnable<CompletableFuture<AudioStream>> cir) {
+    private void pvptweaks$streamCustom(Identifier id, boolean looping,
+            CallbackInfoReturnable<CompletableFuture<AudioStream>> cir) {
         if (!pvptweaks$isCustom(id)) return;
         cir.setReturnValue(CompletableFuture.supplyAsync(() -> {
             try {
@@ -68,7 +72,7 @@ public abstract class SoundLoaderMixin {
     private static FiniteAudioStream pvptweaks$open(InputStream in) throws IOException {
         BufferedInputStream data = new BufferedInputStream(in);
         data.mark(16);
-        boolean wav = new String(data.readNBytes(4), java.nio.charset.StandardCharsets.ISO_8859_1).equals("RIFF");
+        boolean wav = new String(data.readNBytes(4), StandardCharsets.ISO_8859_1).equals("RIFF");
         data.reset();
         return wav ? new WavAudioStream(data) : new JOrbisAudioStream(data);
     }

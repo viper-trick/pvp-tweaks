@@ -22,7 +22,6 @@
     "ShieldRendererMixin",
     "LivingEntityShieldMixin",
     "PlayerUseItemMixin",
-    "TotemPopMixin",
     "FightMixin",
     "EndCrystalEntityRendererMixin",
     "ExplosionPacketMixin",

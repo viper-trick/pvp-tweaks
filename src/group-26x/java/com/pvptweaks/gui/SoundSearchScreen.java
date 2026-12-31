@@ -1,17 +1,18 @@
 package com.pvptweaks.gui;
 
 import com.pvptweaks.config.PvpTweaksConfig;
-import net.minecraft.client.input.MouseButtonEvent;
+import com.pvptweaks.config.SoundProfile;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.stream.Collectors;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Collectors;
 
 public class SoundSearchScreen extends Screen {
 
@@ -24,7 +25,7 @@ public class SoundSearchScreen extends Screen {
     private final List<ModernButtonWidget> plus = new ArrayList<>();
     private int scrollOffset = 0;
     private double scrolled = 0; // touchpads send less than one step at a time
-    private static final int ROW_H  = 20;
+    private static final int ROW_H = 20;
     private static final int LIST_Y = 75;
 
     public SoundSearchScreen(Screen parent) {
@@ -35,23 +36,24 @@ public class SoundSearchScreen extends Screen {
     @Override
     protected void init() {
         allSounds = BuiltInRegistries.SOUND_EVENT.keySet().stream()
-            .map(id -> id.toString())
-            .sorted()
-            .collect(Collectors.toList());
+                .map(id -> id.toString())
+                .sorted()
+                .collect(Collectors.toList());
         filtered = new ArrayList<>(allSounds);
 
         searchField = new EditBox(font, width / 2 - 150, 45, 300, 16, Component.empty());
         searchField.setHint(Component.literal("Search sounds (e.g. entity.arrow.shoot)..."));
         searchField.setResponder(q -> {
-            String low = q.toLowerCase(java.util.Locale.ROOT);
+            String low = q.toLowerCase(Locale.ROOT);
             filtered = allSounds.stream()
-                .filter(id -> id.contains(low))
-                .collect(Collectors.toList());
+                    .filter(id -> id.contains(low))
+                    .collect(Collectors.toList());
             scrollOffset = 0;
         });
         addRenderableWidget(searchField);
 
-        addRenderableWidget(new ModernButtonWidget(width / 2 - 50, height - 30, 100, 20, Component.literal("Done"), () -> minecraft.setScreen(originalParent)));
+        addRenderableWidget(new ModernButtonWidget(width / 2 - 50, height - 30, 100, 20, Component.literal("Done"),
+                () -> minecraft.setScreen(originalParent)));
     }
 
     @Override
@@ -67,13 +69,14 @@ public class SoundSearchScreen extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
         int maxRows = (height - LIST_Y - 52) / ROW_H;
-        if (click.x() >= width / 2 + 100 && click.x() <= width / 2 + 145 && click.y() >= LIST_Y && click.y() < LIST_Y + maxRows * ROW_H) {
-            int i = (int)((click.y() - LIST_Y) / ROW_H) + scrollOffset;
+        if (click.x() >= width / 2 + 100 && click.x() <= width / 2 + 145 && click.y() >= LIST_Y
+                && click.y() < LIST_Y + maxRows * ROW_H) {
+            int i = (int) ((click.y() - LIST_Y) / ROW_H) + scrollOffset;
             if (i >= 0 && i < filtered.size()) {
                 String id = filtered.get(i);
                 PvpTweaksConfig cfg = PvpTweaksConfig.get();
                 if (!cfg.extraSounds.containsKey(id)) {
-                    com.pvptweaks.config.SoundProfile profile = new com.pvptweaks.config.SoundProfile();
+                    SoundProfile profile = new SoundProfile();
                     profile.mode = "preset";
                     profile.presetId = id;
                     cfg.extraSounds.put(id, profile);
@@ -91,8 +94,9 @@ public class SoundSearchScreen extends Screen {
         RenderUtils.drawGradientRect(ctx, 0, 0, width, height, UiPalette.GRADIENT_START, UiPalette.GRADIENT_END);
         RenderUtils.frame(ctx, 20, 20, width - 40, height - 40);
 
-        ctx.centeredText(font, Component.literal("\u00a7lADD CUSTOM SOUND"), width / 2, 9, UiStyle.highlight());
-        ctx.centeredText(font, Component.literal("Click the + button to add a sound for customization"), width / 2, 30, UiPalette.TEXT_SECONDARY);
+        ctx.centeredText(font, Component.literal("§lADD CUSTOM SOUND"), width / 2, 9, UiStyle.highlight());
+        ctx.centeredText(font, Component.literal("Click the + button to add a sound for customization"), width / 2, 30,
+                UiPalette.TEXT_SECONDARY);
 
         int maxRows = (height - LIST_Y - 52) / ROW_H;
         RenderUtils.list(ctx, width / 2 - 150, LIST_Y, 300, maxRows * ROW_H);
@@ -111,10 +115,11 @@ public class SoundSearchScreen extends Screen {
             }
 
             boolean added = cfg.extraSounds.containsKey(id);
-            ctx.text(font, Component.literal(id), width / 2 - 145, y + (ROW_H - 8) / 2, added ? UiStyle.highlight() : UiPalette.TEXT_PRIMARY);
+            ctx.text(font, Component.literal(id), width / 2 - 145, y + (ROW_H - 8) / 2,
+                    added ? UiStyle.highlight() : UiPalette.TEXT_PRIMARY);
 
             if (added) {
-                ctx.text(font, Component.literal("\u2714"), width / 2 + 120, y + (ROW_H - 8) / 2, 0xFF55FF55);
+                ctx.text(font, Component.literal("✔"), width / 2 + 120, y + (ROW_H - 8) / 2, 0xFF55FF55);
             } else {
                 while (plus.size() <= i) plus.add(new ModernButtonWidget(0, 0, 22, 18, Component.literal("+"), null));
                 ModernButtonWidget button = plus.get(i);
@@ -123,7 +128,8 @@ public class SoundSearchScreen extends Screen {
             }
         }
 
-        ctx.text(font, Component.literal("\u00a78" + filtered.size() + " sounds found"), width / 2 - 150, height - 45, UiPalette.TEXT_SECONDARY);
+        ctx.text(font, Component.literal("§8" + filtered.size() + " sounds found"), width / 2 - 150, height - 45,
+                UiPalette.TEXT_SECONDARY);
         super.extractRenderState(ctx, mx, my, delta);
     }
 

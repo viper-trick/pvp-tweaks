@@ -10,10 +10,10 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(ItemRenderer.class)
 public class GlintFoilMixin {
     @ModifyExpressionValue(method = "getFoilBuffer", at = {
-        @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/RenderType;glint()Lnet/minecraft/client/renderer/RenderType;"),
-        @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/RenderType;glintTranslucent()Lnet/minecraft/client/renderer/RenderType;")
+        @At(value = "INVOKE",
+                target = "Lnet/minecraft/client/renderer/RenderType;glint()Lnet/minecraft/client/renderer/RenderType;"),
+        @At(value = "INVOKE",
+                target = "Lnet/minecraft/client/renderer/RenderType;glintTranslucent()Lnet/minecraft/client/renderer/RenderType;")
     })
-    private static RenderType pvptweaks$colorGlint(RenderType vanilla) {
-        return GlintTypes.swap(vanilla);
-    }
+    private static RenderType pvptweaks$colorGlint(RenderType vanilla) { return GlintTypes.swap(vanilla); }
 }

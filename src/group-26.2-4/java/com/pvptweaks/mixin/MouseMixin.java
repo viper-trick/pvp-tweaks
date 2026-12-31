@@ -1,12 +1,13 @@
 package com.pvptweaks.mixin;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import com.pvptweaks.config.PvpTweaksConfig;
 import com.pvptweaks.gui.CpsTracker;
 import com.pvptweaks.zoom.ZoomManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
-import com.mojang.blaze3d.platform.InputConstants;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -37,7 +38,7 @@ public class MouseMixin {
     private void pvptweaks$preUpdateMouse(CallbackInfo ci) {
         if (minecraft != null && minecraft.options != null) {
             pvptweaks$originalSmoothCameraState = minecraft.options.smoothCamera;
-            if (ZoomManager.isZooming() && com.pvptweaks.config.PvpTweaksConfig.get().zoomSmoothCamera) {
+            if (ZoomManager.isZooming() && PvpTweaksConfig.get().zoomSmoothCamera) {
                 minecraft.options.smoothCamera = true;
             }
         }

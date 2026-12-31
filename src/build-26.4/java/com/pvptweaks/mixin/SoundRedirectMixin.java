@@ -1,17 +1,18 @@
 package com.pvptweaks.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-
 import com.pvptweaks.ExplosionTracker;
-import com.pvptweaks.PvpTweaksMod;
 import com.pvptweaks.config.PvpTweaksConfig;
 import com.pvptweaks.config.SoundProfile;
+import com.pvptweaks.sound.CustomSoundManager;
+import com.pvptweaks.sound.SoundRedirects;
 import net.minecraft.client.resources.sounds.AbstractSoundInstance;
 import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.RandomSource;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
@@ -25,110 +26,105 @@ public abstract class SoundRedirectMixin {
 
     @Shadow @Mutable protected Sound sound;
 
-    @Unique
-    private SoundProfile pvptweaks$matchedProfile;
+    @Unique private SoundProfile pvptweaks$matchedProfile;
 
     @Inject(method = "resolveAndSelectSound", at = @At("HEAD"))
     private void pvptweaks$identifyProfile(SoundManager manager, CallbackInfoReturnable<Boolean> cir) {
-        SoundInstance self = (SoundInstance)(Object) this;
+        SoundInstance self = (SoundInstance) (Object) this;
         Identifier current = self.getIdentifier();
         if (current == null) return;
         String path = current.getPath();
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
 
         // Clear any stale redirect, so the original sound plays when there is nothing to replace it with
-        com.pvptweaks.sound.SoundRedirects.remove(current);
-        if (com.pvptweaks.sound.CustomSoundManager.isPlain(this)) return;
+        SoundRedirects.remove(current);
+        if (CustomSoundManager.isPlain(this)) return;
 
         // A sound the player added by its exact name goes before the categories
         pvptweaks$matchedProfile = cfg.extraSounds.get(current.toString());
-        if (pvptweaks$matchedProfile != null) {
-            // found
-        } else if (path.contains("wind_burst")) {
-            pvptweaks$matchedProfile = cfg.soundWindCharge;
-        } else if (path.contains("explode") || path.contains("explosion")) {
-            double x = self.getX(), y = self.getY(), z = self.getZ();
-            if      (ExplosionTracker.isNearCrystal(x, y, z)) pvptweaks$matchedProfile = cfg.soundCrystal;
-            else if (ExplosionTracker.isNearAnchor(x, y, z))  pvptweaks$matchedProfile = cfg.soundAnchor;
-            else {
-                ExplosionTracker.OtherType type = ExplosionTracker.getOtherType(x, y, z);
-                if (type == null) {
-                    pvptweaks$matchedProfile = cfg.soundExplosion;
-                } else {
-                pvptweaks$matchedProfile = switch (type) {
-                    case TNT         -> cfg.soundTnt;
-                    case CREEPER     -> cfg.soundCreeper;
-                    case BED         -> cfg.soundBed;
-                    case GHAST       -> cfg.soundGhast;
-                    case WIND_CHARGE -> cfg.soundWindCharge;
-                    default          -> cfg.soundExplosion;
-                };
+        if (pvptweaks$matchedProfile == null) {
+            if (path.contains("wind_burst")) {
+                pvptweaks$matchedProfile = cfg.soundWindCharge;
+            } else if (path.contains("explode") || path.contains("explosion")) {
+                double x = self.getX(), y = self.getY(), z = self.getZ();
+                if (ExplosionTracker.isNearCrystal(x, y, z)) pvptweaks$matchedProfile = cfg.soundCrystal;
+                else if (ExplosionTracker.isNearAnchor(x, y, z)) pvptweaks$matchedProfile = cfg.soundAnchor;
+                else {
+                    ExplosionTracker.OtherType type = ExplosionTracker.getOtherType(x, y, z);
+                    if (type == null) {
+                        pvptweaks$matchedProfile = cfg.soundExplosion;
+                    } else {
+                        pvptweaks$matchedProfile = switch (type) {
+                            case TNT -> cfg.soundTnt;
+                            case CREEPER -> cfg.soundCreeper;
+                            case BED -> cfg.soundBed;
+                            case GHAST -> cfg.soundGhast;
+                            case WIND_CHARGE -> cfg.soundWindCharge;
+                            default -> cfg.soundExplosion;
+                        };
+                    }
                 }
-            }
-        } else if (path.contains("totem"))                          pvptweaks$matchedProfile = cfg.soundTotem;
-        else if (path.contains("hurt") || path.contains("damage"))  pvptweaks$matchedProfile = cfg.soundHit;
-        else if (path.contains("shield") && path.contains("break")) pvptweaks$matchedProfile = cfg.soundShieldBreak;
+            } else if (path.contains("totem")) pvptweaks$matchedProfile = cfg.soundTotem;
+            else if (path.contains("hurt") || path.contains("damage")) pvptweaks$matchedProfile = cfg.soundHit;
+            else if (path.contains("shield") && path.contains("break")) pvptweaks$matchedProfile = cfg.soundShieldBreak;
+        }
 
-        // Register redirect BEFORE getSoundSet() calls manager.get(id) so
-        // SoundManagerGetRedirect picks it up on the very first call.
-        // When profile is null/default we still keep pvptweaks$matchedProfile set
-        // so overridePitch can apply its value to the original sound.
+        // Now, before the game looks the sound up. A default profile only changes the pitch, in overridePitch.
         if (pvptweaks$matchedProfile != null && !pvptweaks$matchedProfile.isDefault()) {
             Identifier originalId = self.getIdentifier();
 
             if (pvptweaks$matchedProfile.isCustom()) {
-                if (pvptweaks$matchedProfile.customPath == null || pvptweaks$matchedProfile.customPath.isBlank()) return;
-                Identifier customId =
-                    com.pvptweaks.sound.CustomSoundManager.registerCustomSound(pvptweaks$matchedProfile.customPath);
+                if (pvptweaks$matchedProfile.customPath == null || pvptweaks$matchedProfile.customPath.isBlank())
+                    return;
+                Identifier customId = CustomSoundManager.registerCustomSound(pvptweaks$matchedProfile.customPath);
                 if (customId == null) return;
-                com.pvptweaks.sound.SoundRedirects.set(originalId, customId);
+                SoundRedirects.set(originalId, customId);
                 return;
             }
 
             if (!pvptweaks$matchedProfile.isPreset() || pvptweaks$matchedProfile.presetId.isBlank()) return;
 
             String rawId = pvptweaks$matchedProfile.presetId.contains(":")
-                ? pvptweaks$matchedProfile.presetId
-                : "minecraft:" + pvptweaks$matchedProfile.presetId;
+                    ? pvptweaks$matchedProfile.presetId
+                    : "minecraft:" + pvptweaks$matchedProfile.presetId;
 
             Identifier newId = Identifier.tryParse(rawId);
             if (newId == null) return;
 
             if ("pvptweaks".equals(newId.getNamespace())) {
-                com.pvptweaks.sound.CustomSoundManager.injectIfMissing(newId);
+                CustomSoundManager.injectIfMissing(newId);
             }
 
-            com.pvptweaks.sound.SoundRedirects.set(originalId, newId);
+            SoundRedirects.set(originalId, newId);
         }
     }
 
     @Inject(method = "resolveAndSelectSound", at = @At("RETURN"))
     private void pvptweaks$redirectSoundSet(SoundManager manager,
             CallbackInfoReturnable<Boolean> cir) {
-
         if (pvptweaks$matchedProfile == null || pvptweaks$matchedProfile.isDefault()) return;
 
-        Identifier originalId = ((SoundInstance)(Object) this).getIdentifier();
+        Identifier originalId = ((SoundInstance) (Object) this).getIdentifier();
 
         if (pvptweaks$matchedProfile.isCustom()) {
-            Identifier customId = com.pvptweaks.sound.SoundRedirects.get(originalId);
+            Identifier customId = SoundRedirects.get(originalId);
             if (customId == null) return;
             WeighedSoundEvents customSet = manager.getSoundEvent(customId);
             if (customSet == null) return;
-            Sound s = customSet.getSound(net.minecraft.util.RandomSource.create());
+            Sound s = customSet.getSound(RandomSource.create());
             if (s != null) this.sound = s;
             return;
         }
 
         if (!pvptweaks$matchedProfile.isPreset() || pvptweaks$matchedProfile.presetId.isBlank()) return;
 
-        Identifier newId = com.pvptweaks.sound.SoundRedirects.get(originalId);
+        Identifier newId = SoundRedirects.get(originalId);
         if (newId == null) return;
 
         WeighedSoundEvents newSet = manager.getSoundEvent(newId);
         if (newSet == null) return;
 
-        Sound newSound = newSet.getSound(net.minecraft.util.RandomSource.create());
+        Sound newSound = newSet.getSound(RandomSource.create());
         if (newSound != null) this.sound = newSound;
     }
 

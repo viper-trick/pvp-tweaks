@@ -27,46 +27,34 @@ subprojects {
         archivesName = rootProject.archives_base_name
     }
 
-    def mcVer = project.findProperty('minecraft_version') ?: '1.21.4'
-    // Later folders replace files of earlier ones; the version's own java folder comes last
-    def sharedDirs
-    if (mcVer == '26.1') {
-        sharedDirs = ['group-26x']
-    } else if (mcVer.startsWith('26.')) {
-        sharedDirs = ['group-26x', 'group-26.2-4']
+    // Later folders replace files of earlier ones. The version's own java folder comes last.
+    def mcVer = project.minecraft_version
+    def sharedDirs = ['common']
+    if (mcVer.startsWith('26.')) {
+        sharedDirs += 'group-26x'
+        if (mcVer != '26.1') sharedDirs += 'group-26.2-4'
+    } else if (mcVer == '1.21.11') {
+        sharedDirs += 'group-1.21.11'
     } else {
-        def parts = mcVer.split('\\.') as List
-        def patch = parts.size() > 2 ? Integer.parseInt(parts[2]) : 0
-        // Group: 1.21.11+ uses Identifier/newer API; 1.21.4-10 uses ResourceLocation/older API
-        if (patch >= 11) {
-            sharedDirs = ['group-1.21.11']
-        } else {
-            sharedDirs = ['group-1.21.4-8']
-        }
+        sharedDirs += 'group-1.21.4-8'
     }
-
     sharedDirs = sharedDirs.collect { rootProject.file("src/$it/java") }
 
-    def projJava = file("$projectDir/java")
-    def needsMerge = sharedDirs.size() > 1 || projJava.exists() && !fileTree(projJava).matching { include "**/*.java" }.isEmpty()
+    def ownJava = file("$projectDir/java")
     def mergedJava = file("${buildDir}/mergedJava")
 
     tasks.register('mergeSharedJava') {
-        onlyIf { needsMerge }
+        (sharedDirs + ownJava).each { dir -> inputs.files(fileTree(dir)) }
+        outputs.dir mergedJava
         doLast {
             delete mergedJava
-            (sharedDirs + projJava).each { dir -> copy { from dir into mergedJava } }
+            (sharedDirs + ownJava).each { dir -> copy { from dir into mergedJava } }
         }
     }
 
     sourceSets {
         main {
-            if (needsMerge) {
-                java.srcDirs = [mergedJava]
-                tasks.named('compileJava').configure { dependsOn 'mergeSharedJava' }
-            } else {
-                java.srcDirs = [projJava] + sharedDirs
-            }
+            java.srcDirs = [files(mergedJava) { builtBy 'mergeSharedJava' }]
             // Build-specific resources first, shared resources (icon, fire models) last
             resources.srcDirs = ["$projectDir/resources", "${rootProject.projectDir}/src/shared-resources"]
         }
@@ -83,12 +71,7 @@ subprojects {
 
         minecraft "com.mojang:minecraft:${project.minecraft_version}"
 
-        // Mapping selection is driven per group by `use_mojmap` / `yarn_mappings`.
-        // 26.x is unobfuscated (no client_mappings / no intermediary): Loom pins the
-        // production namespace to `official` automatically, so those groups already
-        // compile against Mojang's official names (mojmap) and declaring mappings
-        // there is rejected ("Cannot use Mojang mappings in a non-obfuscated
-        // environment"). Hence `use_mojmap=true` on 26.x is implicit, not declared.
+        // 26.x is not obfuscated, so it needs no mappings
         if (!isUnobfuscated) {
             if (project.hasProperty('use_mojmap') && project.use_mojmap == "true") {
                 mappings loom.officialMojangMappings()

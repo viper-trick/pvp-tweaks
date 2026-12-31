@@ -1,9 +1,10 @@
 package com.pvptweaks.gui;
 
 import com.pvptweaks.config.PvpTweaksConfig;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.DeltaTracker;
+
 public class CpsHudRenderer {
     public static void extractRenderState(GuiGraphicsExtractor context, DeltaTracker tickCounter) {
         Minecraft client = Minecraft.getInstance();
@@ -20,7 +21,7 @@ public class CpsHudRenderer {
         } else {
             text = CpsTracker.getLeftCps() + " | " + CpsTracker.getRightCps();
         }
-        
+
         int width = client.getWindow().getGuiScaledWidth();
         int height = client.getWindow().getGuiScaledHeight();
         int x = (int) (width * (cfg.cpsX / 100.0f));

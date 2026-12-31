@@ -41,7 +41,9 @@ public class AddonHudScreen extends Screen {
         List<HudElementImpl> shown = AddonManager.drawnElements();
         for (int i = shown.size() - 1; i >= 0; i--) { // the last one is on top
             HudElementImpl element = shown.get(i);
-            if (element.failed || !element.isEnabled() || !element.visibleNow() || !element.box(width, height).contains(x, y)) continue;
+            if (element.failed || !element.isEnabled() || !element.visibleNow()
+                    || !element.box(width, height).contains(x, y))
+                continue;
             AddonHudScreen screen = new AddonHudScreen(parent, element.owner());
             screen.selected = element;
             return screen;
@@ -59,18 +61,17 @@ public class AddonHudScreen extends Screen {
             PvpTweaksConfig.save();
             minecraft.setScreen(parent);
         }));
-        addRenderableWidget(new ModernButtonWidget(width / 2 + 45, y, 80, 20, Component.literal("Cancel"), this::onClose));
+        addRenderableWidget(
+                new ModernButtonWidget(width / 2 + 45, y, 80, 20, Component.literal("Cancel"), this::onClose));
     }
 
-    private HudElementImpl.Box box(HudElementImpl element) {
-        return element.box(width, height);
-    }
+    private HudElementImpl.Box box(HudElementImpl element) { return element.box(width, height); }
 
     @Override
     public void render(GuiGraphics ctx, int mx, int my, float delta) {
-        ctx.drawCenteredString(font, Component.literal("\u00a7lMOVE HUD ELEMENTS"), width / 2, 10, UiStyle.highlight());
+        ctx.drawCenteredString(font, Component.literal("§lMOVE HUD ELEMENTS"), width / 2, 10, UiStyle.highlight());
         String hint = elements.isEmpty() ? "No HUD element is turned on"
-            : "Drag to move \u2022 scroll to resize \u2022 arrows to nudge";
+                : "Drag to move • scroll to resize • arrows to nudge";
         ctx.drawCenteredString(font, Component.literal(hint), width / 2, 24, UiPalette.TEXT_SECONDARY);
         for (HudElementImpl element : elements) {
             HudElementImpl.Box box = box(element);
@@ -80,9 +81,10 @@ public class AddonHudScreen extends Screen {
         }
         if (selected != null) {
             HudElementImpl.Box box = box(selected);
-            String label = selected.label() + " \u00a77" + selected.scalePercent() + "%";
+            String label = selected.label() + " §7" + selected.scalePercent() + "%";
             int ly = box.y() > 14 ? box.y() - 13 : box.y() + box.height() + 4;
-            ctx.drawString(font, Component.literal(label), Math.max(2, Math.min(box.x(), width - font.width(label) - 2)), ly, 0xFFFFFFFF);
+            ctx.drawString(font, Component.literal(label),
+                    Math.max(2, Math.min(box.x(), width - font.width(label) - 2)), ly, 0xFFFFFFFF);
         }
         super.render(ctx, mx, my, delta);
     }
@@ -166,7 +168,5 @@ public class AddonHudScreen extends Screen {
     }
 
     @Override
-    public boolean isPauseScreen() {
-        return false;
-    }
+    public boolean isPauseScreen() { return false; }
 }

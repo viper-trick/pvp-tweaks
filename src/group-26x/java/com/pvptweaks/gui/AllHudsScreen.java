@@ -13,6 +13,7 @@ import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
@@ -53,7 +54,9 @@ public class AllHudsScreen extends Screen {
     public static boolean isShown() { return shown; }
 
     private record Box(int x, int y, int w, int h) {
-        boolean contains(double px, double py) { return px >= x - 2 && px <= x + w + 2 && py >= y - 2 && py <= y + h + 2; }
+        boolean contains(double px, double py) {
+            return px >= x - 2 && px <= x + w + 2 && py >= y - 2 && py <= y + h + 2;
+        }
     }
 
     private abstract static class Hud {
@@ -70,19 +73,31 @@ public class AllHudsScreen extends Screen {
         }
 
         abstract boolean on();
+
         abstract void set(boolean on);
+
         abstract Screen settings(Screen parent);
+
         abstract Box draw(GuiGraphicsExtractor ctx, int width, int height);
+
         /** The point that {@link #moveTo} places. */
         int x() { return box.x; }
         int y() { return box.y; }
+
         abstract void moveTo(int x, int y, int width, int height);
+
         abstract int size();
+
         abstract void resize(int percent);
+
         abstract boolean isMoved();
+
         abstract void reset();
+
         /** Brings back what it is now. Nothing to do for the ones stored with the addon settings. */
-        Runnable save() { return () -> {}; }
+        Runnable save() {
+            return () -> {};
+        }
     }
 
     public AllHudsScreen(Screen parent) {
@@ -106,8 +121,7 @@ public class AllHudsScreen extends Screen {
         }
     }
 
-    // ── The HUDs ──────────────────────────────────────────────────────────
-
+    // The HUDs
     /** A place in percent that is this exact pixel again after rounding. */
     private static float percent(int pixel, int screen) {
         return Math.max(0, pixel + 0.25f) * 100f / screen;
@@ -123,19 +137,36 @@ public class AllHudsScreen extends Screen {
             this.element = element;
         }
 
-        @Override boolean on() { return element.isEnabled(); }
-        @Override void set(boolean on) { element.setEnabledWithoutSaving(on); }
-        @Override Screen settings(Screen parent) { return new AddonSettingsScreen(parent, page); }
-        @Override Box draw(GuiGraphicsExtractor ctx, int width, int height) {
+        @Override
+        boolean on() { return element.isEnabled(); }
+
+        @Override
+        void set(boolean on) { element.setEnabledWithoutSaving(on); }
+
+        @Override
+        Screen settings(Screen parent) { return new AddonSettingsScreen(parent, page); }
+
+        @Override
+        Box draw(GuiGraphicsExtractor ctx, int width, int height) {
             HudElementImpl.Box b = element.box(width, height);
             AddonHud.draw(ctx, element, b, true);
             return element.failed ? null : new Box(b.x(), b.y(), b.width(), b.height());
         }
-        @Override void moveTo(int x, int y, int width, int height) { element.moveTo(x, y, width, height); }
-        @Override int size() { return element.scalePercent(); }
-        @Override void resize(int percent) { element.setScalePercent(percent); }
-        @Override boolean isMoved() { return !element.isDefaultPlacement(); }
-        @Override void reset() { element.resetPlacement(); }
+
+        @Override
+        void moveTo(int x, int y, int width, int height) { element.moveTo(x, y, width, height); }
+
+        @Override
+        int size() { return element.scalePercent(); }
+
+        @Override
+        void resize(int percent) { element.setScalePercent(percent); }
+
+        @Override
+        boolean isMoved() { return !element.isDefaultPlacement(); }
+
+        @Override
+        void reset() { element.resetPlacement(); }
     }
 
     private static final class Cps extends Hud {
@@ -145,8 +176,9 @@ public class AllHudsScreen extends Screen {
 
         private static String text() { return PvpTweaksConfig.get().cpsShowLabel ? "L: 0  R: 0" : "0 | 0"; }
         private static int textWidth() {
-            return Math.round(net.minecraft.client.Minecraft.getInstance().font.width(text()) * PvpTweaksConfig.get().cpsScale);
+            return Math.round(Minecraft.getInstance().font.width(text()) * PvpTweaksConfig.get().cpsScale);
         }
+
         /** The game draws it wherever it is, so growing at the edge would push it off the screen. */
         void keepInside(int width, int height) {
             PvpTweaksConfig cfg = PvpTweaksConfig.get();
@@ -155,12 +187,19 @@ public class AllHudsScreen extends Screen {
             if ((int) (height * cfg.cpsY / 100f) > maxY) cfg.cpsY = percent(maxY, height);
         }
 
-        @Override boolean on() { return PvpTweaksConfig.get().cpsEnabled; }
-        @Override void set(boolean on) { PvpTweaksConfig.get().cpsEnabled = on; }
-        @Override Screen settings(Screen parent) { return new CpsScreen(parent); }
-        @Override Box draw(GuiGraphicsExtractor ctx, int width, int height) {
+        @Override
+        boolean on() { return PvpTweaksConfig.get().cpsEnabled; }
+
+        @Override
+        void set(boolean on) { PvpTweaksConfig.get().cpsEnabled = on; }
+
+        @Override
+        Screen settings(Screen parent) { return new CpsScreen(parent); }
+
+        @Override
+        Box draw(GuiGraphicsExtractor ctx, int width, int height) {
             PvpTweaksConfig cfg = PvpTweaksConfig.get();
-            var font = net.minecraft.client.Minecraft.getInstance().font;
+            var font = Minecraft.getInstance().font;
             String text = text();
             int w = textWidth(), h = Math.round(8 * cfg.cpsScale);
             int x = (int) (width * cfg.cpsX / 100f), y = (int) (height * cfg.cpsY / 100f);
@@ -169,28 +208,45 @@ public class AllHudsScreen extends Screen {
             HudScale.pop(ctx);
             return new Box(x, y, w, h);
         }
-        @Override void moveTo(int x, int y, int width, int height) {
+
+        @Override
+        void moveTo(int x, int y, int width, int height) {
             PvpTweaksConfig cfg = PvpTweaksConfig.get();
             cfg.cpsX = percent(Math.max(0, Math.min(x, width - box.w)), width);
             cfg.cpsY = percent(Math.max(0, Math.min(y, height - box.h)), height);
         }
-        @Override int size() { return Math.round(PvpTweaksConfig.get().cpsScale * 100); }
-        @Override void resize(int percent) { PvpTweaksConfig.get().cpsScale = Math.max(50, Math.min(300, percent)) / 100f; }
-        @Override boolean isMoved() {
+
+        @Override
+        int size() { return Math.round(PvpTweaksConfig.get().cpsScale * 100); }
+
+        @Override
+        void resize(int percent) { PvpTweaksConfig.get().cpsScale = Math.max(50, Math.min(300, percent)) / 100f; }
+
+        @Override
+        boolean isMoved() {
             PvpTweaksConfig cfg = PvpTweaksConfig.get();
             return cfg.cpsX != NORMAL.cpsX || cfg.cpsY != NORMAL.cpsY || cfg.cpsScale != NORMAL.cpsScale;
         }
-        @Override void reset() {
+
+        @Override
+        void reset() {
             PvpTweaksConfig cfg = PvpTweaksConfig.get();
             cfg.cpsX = NORMAL.cpsX;
             cfg.cpsY = NORMAL.cpsY;
             cfg.cpsScale = NORMAL.cpsScale;
         }
-        @Override Runnable save() {
+
+        @Override
+        Runnable save() {
             PvpTweaksConfig c = PvpTweaksConfig.get();
             boolean on = c.cpsEnabled;
             float x = c.cpsX, y = c.cpsY, scale = c.cpsScale;
-            return () -> { c.cpsEnabled = on; c.cpsX = x; c.cpsY = y; c.cpsScale = scale; };
+            return () -> {
+                c.cpsEnabled = on;
+                c.cpsX = x;
+                c.cpsY = y;
+                c.cpsScale = scale;
+            };
         }
     }
 
@@ -199,86 +255,149 @@ public class AllHudsScreen extends Screen {
         private List<ItemStack> sample;
         private DurabilityHudRenderer.Area area;
 
-        Durability() { super("durability", "Durability HUD", "Your armor and held items, with the durability they have left"); }
+        Durability() {
+            super("durability", "Durability HUD", "Your armor and held items, with the durability they have left");
+        }
 
-        @Override boolean on() { return PvpTweaksConfig.get().durabilityHudEnabled; }
-        @Override void set(boolean on) { PvpTweaksConfig.get().durabilityHudEnabled = on; }
-        @Override Screen settings(Screen parent) { return new DurabilityScreen(parent); }
-        @Override Box draw(GuiGraphicsExtractor ctx, int width, int height) {
+        @Override
+        boolean on() { return PvpTweaksConfig.get().durabilityHudEnabled; }
+
+        @Override
+        void set(boolean on) { PvpTweaksConfig.get().durabilityHudEnabled = on; }
+
+        @Override
+        Screen settings(Screen parent) { return new DurabilityScreen(parent); }
+
+        @Override
+        Box draw(GuiGraphicsExtractor ctx, int width, int height) {
             PvpTweaksConfig cfg = PvpTweaksConfig.get();
             List<ItemStack> items = DurabilityHudRenderer.shownItems(cfg);
-            if (items.isEmpty()) items = sample == null ? sample = DurabilityAdjusterScreen.createSampleItems() : sample;
-            area = DurabilityHudRenderer.draw(ctx, net.minecraft.client.Minecraft.getInstance().font, items, cfg, width, height, false);
+            if (items.isEmpty())
+                items = sample == null ? sample = DurabilityAdjusterScreen.createSampleItems() : sample;
+            area = DurabilityHudRenderer.draw(ctx, Minecraft.getInstance().font, items, cfg, width, height, false);
             return new Box(area.left(), area.top(), area.right() - area.left(), area.bottom() - area.top());
         }
-        @Override int x() { return area.x(); }
-        @Override int y() { return area.y(); }
-        @Override void moveTo(int x, int y, int width, int height) {
+
+        @Override
+        int x() { return area.x(); }
+
+        @Override
+        int y() { return area.y(); }
+
+        @Override
+        void moveTo(int x, int y, int width, int height) {
             PvpTweaksConfig.get().durabilityHudX = Math.min(100f, percent(x, width));
             PvpTweaksConfig.get().durabilityHudY = Math.min(100f, percent(y, height));
         }
-        @Override int size() { return PvpTweaksConfig.get().durabilityHudScalePct; }
-        @Override void resize(int percent) { PvpTweaksConfig.get().durabilityHudScalePct = Math.max(50, Math.min(300, percent)); }
-        @Override boolean isMoved() {
+
+        @Override
+        int size() { return PvpTweaksConfig.get().durabilityHudScalePct; }
+
+        @Override
+        void resize(int percent) { PvpTweaksConfig.get().durabilityHudScalePct = Math.max(50, Math.min(300, percent)); }
+
+        @Override
+        boolean isMoved() {
             PvpTweaksConfig cfg = PvpTweaksConfig.get();
-            return cfg.durabilityHudX != NORMAL.durabilityHudX || cfg.durabilityHudY != NORMAL.durabilityHudY || cfg.durabilityHudScalePct != NORMAL.durabilityHudScalePct;
+            return cfg.durabilityHudX != NORMAL.durabilityHudX || cfg.durabilityHudY != NORMAL.durabilityHudY
+                    || cfg.durabilityHudScalePct != NORMAL.durabilityHudScalePct;
         }
-        @Override void reset() {
+
+        @Override
+        void reset() {
             PvpTweaksConfig cfg = PvpTweaksConfig.get();
             cfg.durabilityHudX = NORMAL.durabilityHudX;
             cfg.durabilityHudY = NORMAL.durabilityHudY;
             cfg.durabilityHudScalePct = NORMAL.durabilityHudScalePct;
         }
-        @Override Runnable save() {
+
+        @Override
+        Runnable save() {
             PvpTweaksConfig c = PvpTweaksConfig.get();
             boolean on = c.durabilityHudEnabled;
             float x = c.durabilityHudX, y = c.durabilityHudY;
             int scale = c.durabilityHudScalePct;
-            return () -> { c.durabilityHudEnabled = on; c.durabilityHudX = x; c.durabilityHudY = y; c.durabilityHudScalePct = scale; };
+            return () -> {
+                c.durabilityHudEnabled = on;
+                c.durabilityHudX = x;
+                c.durabilityHudY = y;
+                c.durabilityHudScalePct = scale;
+            };
         }
     }
 
     private static final class Lunge extends Hud {
         private static final PvpTweaksConfig NORMAL = new PvpTweaksConfig();
 
-        Lunge() { super("lunge", "Lunge Counter", "Lunges your hunger still allows, with a Lunge spear in your hotbar, in survival"); }
+        Lunge() {
+            super("lunge", "Lunge Counter",
+                    "Lunges your hunger still allows, with a Lunge spear in your hotbar, in survival");
+        }
 
-        @Override boolean on() { return PvpTweaksConfig.get().lungeCounterEnabled; }
-        @Override void set(boolean on) { PvpTweaksConfig.get().lungeCounterEnabled = on; }
-        @Override Screen settings(Screen parent) { return new LungeScreen(parent); }
-        @Override Box draw(GuiGraphicsExtractor ctx, int width, int height) {
-            var client = net.minecraft.client.Minecraft.getInstance();
+        @Override
+        boolean on() { return PvpTweaksConfig.get().lungeCounterEnabled; }
+
+        @Override
+        void set(boolean on) { PvpTweaksConfig.get().lungeCounterEnabled = on; }
+
+        @Override
+        Screen settings(Screen parent) { return new LungeScreen(parent); }
+
+        @Override
+        Box draw(GuiGraphicsExtractor ctx, int width, int height) {
+            var client = Minecraft.getInstance();
             LungeHudRenderer.Box b = LungeHudRenderer.box(client, PvpTweaksConfig.get(), "5", false);
-            LungeHudRenderer.draw(ctx, client, PvpTweaksConfig.get(), b, LungeHudRenderer.sampleIcon(), "5", 0xFF55FF55);
+            LungeHudRenderer.draw(ctx, client, PvpTweaksConfig.get(), b, LungeHudRenderer.sampleIcon(), "5",
+                    0xFF55FF55);
             return new Box(b.x(), b.y(), b.width(), b.height());
         }
-        @Override void moveTo(int x, int y, int width, int height) {
+
+        @Override
+        void moveTo(int x, int y, int width, int height) {
             PvpTweaksConfig cfg = PvpTweaksConfig.get();
             cfg.lungeCounterCustomPos = true;
             cfg.lungeCounterX = percent(Math.max(0, Math.min(x, width - box.w)), width);
             cfg.lungeCounterY = percent(Math.max(0, Math.min(y, height - box.h)), height);
         }
-        @Override int size() { return PvpTweaksConfig.get().lungeCounterScalePct; }
-        @Override void resize(int percent) { PvpTweaksConfig.get().lungeCounterScalePct = Math.max(50, Math.min(300, percent)); }
-        @Override boolean isMoved() {
-            return PvpTweaksConfig.get().lungeCounterCustomPos || PvpTweaksConfig.get().lungeCounterScalePct != NORMAL.lungeCounterScalePct;
+
+        @Override
+        int size() { return PvpTweaksConfig.get().lungeCounterScalePct; }
+
+        @Override
+        void resize(int percent) { PvpTweaksConfig.get().lungeCounterScalePct = Math.max(50, Math.min(300, percent)); }
+
+        @Override
+        boolean isMoved() {
+            return PvpTweaksConfig.get().lungeCounterCustomPos
+                    || PvpTweaksConfig.get().lungeCounterScalePct != NORMAL.lungeCounterScalePct;
         }
-        @Override void reset() {
+
+        @Override
+        void reset() {
             PvpTweaksConfig.get().lungeCounterCustomPos = false;
             PvpTweaksConfig.get().lungeCounterScalePct = NORMAL.lungeCounterScalePct;
         }
-        @Override Runnable save() {
+
+        @Override
+        Runnable save() {
             PvpTweaksConfig c = PvpTweaksConfig.get();
             boolean on = c.lungeCounterEnabled, placed = c.lungeCounterCustomPos;
             float x = c.lungeCounterX, y = c.lungeCounterY;
             int scale = c.lungeCounterScalePct;
-            return () -> { c.lungeCounterEnabled = on; c.lungeCounterCustomPos = placed; c.lungeCounterX = x; c.lungeCounterY = y; c.lungeCounterScalePct = scale; };
+            return () -> {
+                c.lungeCounterEnabled = on;
+                c.lungeCounterCustomPos = placed;
+                c.lungeCounterX = x;
+                c.lungeCounterY = y;
+                c.lungeCounterScalePct = scale;
+            };
         }
     }
 
-    // ── Changes and undo ──────────────────────────────────────────────────
-
-    /** Call before a change. Changes of the same kind right after each other, like scroll steps, are undone together. */
+    // Changes and undo
+    /**
+     * Call before a change. Changes of the same kind right after each other, like scroll steps, are undone together.
+     */
     private void remember(Object kind) {
         unsaved = true;
         long time = System.currentTimeMillis();
@@ -333,12 +452,9 @@ public class AllHudsScreen extends Screen {
         rebuildWidgets();
     }
 
-    private boolean canBringBack() {
-        return huds.stream().anyMatch(hud -> turnedOff.contains(hud.id));
-    }
+    private boolean canBringBack() { return huds.stream().anyMatch(hud -> turnedOff.contains(hud.id)); }
 
-    // ── Buttons ───────────────────────────────────────────────────────────
-
+    // Buttons
     @Override
     protected void init() {
         shown = true;
@@ -348,7 +464,9 @@ public class AllHudsScreen extends Screen {
         bar.clear();
         menuButtons.clear();
         int x = width / 2 - 104;
-        bar.add(new ModernButtonWidget(x, 34, 92, 20, Component.literal(countOn() > 0 ? "Turn All Off" : canBringBack() ? "Turn Back On" : "Turn All On"), this::toggleAll));
+        bar.add(new ModernButtonWidget(x, 34, 92, 20,
+                Component.literal(countOn() > 0 ? "Turn All Off" : canBringBack() ? "Turn Back On" : "Turn All On"),
+                this::toggleAll));
         ModernButtonWidget back = new ModernButtonWidget(x + 96, 34, 52, 20, Component.literal("Undo"), this::undo);
         back.active = !undo.isEmpty();
         bar.add(back);
@@ -363,23 +481,26 @@ public class AllHudsScreen extends Screen {
         Hud hud = menu;
         int mx = Math.max(6, Math.min(menuX, width - MENU_W - 6));
         int my = Math.max(BAR + 18, Math.min(menuY + 18, height - 3 * MENU_ROW - 6));
-        menuButtons.add(new ModernButtonWidget(mx, my, MENU_W, 20, Component.literal(hud.on() ? "Turn Off" : "Turn On"), () -> toggle(hud)));
+        menuButtons.add(new ModernButtonWidget(mx, my, MENU_W, 20, Component.literal(hud.on() ? "Turn Off" : "Turn On"),
+                () -> toggle(hud)));
         menuButtons.add(new ModernButtonWidget(mx, my + MENU_ROW, MENU_W, 20, Component.literal("Settings..."), () -> {
             undo.clear(); // it would also undo what is changed there
             lastChange = null;
             menu = null;
             minecraft.setScreen(hud.settings(this));
         }));
-        ModernButtonWidget reset = new ModernButtonWidget(mx, my + 2 * MENU_ROW, MENU_W, 20, Component.literal("Reset Place"), () -> {
-            remember(null);
-            hud.reset();
-            menu = null;
-            rebuildWidgets();
-        });
+        ModernButtonWidget reset = new ModernButtonWidget(mx, my + 2 * MENU_ROW, MENU_W, 20,
+                Component.literal("Reset Place"), () -> {
+                    remember(null);
+                    hud.reset();
+                    menu = null;
+                    rebuildWidgets();
+                });
         reset.active = hud.isMoved();
         menuButtons.add(reset);
         for (ModernButtonWidget button : menuButtons) addRenderableWidget(button);
-        if (barY != BAR_Y && my - 16 < barY + 20 && my + 3 * MENU_ROW > barY) for (ModernButtonWidget button : bar) button.visible = false;
+        if (barY != BAR_Y && my - 16 < barY + 20 && my + 3 * MENU_ROW > barY)
+            for (ModernButtonWidget button : bar) button.visible = false;
     }
 
     /** After every change the buttons are made again. None of them may be picked by that, or Enter would press it. */
@@ -408,25 +529,27 @@ public class AllHudsScreen extends Screen {
         for (Hud hud : huds) {
             Box b = hud.box;
             if (b == null || b.w <= 0 || b.h <= 0) continue;
-            int coveredW = Math.min(b.x + b.w, right) - Math.max(b.x, left), coveredH = Math.min(b.y + b.h, y + 20) - Math.max(b.y, y);
+            int coveredW = Math.min(b.x + b.w, right) - Math.max(b.x, left),
+                    coveredH = Math.min(b.y + b.h, y + 20) - Math.max(b.y, y);
             if (coveredW > 0 && coveredH > 0 && coveredW * coveredH * 2 > b.w * b.h) return true;
         }
         return false;
     }
 
     private boolean overButton(double x, double y) {
-        for (var child : children()) if (child instanceof AbstractWidget w && w.visible && w.isMouseOver(x, y)) return true;
+        for (var child : children())
+            if (child instanceof AbstractWidget w && w.visible && w.isMouseOver(x, y)) return true;
         return false;
     }
 
-    // ── Drawing ───────────────────────────────────────────────────────────
-
+    // Drawing
     @Override
     public void extractRenderState(GuiGraphicsExtractor ctx, int mx, int my, float delta) {
         if (minecraft.level == null) {
             super.extractRenderState(ctx, mx, my, delta); // first: on old versions it also draws the background
-            ctx.centeredText(font, Component.literal("\u00a7lALL HUDS"), width / 2, 8, UiStyle.highlight());
-            UiFit.centered(ctx, Component.literal("Open a world to see your HUDs here"), width / 2f, 21, width - 12, UiPalette.TEXT_SECONDARY);
+            ctx.centeredText(font, Component.literal("§lALL HUDS"), width / 2, 8, UiStyle.highlight());
+            UiFit.centered(ctx, Component.literal("Open a world to see your HUDs here"), width / 2f, 21, width - 12,
+                    UiPalette.TEXT_SECONDARY);
             return;
         }
         boolean placing = dragging && moved;
@@ -442,9 +565,11 @@ public class AllHudsScreen extends Screen {
         placeBar();
         HudScale.over(ctx, () -> HudScale.over(ctx, () -> {
             if (!placing) {
-                ctx.centeredText(font, Component.literal("\u00a7lALL HUDS\u00a7r \u00a77" + countOn() + " of " + huds.size() + " on"), width / 2, 8, UiStyle.highlight());
+                ctx.centeredText(font, Component.literal("§lALL HUDS§r §7" + countOn() + " of " + huds.size() + " on"),
+                        width / 2, 8, UiStyle.highlight());
                 String hint = named != null && !named.about.isBlank() ? named.about
-                    : width < 480 ? "Drag, scroll or right-click a HUD" : "Drag \u2022 Scroll to resize \u2022 Right-click for options \u2022 Double-click for on/off";
+                        : width < 480 ? "Drag, scroll or right-click a HUD"
+                                : "Drag • Scroll to resize • Right-click for options • Double-click for on/off";
                 UiFit.centered(ctx, Component.literal(hint), width / 2f, 21, width - 12, UiPalette.TEXT_SECONDARY);
             }
             if (named != null && named.box != null) label(ctx, named);
@@ -461,7 +586,8 @@ public class AllHudsScreen extends Screen {
         hud.box = hud.draw(ctx, width, height);
         if (hud.box == null) return;
         Box b = hud.box;
-        int x = Math.max(0, b.x - 2), y = Math.max(0, b.y - 2), w = Math.min(width, b.x + b.w + 2) - x, h = Math.min(height, b.y + b.h + 2) - y;
+        int x = Math.max(0, b.x - 2), y = Math.max(0, b.y - 2), w = Math.min(width, b.x + b.w + 2) - x,
+                h = Math.min(height, b.y + b.h + 2) - y;
         boolean on = hud.on();
         if (on) {
             RenderUtils.drawOutline(ctx, x, y, w, h, 1, marked ? UiStyle.highlight() : 0x70FFFFFF);
@@ -474,7 +600,7 @@ public class AllHudsScreen extends Screen {
     }
 
     private static Component title(Hud hud) {
-        return Component.literal(hud.name + " \u00a77" + hud.size() + "% " + (hud.on() ? "\u00a7aON" : "\u00a7cOFF"));
+        return Component.literal(hud.name + " §7" + hud.size() + "% " + (hud.on() ? "§aON" : "§cOFF"));
     }
 
     /** The name of a HUD, above it or below it. */
@@ -493,8 +619,7 @@ public class AllHudsScreen extends Screen {
         if (minecraft.level == null) super.extractBackground(ctx, mouseX, mouseY, delta);
     }
 
-    // ── Mouse and keys ────────────────────────────────────────────────────
-
+    // Mouse and keys
     /** The HUD at this place: the smallest one, so a big one never hides another. */
     private Hud at(double x, double y) {
         Hud best = null;
@@ -600,7 +725,8 @@ public class AllHudsScreen extends Screen {
     private boolean nudge(int dx, int dy) {
         if (selected == null || selected.box == null || menu != null) return false;
         Box b = selected.box;
-        if (dx < 0 && b.x <= 0 || dx > 0 && b.x + b.w >= width || dy < 0 && b.y <= 0 || dy > 0 && b.y + b.h >= height) return true; // at the edge
+        if (dx < 0 && b.x <= 0 || dx > 0 && b.x + b.w >= width || dy < 0 && b.y <= 0 || dy > 0 && b.y + b.h >= height)
+            return true; // at the edge
         remember(selected.id + " nudge");
         selected.moveTo(selected.x() + dx, selected.y() + dy, width, height);
         rebuildWidgets();
@@ -628,8 +754,7 @@ public class AllHudsScreen extends Screen {
         return key(input.key(), input.hasControlDownWithQuirk()) || super.keyPressed(input);
     }
 
-    // ── Closing ───────────────────────────────────────────────────────────
-
+    // Closing
     @Override
     public void removed() {
         super.removed();
@@ -642,9 +767,8 @@ public class AllHudsScreen extends Screen {
     }
 
     @Override
-    public void onClose() {
-        minecraft.setScreen(parent);
-    }
+    public void onClose() { minecraft.setScreen(parent); }
 
-    @Override public boolean isPauseScreen() { return false; }
+    @Override
+    public boolean isPauseScreen() { return false; }
 }

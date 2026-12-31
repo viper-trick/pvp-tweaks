@@ -1,6 +1,7 @@
 package com.pvptweaks.gui;
 
 import com.pvptweaks.config.PvpTweaksConfig;
+import java.util.function.Consumer;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
@@ -25,62 +26,65 @@ public class ParticlesScreen extends Screen {
         int spacing = compact ? 19 : 26;
 
         addRenderableWidget(new ModernButtonWidget(x, y, 180, compact ? 18 : 20,
-            Component.literal("Crit Particles: " + (cfg.showHitParticles ? "ON" : "OFF")), () -> {
-            cfg.showHitParticles = !cfg.showHitParticles;
-            refresh();
-        }));
+                Component.literal("Crit Particles: " + (cfg.showHitParticles ? "ON" : "OFF")), () -> {
+                    cfg.showHitParticles = !cfg.showHitParticles;
+                    refresh();
+                }));
         y += spacing;
 
         addSlider(x, y, "totem", "Totem Particles", cfg.totemPopScalePct, 0, 200, 100,
-            v -> cfg.totemPopScalePct = v.intValue());
+                v -> cfg.totemPopScalePct = v.intValue());
         y += spacing;
 
         addSlider(x, y, "endRod", "End Rod Particles", cfg.crystalParticlePct, 0, 200, 100,
-            v -> cfg.crystalParticlePct = v.intValue());
+                v -> cfg.crystalParticlePct = v.intValue());
         y += spacing;
 
         addSlider(x, y, "crystal", "Crystal Particles", cfg.enderExplosionParticlePct, 0, 200, 100,
-            v -> cfg.enderExplosionParticlePct = v.intValue());
+                v -> cfg.enderExplosionParticlePct = v.intValue());
         y += spacing;
 
         addSlider(x, y, "anchor", "Anchor Particles", cfg.anchorExplosionParticlePct, 0, 200, 100,
-            v -> cfg.anchorExplosionParticlePct = v.intValue());
+                v -> cfg.anchorExplosionParticlePct = v.intValue());
         y += spacing;
 
         addSlider(x, y, "tnt", "TNT Particles", cfg.tntExplosionParticlePct, 0, 200, 100,
-            v -> cfg.tntExplosionParticlePct = v.intValue());
+                v -> cfg.tntExplosionParticlePct = v.intValue());
         y += spacing;
 
         addSlider(x, y, "creeper", "Creeper Particles", cfg.creeperExplosionParticlePct, 0, 200, 100,
-            v -> cfg.creeperExplosionParticlePct = v.intValue());
+                v -> cfg.creeperExplosionParticlePct = v.intValue());
         y += spacing;
 
         addSlider(x, y, "bed", "Bed Particles", cfg.bedExplosionParticlePct, 0, 200, 100,
-            v -> cfg.bedExplosionParticlePct = v.intValue());
+                v -> cfg.bedExplosionParticlePct = v.intValue());
         y += spacing;
 
         addSlider(x, y, "ghast", "Ghast Particles", cfg.ghastExplosionParticlePct, 0, 200, 100,
-            v -> cfg.ghastExplosionParticlePct = v.intValue());
+                v -> cfg.ghastExplosionParticlePct = v.intValue());
         y += spacing;
 
         addSlider(x, y, "wind_charge", "Wind Particles", cfg.windChargeParticlePct, 0, 200, 100,
-            v -> cfg.windChargeParticlePct = v.intValue());
+                v -> cfg.windChargeParticlePct = v.intValue());
         y += spacing;
 
         addRenderableWidget(new ModernButtonWidget(this.width - PANEL_W + 20, height - (compact ? 22 : 35), 60, 20,
-            Component.literal("Done"), () -> {
-            PvpTweaksConfig.save();
-            minecraft.setScreen(parent);
-        }));
+                Component.literal("Done"), () -> {
+                    PvpTweaksConfig.save();
+                    minecraft.setScreen(parent);
+                }));
     }
 
-    private void addSlider(int x, int y, String kind, String label, double val, double min, double max, double defVal, java.util.function.Consumer<Double> setter) {
-        var slider = addRenderableWidget(new CustomSliderWidget(x, y, 155, this.height < 340 ? 18 : 20, label, val, min, max, true, setter));
+    private void addSlider(int x, int y, String kind, String label, double val, double min, double max, double defVal,
+            Consumer<Double> setter) {
+        var slider = addRenderableWidget(
+                new CustomSliderWidget(x, y, 155, this.height < 340 ? 18 : 20, label, val, min, max, true, setter));
         slider.sample = SliderPreview.particles(kind);
-        addRenderableWidget(new ModernButtonWidget(x + 160, y, 20, this.height < 340 ? 18 : 20, Component.literal("\u21ba"), () -> {
-            setter.accept(defVal);
-            refresh();
-        }));
+        addRenderableWidget(
+                new ModernButtonWidget(x + 160, y, 20, this.height < 340 ? 18 : 20, Component.literal("↺"), () -> {
+                    setter.accept(defVal);
+                    refresh();
+                }));
     }
 
     private void refresh() {
@@ -89,14 +93,13 @@ public class ParticlesScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
-    }
+    public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {}
 
     @Override
     public void render(GuiGraphics ctx, int mx, int my, float delta) {
         RenderUtils.drawGradientRect(ctx, width - PANEL_W, 0, PANEL_W, height, UiPalette.BACKGROUND, 0xCC050505);
         RenderUtils.drawOutline(ctx, width - PANEL_W - 1, 0, 1, height, 1, UiPalette.BORDER);
-        ctx.drawString(font, Component.literal("\u00a7lPARTICLES"), width - PANEL_W + 20, 15, UiStyle.highlight());
+        ctx.drawString(font, Component.literal("§lPARTICLES"), width - PANEL_W + 20, 15, UiStyle.highlight());
         super.render(ctx, mx, my, delta);
     }
 
@@ -110,5 +113,6 @@ public class ParticlesScreen extends Screen {
         return super.keyPressed(input);
     }
 
-    @Override public boolean isPauseScreen() { return false; }
+    @Override
+    public boolean isPauseScreen() { return false; }
 }

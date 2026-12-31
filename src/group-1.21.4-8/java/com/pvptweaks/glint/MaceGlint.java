@@ -7,8 +7,8 @@ import com.pvptweaks.api.Setting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -44,11 +44,12 @@ public final class MaceGlint {
     public static void register(AddonContext page) {
         page.description("Tell your Density and Breach maces apart by the color of their glint.");
         enabled = page.toggle("enabled", "Colored Mace Glint", false)
-            .tooltip("Density and Breach maces get an enchantment glint in their own color. Only your own maces change");
+                .tooltip(
+                        "Density and Breach maces get an enchantment glint in their own color. Only your own maces change");
         density = page.color("density", "Density", 0xFFFF7A00).enabledWhen(enabled::get)
-            .tooltip("The glint of maces with Density");
+                .tooltip("The glint of maces with Density");
         breach = page.color("breach", "Breach", 0xFF00D5FF).enabledWhen(enabled::get)
-            .tooltip("The glint of maces with Breach");
+                .tooltip("The glint of maces with Breach");
         ((SettingImpl.Color) density).icon(() -> sample(Enchantments.DENSITY));
         ((SettingImpl.Color) breach).icon(() -> sample(Enchantments.BREACH));
         AddonManager.onTick(MaceGlint::tick);
@@ -67,15 +68,13 @@ public final class MaceGlint {
         LOADED[kind] = color;
     }
 
-    public static ResourceLocation texture(int kind) {
-        return TEXTURES[kind];
-    }
+    public static ResourceLocation texture(int kind) { return TEXTURES[kind]; }
 
     /** Which glint an item gets. Other players' maces always keep Minecraft's own. */
     public static int of(ItemStack stack, ItemDisplayContext context, Object owner) {
         if (!stack.is(Items.MACE) || enabled == null || !enabled.get()) return NONE;
         boolean mine = context == ItemDisplayContext.GUI || context.firstPerson()
-            || owner != null && owner == Minecraft.getInstance().player;
+                || owner != null && owner == Minecraft.getInstance().player;
         if (!mine) return NONE;
         ItemEnchantments enchantments = stack.getEnchantments();
         int densityLevel = 0;
@@ -95,14 +94,15 @@ public final class MaceGlint {
         if (mc.level == null) return ItemStack.EMPTY;
         ItemStack mace = new ItemStack(Items.MACE);
         mc.level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(enchantment)
-            .ifPresent(holder -> mace.enchant(holder, 1));
+                .ifPresent(holder -> mace.enchant(holder, 1));
         return mace;
     }
 
     /** Minecraft squares the glint when it adds it, so the root keeps the color you picked. */
     static int recolor(int pixel, int color) {
         int light = Math.max(pixel >> 16 & 255, Math.max(pixel >> 8 & 255, pixel & 255));
-        return pixel & 0xFF000000 | channel(light, color >> 16) << 16 | channel(light, color >> 8) << 8 | channel(light, color);
+        return pixel & 0xFF000000 | channel(light, color >> 16) << 16 | channel(light, color >> 8) << 8
+                | channel(light, color);
     }
 
     private static int channel(int light, int color) {

@@ -1,18 +1,20 @@
 package com.pvptweaks.gui;
 
+import com.pvptweaks.addon.AddonHud;
 import com.pvptweaks.config.PvpTweaksConfig;
 import com.pvptweaks.config.SoundProfile;
+import com.pvptweaks.sound.CustomSoundManager;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.Identifier;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 public class DurabilityHudRenderer {
@@ -20,8 +22,11 @@ public class DurabilityHudRenderer {
     public static boolean sampleActive = false;
     private static long lastAlertTime = 0;
 
-    /** What makes it the same item when the player comes back to it. The durability and the lore can change meanwhile. */
-    private record Worn(net.minecraft.world.item.Item item, Object enchantments) {}
+    /**
+     * What makes it the same item when the player comes back to it. The durability and the lore can change meanwhile.
+     */
+    private record Worn(Item item, Object enchantments) {}
+
     /** How many of each worn item the alert already sounded for. */
     private static final Map<Worn, Integer> alerted = new HashMap<>();
 
@@ -42,7 +47,8 @@ public class DurabilityHudRenderer {
         // Worn items anywhere in the inventory, so switching to another slot and back is not a new alert.
         // One that was repaired, dropped or broken is forgotten, and can alert again.
         Map<Worn, Integer> worn = new HashMap<>();
-        for (int i = 0; i < client.player.getInventory().getContainerSize(); i++) countWorn(client.player.getInventory().getItem(i), worn);
+        for (int i = 0; i < client.player.getInventory().getContainerSize(); i++)
+            countWorn(client.player.getInventory().getItem(i), worn);
         countWorn(client.player.containerMenu.getCarried(), worn);
         alerted.keySet().retainAll(worn.keySet());
         alerted.replaceAll((item, count) -> Math.min(count, worn.get(item)));
@@ -50,7 +56,8 @@ public class DurabilityHudRenderer {
         // Blinks, and the sound starts with a blink
         boolean blink = cfg.durabilityHudLowAlert && System.currentTimeMillis() % 1000 < 500;
         if (blink) for (ItemStack stack : items) if (isLow(stack)) alert(stack, worn, cfg);
-        drawn = draw(context, client.font, items, cfg, client.getWindow().getGuiScaledWidth(), client.getWindow().getGuiScaledHeight(), blink);
+        drawn = draw(context, client.font, items, cfg, client.getWindow().getGuiScaledWidth(),
+                client.getWindow().getGuiScaledHeight(), blink);
     }
 
     /** The items of the player that the HUD shows now. */
@@ -79,8 +86,8 @@ public class DurabilityHudRenderer {
         Worn item = worn(stack);
         int count = worn.getOrDefault(item, 1);
         boolean play = cfg.durabilityAlertSoundOnce
-            ? count > alerted.getOrDefault(item, 0)
-            : System.currentTimeMillis() - lastAlertTime >= 5000;
+                ? count > alerted.getOrDefault(item, 0)
+                : System.currentTimeMillis() - lastAlertTime >= 5000;
         if (!play) return;
         playSound(cfg.soundDurabilityLow);
         lastAlertTime = System.currentTimeMillis();
@@ -94,7 +101,8 @@ public class DurabilityHudRenderer {
      * Draws the items and says where they ended up. The slots always stay on the screen and can touch every edge of it.
      * Numbers without room above or to the right of the items go to the other side.
      */
-    static Area draw(GuiGraphics context, net.minecraft.client.gui.Font font, List<ItemStack> items, PvpTweaksConfig cfg, int screenW, int screenH, boolean blink) {
+    static Area draw(GuiGraphics context, Font font, List<ItemStack> items, PvpTweaksConfig cfg, int screenW,
+            int screenH, boolean blink) {
         boolean column = "vertical".equals(cfg.durabilityHudAlign);
         float scale = cfg.durabilityHudScalePct / 100.0f;
         int pad = cfg.durabilityHudBackground ? 3 : 0; // from an item to the edge of its slot
@@ -112,7 +120,7 @@ public class DurabilityHudRenderer {
             ItemStack stack = items.get(i);
             int ix = column ? 0 : i * step;
             int iy = column ? i * step : 0;
-            if (cfg.durabilityHudBackground) com.pvptweaks.addon.AddonHud.drawSlot(context, ix, iy);
+            if (cfg.durabilityHudBackground) AddonHud.drawSlot(context, ix, iy);
             boolean low = isLow(stack);
             if (low && blink) context.fill(ix, iy, ix + 16, iy + 16, 0x66FF0000);
             context.renderItem(stack, ix, iy);
@@ -127,7 +135,8 @@ public class DurabilityHudRenderer {
                 ty = iy + 4;
             } else {
                 // wider than its slot, so the first and the last one may need to move in a little
-                tx = (int) Math.max(Math.ceil(-x / scale), Math.min(ix + 8 - tw / 2, Math.floor((screenW - x) / scale) - tw));
+                tx = (int) Math.max(Math.ceil(-x / scale),
+                        Math.min(ix + 8 - tw / 2, Math.floor((screenW - x) / scale) - tw));
                 ty = otherSide ? 16 + pad + 2 : -pad - 10;
             }
             context.drawString(font, text, tx, ty, low ? 0xFFFF5555 : 0xFFFFFFFF);
@@ -137,7 +146,8 @@ public class DurabilityHudRenderer {
             bottom = Math.max(bottom, ty + 8);
         }
         HudScale.pop(context);
-        return new Area(x, y, x + Math.round(left * scale), y + Math.round(top * scale), x + Math.round(right * scale), y + Math.round(bottom * scale));
+        return new Area(x, y, x + Math.round(left * scale), y + Math.round(top * scale), x + Math.round(right * scale),
+                y + Math.round(bottom * scale));
     }
 
     private static int inside(float position, float pad, float size, int screen) {
@@ -149,9 +159,7 @@ public class DurabilityHudRenderer {
         return stack.isDamageableItem() && stack.getDamageValue() > stack.getMaxDamage() * 0.9;
     }
 
-    private static Worn worn(ItemStack stack) {
-        return new Worn(stack.getItem(), stack.getEnchantments());
-    }
+    private static Worn worn(ItemStack stack) { return new Worn(stack.getItem(), stack.getEnchantments()); }
 
     private static void countWorn(ItemStack stack, Map<Worn, Integer> into) {
         if (isLow(stack)) into.merge(worn(stack), 1, Integer::sum);
@@ -160,21 +168,25 @@ public class DurabilityHudRenderer {
     /** What was drawn last, for the adjuster. Null when there was nothing to draw. */
     static Area drawn;
 
-    /** Distance between two items. Slots share a border, like in the hotbar. In a row it grows with the numbers, so four digits do not touch the next item's. */
-    static int step(net.minecraft.client.gui.Font font, List<ItemStack> items, PvpTweaksConfig cfg) {
+    /**
+     * Distance between two items. Slots share a border, like in the hotbar. In a row it grows with the numbers, so four
+     * digits do not touch the next item's.
+     */
+    static int step(Font font, List<ItemStack> items, PvpTweaksConfig cfg) {
         int step = 20;
         if ("vertical".equals(cfg.durabilityHudAlign) || !cfg.durabilityHudShowExact) return step;
         for (ItemStack stack : items) {
-            if (stack.isDamageableItem()) step = Math.max(step, font.width(String.valueOf(stack.getMaxDamage() - stack.getDamageValue())) + 3);
+            if (stack.isDamageableItem())
+                step = Math.max(step, font.width(String.valueOf(stack.getMaxDamage() - stack.getDamageValue())) + 3);
         }
         return step;
     }
 
     private static void playSound(SoundProfile p) {
         if (Minecraft.getInstance().player == null) return;
-        Identifier id = p.isCustom() ? com.pvptweaks.sound.CustomSoundManager.registerCustomSound(p.customPath)
-            : p.isPreset() ? Identifier.tryParse(p.presetId)
-            : Identifier.withDefaultNamespace("ui.button.click");
-        if (id != null) com.pvptweaks.sound.CustomSoundManager.playPlain(id, p.pitchPct / 100f, p.volumePct / 100f);
+        Identifier id = p.isCustom() ? CustomSoundManager.registerCustomSound(p.customPath)
+                : p.isPreset() ? Identifier.tryParse(p.presetId)
+                        : Identifier.withDefaultNamespace("ui.button.click");
+        if (id != null) CustomSoundManager.playPlain(id, p.pitchPct / 100f, p.volumePct / 100f);
     }
 }

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.pvptweaks.config.PvpTweaksConfig;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ScreenEffectRenderer;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -14,7 +15,8 @@ public class FireOverlayMixin {
 
     @Inject(method = "renderFire",
             at = @At("HEAD"), cancellable = true, require = 0)
-    private static void pvptweaks$fireHead(PoseStack matrices, MultiBufferSource vertexConsumers, net.minecraft.client.renderer.texture.TextureAtlasSprite sprite, CallbackInfo ci) {
+    private static void pvptweaks$fireHead(PoseStack matrices, MultiBufferSource vertexConsumers,
+            TextureAtlasSprite sprite, CallbackInfo ci) {
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
         float scale = cfg.getFireOverlayScale();
 
@@ -31,7 +33,8 @@ public class FireOverlayMixin {
 
     @Inject(method = "renderFire",
             at = @At("RETURN"), require = 0)
-    private static void pvptweaks$fireTail(PoseStack matrices, MultiBufferSource vertexConsumers, net.minecraft.client.renderer.texture.TextureAtlasSprite sprite, CallbackInfo ci) {
+    private static void pvptweaks$fireTail(PoseStack matrices, MultiBufferSource vertexConsumers,
+            TextureAtlasSprite sprite, CallbackInfo ci) {
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
         float scale = cfg.getFireOverlayScale();
 

@@ -1,12 +1,12 @@
 package com.pvptweaks.gui;
 
-import org.lwjgl.glfw.GLFW;
 import java.util.function.Consumer;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
+import org.lwjgl.glfw.GLFW;
 
 public class ProfileNameScreen extends Screen {
     private final Screen parent;
@@ -31,8 +31,10 @@ public class ProfileNameScreen extends Screen {
         addRenderableWidget(nameField);
         setInitialFocus(nameField);
 
-        addRenderableWidget(new ModernButtonWidget(midX - 102, this.height / 2 + 16, 100, 20, (Component)Component.literal("Save"), () -> confirm()));
-        addRenderableWidget(new ModernButtonWidget(midX + 2, this.height / 2 + 16, 100, 20, (Component)Component.literal("Cancel"), () -> minecraft.setScreen(parent)));
+        addRenderableWidget(new ModernButtonWidget(midX - 102, this.height / 2 + 16, 100, 20,
+                (Component) Component.literal("Save"), () -> confirm()));
+        addRenderableWidget(new ModernButtonWidget(midX + 2, this.height / 2 + 16, 100, 20,
+                (Component) Component.literal("Cancel"), () -> minecraft.setScreen(parent)));
     }
 
     private void confirm() {
@@ -43,8 +45,14 @@ public class ProfileNameScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent input) {
-        if (input.key() == GLFW.GLFW_KEY_ENTER) { confirm(); return true; }
-        if (input.key() == GLFW.GLFW_KEY_ESCAPE) { minecraft.setScreen(parent); return true; }
+        if (input.key() == GLFW.GLFW_KEY_ENTER) {
+            confirm();
+            return true;
+        }
+        if (input.key() == GLFW.GLFW_KEY_ESCAPE) {
+            minecraft.setScreen(parent);
+            return true;
+        }
         return super.keyPressed(input);
     }
 
@@ -52,7 +60,8 @@ public class ProfileNameScreen extends Screen {
     public void render(GuiGraphics ctx, int mx, int my, float delta) {
         RenderUtils.drawGradientRect(ctx, 0, 0, width, height, UiPalette.GRADIENT_START, UiPalette.GRADIENT_END);
         RenderUtils.window(ctx, width / 2 - 120, height / 2 - 50, 240, 100);
-        ctx.drawCenteredString(font, Component.literal("\u00a7lSAVE PROFILE"), this.width / 2, this.height / 2 - 40, UiStyle.highlight());
+        ctx.drawCenteredString(font, Component.literal("§lSAVE PROFILE"), this.width / 2, this.height / 2 - 40,
+                UiStyle.highlight());
         super.render(ctx, mx, my, delta);
     }
 }

@@ -23,18 +23,19 @@ public class LungeScreen extends Screen {
         int y = 45;
 
         addRenderableWidget(new ModernButtonWidget(x, y, 180, 20,
-            Component.literal("Lunge Counter: " + (cfg.lungeCounterEnabled ? "ON" : "OFF")), () -> {
-            cfg.lungeCounterEnabled = !cfg.lungeCounterEnabled;
-            refresh();
-        })); y += 26;
+                Component.literal("Lunge Counter: " + (cfg.lungeCounterEnabled ? "ON" : "OFF")), () -> {
+                    cfg.lungeCounterEnabled = !cfg.lungeCounterEnabled;
+                    refresh();
+                }));
+        y += 26;
 
         addRenderableWidget(new ModernButtonWidget(x, y, 180, 20,
-            Component.literal("\u26ef Move / Resize"), () -> {
-            minecraft.setScreenAndShow(new LungeAdjusterScreen(this));
-        }));
+                Component.literal("⛯ Move / Resize"), () -> {
+                    minecraft.setScreenAndShow(new LungeAdjusterScreen(this));
+                }));
 
         addRenderableWidget(new ModernButtonWidget(x, height - 35, 60, 20,
-            Component.literal("Done"), this::onClose));
+                Component.literal("Done"), this::onClose));
     }
 
     private void refresh() {
@@ -43,14 +44,13 @@ public class LungeScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-    }
+    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {}
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor ctx, int mx, int my, float delta) {
         RenderUtils.drawGradientRect(ctx, width - PANEL_W, 0, PANEL_W, height, UiPalette.BACKGROUND, 0xCC050505);
         RenderUtils.drawOutline(ctx, width - PANEL_W - 1, 0, 1, height, 1, UiPalette.BORDER);
-        ctx.text(font, Component.literal("\u00a7lLUNGE COUNTER"), width - PANEL_W + 20, 15, UiStyle.highlight());
+        ctx.text(font, Component.literal("§lLUNGE COUNTER"), width - PANEL_W + 20, 15, UiStyle.highlight());
         super.extractRenderState(ctx, mx, my, delta);
     }
 
@@ -69,5 +69,6 @@ public class LungeScreen extends Screen {
         minecraft.setScreenAndShow(parent);
     }
 
-    @Override public boolean isPauseScreen() { return false; }
+    @Override
+    public boolean isPauseScreen() { return false; }
 }

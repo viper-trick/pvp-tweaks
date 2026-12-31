@@ -29,7 +29,8 @@ public class RenderUtils {
         }
     }
 
-    public static void drawRoundedFill(GuiGraphics ctx, int x, int y, int totalWidth, int height, int radius, int fillWidth, int color) {
+    public static void drawRoundedFill(GuiGraphics ctx, int x, int y, int totalWidth, int height, int radius,
+            int fillWidth, int color) {
         if (!UiStyle.isModern()) radius = 0;
         if (fillWidth <= 0 || height <= 0) return;
         fillWidth = Math.min(fillWidth, totalWidth);
@@ -59,7 +60,8 @@ public class RenderUtils {
         }
     }
 
-    public static void drawGradientRect(GuiGraphics context, int x, int y, int width, int height, int startColor, int endColor) {
+    public static void drawGradientRect(GuiGraphics context, int x, int y, int width, int height, int startColor,
+            int endColor) {
         boolean side = startColor == UiPalette.BACKGROUND; // the panels next to a preview
         if (side && UiStyle.isColorful()) {
             startColor = 0xE62A1C52;
@@ -81,10 +83,11 @@ public class RenderUtils {
         }
         context.fillGradient(x, y, x + width, y + height, startColor, endColor);
     }
-    
+
     /** The line around a whole screen. Minecraft's own screens have none. */
     public static void frame(GuiGraphics ctx, int x, int y, int w, int h) {
-        if (!UiStyle.isMc()) drawOutline(ctx, x, y, w, h, 1, UiStyle.isColorful() ? fade(UiStyle.accent(), 0x80) : UiPalette.BORDER);
+        if (!UiStyle.isMc())
+            drawOutline(ctx, x, y, w, h, 1, UiStyle.isColorful() ? fade(UiStyle.accent(), 0x80) : UiPalette.BORDER);
     }
 
     /** The area behind a list. MC like: dark, between the two lines Minecraft draws around its lists. */
@@ -142,7 +145,8 @@ public class RenderUtils {
         context.fill(x + width - thickness, y, x + width, y + height, color);
     }
 
-    public static void drawRoundedOutline(GuiGraphics ctx, int x, int y, int width, int height, int radius, int thickness, int color) {
+    public static void drawRoundedOutline(GuiGraphics ctx, int x, int y, int width, int height, int radius,
+            int thickness, int color) {
         if (!UiStyle.isModern()) radius = 0;
         if (radius <= 0 || radius >= Math.min(width / 2, height / 2)) {
             drawOutline(ctx, x, y, width, height, thickness, color);

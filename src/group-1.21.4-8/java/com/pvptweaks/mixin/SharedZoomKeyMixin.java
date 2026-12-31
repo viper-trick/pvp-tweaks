@@ -2,6 +2,7 @@ package com.pvptweaks.mixin;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.pvptweaks.PvpTweaksClient;
+import java.util.Map;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
 import org.spongepowered.asm.mixin.Final;
@@ -11,8 +12,6 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import java.util.Map;
 
 /**
  * Up to 1.21.8 a key can do only one thing, and C already belongs to "Save Hotbar Activator".
@@ -37,6 +36,7 @@ public abstract class SharedZoomKeyMixin {
     @Unique
     private static boolean pvptweaks$isHiddenZoom(InputConstants.Key key) {
         KeyMapping zoom = PvpTweaksClient.zoomKeyBinding;
-        return zoom != null && !zoom.isUnbound() && MAP.get(key) != zoom && KeyBindingHelper.getBoundKeyOf(zoom).equals(key);
+        return zoom != null && !zoom.isUnbound() && MAP.get(key) != zoom
+                && KeyBindingHelper.getBoundKeyOf(zoom).equals(key);
     }
 }

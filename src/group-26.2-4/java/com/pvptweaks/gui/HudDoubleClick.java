@@ -22,13 +22,15 @@ public final class HudDoubleClick {
 
     public static void register() {
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-            if (watched(screen)) ScreenMouseEvents.allowMouseClick(screen).register((s, click) -> click(s, click.x(), click.y(), click.button()));
+            if (watched(screen)) ScreenMouseEvents.allowMouseClick(screen)
+                    .register((s, click) -> click(s, click.x(), click.y(), click.button()));
         });
     }
 
     private static boolean watched(Screen screen) {
-        return screen instanceof ChatScreen || screen instanceof PvpTweaksHubScreen || screen instanceof AddonSettingsScreen
-            || screen instanceof DurabilityScreen || screen instanceof CpsScreen || screen instanceof LungeScreen;
+        return screen instanceof ChatScreen || screen instanceof PvpTweaksHubScreen
+                || screen instanceof AddonSettingsScreen
+                || screen instanceof DurabilityScreen || screen instanceof CpsScreen || screen instanceof LungeScreen;
     }
 
     /** False when the click was the second one on a HUD, and the screen should not see it. */
@@ -59,7 +61,8 @@ public final class HudDoubleClick {
         Screen addon = AddonHudScreen.at(parent, x, y, screen.width, screen.height);
         if (addon != null) return addon;
         DurabilityHudRenderer.Area items = DurabilityHudRenderer.drawn;
-        if (cfg.durabilityHudEnabled && items != null && inside(x, y, items.left(), items.top(), items.right(), items.bottom())) {
+        if (cfg.durabilityHudEnabled && items != null
+                && inside(x, y, items.left(), items.top(), items.right(), items.bottom())) {
             return new DurabilityAdjusterScreen(parent);
         }
         if (cfg.cpsEnabled) {
@@ -69,7 +72,8 @@ public final class HudDoubleClick {
         }
         if (cfg.lungeCounterEnabled && !Spears.find(client.player).isEmpty()) {
             LungeHudRenderer.Box box = LungeHudRenderer.box(client, cfg, "5", false);
-            if (inside(x, y, box.x(), box.y(), box.x() + box.width(), box.y() + box.height())) return new LungeAdjusterScreen(parent);
+            if (inside(x, y, box.x(), box.y(), box.x() + box.width(), box.y() + box.height()))
+                return new LungeAdjusterScreen(parent);
         }
         return null;
     }

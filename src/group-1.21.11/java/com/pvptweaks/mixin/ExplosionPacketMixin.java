@@ -1,8 +1,10 @@
 package com.pvptweaks.mixin;
 
 import com.pvptweaks.ExplosionTracker;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundExplodePacket;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -17,15 +19,15 @@ public class ExplosionPacketMixin {
         Vec3 c = packet.center();
         float radius = packet.radius();
 
-        // Crystal (radius ≥ 5.5) and Anchor (radius ≥ 4.5) - existing logic
+        // A crystal has a radius of 6, an anchor or a bed 5
         if (radius >= 5.5f) {
             ExplosionTracker.recordCrystal(c.x, c.y, c.z);
             return;
         }
         if (radius >= 4.5f) {
             // Beds and respawn anchors have the same radius; only beds explode in the Nether.
-            var level = net.minecraft.client.Minecraft.getInstance().level;
-            if (level != null && level.dimension() == net.minecraft.world.level.Level.NETHER) {
+            var level = Minecraft.getInstance().level;
+            if (level != null && level.dimension() == Level.NETHER) {
                 ExplosionTracker.recordOther(c.x, c.y, c.z, ExplosionTracker.OtherType.BED);
                 return;
             }
@@ -33,14 +35,8 @@ public class ExplosionPacketMixin {
             return;
         }
 
-        // Classify "Other Explosions" by radius heuristics:
-        //   Wind Charge ≈ 1.5  (small, fast)
-        //   Ghast       ≈ 1.0
-        //   Creeper     ≈ 3.0
-        //   TNT         ≈ 4.0
-        //   Bed         ≈ 5.0  (in Nether/End)
-        //
-        // These are approximate. Servers may tweak them; we classify generously.
+        // The rest by radius: ghast 1, wind charge about 1.5, creeper 3, TNT 4. The limits leave room for servers
+        // that change them.
         ExplosionTracker.OtherType type;
         if (radius <= 1.1f) {
             type = ExplosionTracker.OtherType.GHAST;

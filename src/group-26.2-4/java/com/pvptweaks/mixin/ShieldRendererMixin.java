@@ -1,8 +1,9 @@
 package com.pvptweaks.mixin;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import com.pvptweaks.config.PvpTweaksConfig;
 import com.pvptweaks.util.ShieldSampleStack;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
@@ -10,6 +11,7 @@ import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -25,8 +27,7 @@ public class ShieldRendererMixin {
             SubmitNodeCollector collector,
             PlayerRenderState playerRenderState,
             FirstPersonHandsAndItemsRenderState renderState,
-            CallbackInfo ci
-    ) {
+            CallbackInfo ci) {
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
         if (cfg.shieldSampleShield && PvpTweaksConfig.adjusterOpen) {
             if (renderState.offHandItem == null || renderState.offHandItem.isEmpty()) {
@@ -48,8 +49,7 @@ public class ShieldRendererMixin {
             PoseStack matrices,
             SubmitNodeCollector collector,
             int light,
-            CallbackInfo ci
-    ) {
+            CallbackInfo ci) {
         if (matrices == null || itemStack == null || itemStack.isEmpty()) return;
         if (itemStack.getItem() != Items.SHIELD) return;
 
@@ -62,13 +62,13 @@ public class ShieldRendererMixin {
             matrices.translate(ox, oy, oz);
         }
         if (cfg.shieldRotX != 0) {
-            matrices.mulPose(new org.joml.Matrix4f().rotation(com.mojang.math.Axis.XP.rotationDegrees(cfg.shieldRotX)));
+            matrices.mulPose(new Matrix4f().rotation(Axis.XP.rotationDegrees(cfg.shieldRotX)));
         }
         if (cfg.shieldRotY != 0) {
-            matrices.mulPose(new org.joml.Matrix4f().rotation(com.mojang.math.Axis.YP.rotationDegrees(cfg.shieldRotY)));
+            matrices.mulPose(new Matrix4f().rotation(Axis.YP.rotationDegrees(cfg.shieldRotY)));
         }
         if (cfg.shieldRotZ != 0) {
-            matrices.mulPose(new org.joml.Matrix4f().rotation(com.mojang.math.Axis.ZP.rotationDegrees(cfg.shieldRotZ)));
+            matrices.mulPose(new Matrix4f().rotation(Axis.ZP.rotationDegrees(cfg.shieldRotZ)));
         }
     }
 }

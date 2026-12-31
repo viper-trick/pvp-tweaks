@@ -14,7 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class FireOverlayMixin {
 
     @Inject(method = "submitFire", at = @At("HEAD"), cancellable = true)
-    private static void pvptweaks$fireHead(PoseStack poseStack, SubmitNodeCollector submitNodes, TextureAtlasSprite sprite, CallbackInfo ci) {
+    private static void pvptweaks$fireHead(PoseStack poseStack, SubmitNodeCollector submitNodes,
+            TextureAtlasSprite sprite, CallbackInfo ci) {
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
         float scale = cfg.getFireOverlayScale();
         if (scale <= 0.0f) {
@@ -30,7 +31,8 @@ public class FireOverlayMixin {
     }
 
     @Inject(method = "submitFire", at = @At("RETURN"))
-    private static void pvptweaks$fireTail(PoseStack poseStack, SubmitNodeCollector submitNodes, TextureAtlasSprite sprite, CallbackInfo ci) {
+    private static void pvptweaks$fireTail(PoseStack poseStack, SubmitNodeCollector submitNodes,
+            TextureAtlasSprite sprite, CallbackInfo ci) {
         float scale = PvpTweaksConfig.get().getFireOverlayScale();
         if (scale != 1.0f) {
             poseStack.popPose();

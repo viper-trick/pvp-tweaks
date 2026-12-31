@@ -1,17 +1,15 @@
 package com.pvptweaks.gui;
 
+import java.util.Locale;
+import java.util.function.Consumer;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.network.chat.Component;
-
-import java.util.function.Consumer;
 
 public class CustomSliderWidget extends AbstractSliderButton {
     private final String prefix;
     private final double min;
     private final double max;
-    public double vanillaMin = Double.NaN;
-    public double vanillaMax = Double.NaN;
     private final Consumer<Double> setter;
     private final boolean isInt;
     public boolean forced = false;
@@ -19,7 +17,8 @@ public class CustomSliderWidget extends AbstractSliderButton {
     public SliderPreview.Sample sample;
     private String[] names;
 
-    public CustomSliderWidget(int x, int y, int width, int height, String prefix, double value, double min, double max, boolean isInt, Consumer<Double> setter) {
+    public CustomSliderWidget(int x, int y, int width, int height, String prefix, double value, double min, double max,
+            boolean isInt, Consumer<Double> setter) {
         super(x, y, width, height, Component.literal(""), (value - min) / (max - min));
         this.prefix = prefix;
         this.min = min;
@@ -50,27 +49,18 @@ public class CustomSliderWidget extends AbstractSliderButton {
             this.setMessage(Component.literal("§7" + prefix + ": " + valStr + "% (Forced)"));
             return;
         }
-        String valStr = names != null ? "\u00a7e" + names[(int) val] : formatValueWithColor(val);
-        this.setMessage(Component.literal(prefix + ": " + valStr).withStyle(style -> style.withColor(UiStyle.text() & 0xFFFFFF)));
+        String valStr = names != null ? "§e" + names[(int) val] : formatValueWithColor(val);
+        this.setMessage(Component.literal(prefix + ": " + valStr)
+                .withStyle(style -> style.withColor(UiStyle.text() & 0xFFFFFF)));
     }
 
     private String formatValueWithColor(double val) {
-        // If vanilla range is set and value is outside it, show red
-        if (!Double.isNaN(vanillaMin) && val < vanillaMin) {
-            String vs = isInt ? String.valueOf((int) val) : String.format("%.1f", val);
-            return "§c" + vs + "§r";
-        }
-        if (!Double.isNaN(vanillaMax) && val > vanillaMax) {
-            String vs = isInt ? String.valueOf((int) val) : String.format("%.1f", val);
-            return "§c" + vs + "§r";
-        }
+        String lowerPrefix = prefix.toLowerCase(Locale.ROOT);
+        boolean isCrosshair = lowerPrefix.contains("size") || lowerPrefix.contains("gap") ||
+                lowerPrefix.contains("thickness") || lowerPrefix.contains("outline") ||
+                lowerPrefix.contains("red") || lowerPrefix.contains("green") ||
+                lowerPrefix.contains("blue") || lowerPrefix.contains("alpha");
 
-        String lowerPrefix = prefix.toLowerCase(java.util.Locale.ROOT);
-        boolean isCrosshair = lowerPrefix.contains("size") || lowerPrefix.contains("gap") || 
-                              lowerPrefix.contains("thickness") || lowerPrefix.contains("outline") ||
-                              lowerPrefix.contains("red") || lowerPrefix.contains("green") ||
-                              lowerPrefix.contains("blue") || lowerPrefix.contains("alpha");
-        
         if (isCrosshair) {
             String valStr = isInt ? String.valueOf((int) val) : String.format("%.1f", val);
             return "§e" + valStr;
@@ -79,14 +69,7 @@ public class CustomSliderWidget extends AbstractSliderButton {
         String valStr;
         if (val <= min + 0.001) {
             if (min == 0) {
-                String pLower = prefix.toLowerCase(java.util.Locale.ROOT);
-                if (pLower.contains("vol")) {
-                    valStr = "OFF";
-                } else if (pLower.contains("part")) {
-                    valStr = "none";
-                } else {
-                    valStr = "OFF";
-                }
+                valStr = lowerPrefix.contains("part") ? "none" : "OFF";
             } else {
                 valStr = isInt ? String.valueOf((int) val) : String.format("%.1f", val);
             }
@@ -138,7 +121,8 @@ public class CustomSliderWidget extends AbstractSliderButton {
             int x = this.getX(), y = this.getY();
             int accent = this.active && !forced ? UiStyle.accent() : 0xFF555566;
             ctx.fill(x, y, x + this.width, y + this.height, 0xFF000000);
-            ctx.fill(x + 1, y + 1, x + this.width - 1, y + this.height - 1, this.isHovered() ? accent : UiStyle.options.borders ? 0xFF33334A : 0xFF141422);
+            ctx.fill(x + 1, y + 1, x + this.width - 1, y + this.height - 1,
+                    this.isHovered() ? accent : UiStyle.options.borders ? 0xFF33334A : 0xFF141422);
             ctx.fill(x + 2, y + 2, x + this.width - 2, y + this.height - 2, 0xFF141422);
             int fill = (int) (this.value * (this.width - 4));
             ctx.fill(x + 2, y + 2, x + 2 + fill, y + this.height - 2, (accent & 0x00FFFFFF) | 0x99000000);
@@ -164,26 +148,28 @@ public class CustomSliderWidget extends AbstractSliderButton {
             RenderUtils.drawRoundedOutline(ctx, this.getX(), this.getY(), this.width, this.height, 8, 1, 0x20FFFFFF);
             int fillWidth = (int) (this.value * this.width);
             if (fillWidth > 0) {
-                RenderUtils.drawRoundedFill(ctx, this.getX(), this.getY(), this.width, this.height, 8, fillWidth, 0x40808080);
+                RenderUtils.drawRoundedFill(ctx, this.getX(), this.getY(), this.width, this.height, 8, fillWidth,
+                        0x40808080);
             }
             UiFit.text(ctx, this, 0xFFAAAAAA);
             return;
         }
 
         RenderUtils.drawRoundedRect(ctx, this.getX(), this.getY(), this.width, this.height, 8, 0x50000000);
-        if (UiStyle.options.borders) RenderUtils.drawRoundedOutline(ctx, this.getX(), this.getY(), this.width, this.height, 8, 1, 0x30FFFFFF);
-        
+        if (UiStyle.options.borders)
+            RenderUtils.drawRoundedOutline(ctx, this.getX(), this.getY(), this.width, this.height, 8, 1, 0x30FFFFFF);
+
         int fillWidth = (int) (this.value * this.width);
         if (fillWidth > 0) {
-            RenderUtils.drawRoundedFill(ctx, this.getX(), this.getY(), this.width, this.height, 8, fillWidth, UiStyle.modernAccent() & 0x80FFFFFF);
+            RenderUtils.drawRoundedFill(ctx, this.getX(), this.getY(), this.width, this.height, 8, fillWidth,
+                    UiStyle.modernAccent() & 0x80FFFFFF);
         }
-        
-        // Draw outline when hovered
+
         if (this.isHovered()) {
-            RenderUtils.drawRoundedOutline(ctx, this.getX(), this.getY(), this.width, this.height, 8, 1, UiStyle.modernAccent());
+            RenderUtils.drawRoundedOutline(ctx, this.getX(), this.getY(), this.width, this.height, 8, 1,
+                    UiStyle.modernAccent());
         }
-        
-        // Center text message
+
         UiFit.text(ctx, this, 0xFFFFFFFF);
     }
 }

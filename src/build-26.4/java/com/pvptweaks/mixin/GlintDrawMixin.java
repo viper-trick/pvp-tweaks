@@ -26,7 +26,7 @@ public class GlintDrawMixin {
     }
 
     @ModifyExpressionValue(method = "prepareMainSubmit", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/client/resources/model/geometry/BakedQuad$MaterialInfo;itemGlintRenderType()Lnet/minecraft/client/renderer/rendertype/RenderType;"))
+            target = "Lnet/minecraft/client/resources/model/geometry/BakedQuad$MaterialInfo;itemGlintRenderType()Lnet/minecraft/client/renderer/rendertype/RenderType;"))
     private RenderType pvptweaks$colorGlint(RenderType vanilla, @Local BakedQuad.MaterialInfo material) {
         return GlintTypes.swap(vanilla, material.sprite().atlasLocation());
     }

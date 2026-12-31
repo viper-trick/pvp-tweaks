@@ -1,11 +1,11 @@
 package com.pvptweaks.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.pvptweaks.config.PvpTweaksConfig;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.Component;
 import net.minecraft.client.input.KeyEvent;
-import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.network.chat.Component;
 
 public class CpsScreen extends Screen {
     private final Screen parent;
@@ -23,42 +23,48 @@ public class CpsScreen extends Screen {
         int y = 45;
 
         addRenderableWidget(new ModernButtonWidget(x, y, 180, 20,
-            Component.literal("CPS HUD: " + (cfg.cpsEnabled ? "ON" : "OFF")), () -> {
-            cfg.cpsEnabled = !cfg.cpsEnabled;
-            refresh();
-        })); y += 26;
+                Component.literal("CPS HUD: " + (cfg.cpsEnabled ? "ON" : "OFF")), () -> {
+                    cfg.cpsEnabled = !cfg.cpsEnabled;
+                    refresh();
+                }));
+        y += 26;
 
         addRenderableWidget(new ModernButtonWidget(x, y, 180, 20,
-            Component.literal("\u26ef Move CPS"), () -> {
-            minecraft.setScreenAndShow(new CpsAdjusterScreen(this));
-        })); y += 26;
+                Component.literal("⛯ Move CPS"), () -> {
+                    minecraft.setScreenAndShow(new CpsAdjusterScreen(this));
+                }));
+        y += 26;
 
         addRenderableWidget(new ModernButtonWidget(x, y, 180, 20,
-            Component.literal("Labels: " + (cfg.cpsShowLabel ? "ON" : "OFF")), () -> {
-            cfg.cpsShowLabel = !cfg.cpsShowLabel;
-            refresh();
-        })); y += 26;
+                Component.literal("Labels: " + (cfg.cpsShowLabel ? "ON" : "OFF")), () -> {
+                    cfg.cpsShowLabel = !cfg.cpsShowLabel;
+                    refresh();
+                }));
+        y += 26;
 
         addRenderableWidget(new ModernButtonWidget(x, y, 180, 20,
-            Component.literal("Shadow: " + (cfg.cpsShadow ? "ON" : "OFF")), () -> {
-            cfg.cpsShadow = !cfg.cpsShadow;
-            refresh();
-        })); y += 26;
+                Component.literal("Shadow: " + (cfg.cpsShadow ? "ON" : "OFF")), () -> {
+                    cfg.cpsShadow = !cfg.cpsShadow;
+                    refresh();
+                }));
+        y += 26;
 
         addRenderableWidget(new ModernButtonWidget(x, y, 180, 20,
-            Component.literal("Rainbow: " + (cfg.cpsRainbow ? "ON" : "OFF")), () -> {
-            cfg.cpsRainbow = !cfg.cpsRainbow;
-            refresh();
-        })); y += 26;
+                Component.literal("Rainbow: " + (cfg.cpsRainbow ? "ON" : "OFF")), () -> {
+                    cfg.cpsRainbow = !cfg.cpsRainbow;
+                    refresh();
+                }));
+        y += 26;
 
-        addRenderableWidget(new ModernButtonWidget(x, y, 180, 20, Component.literal("Color..."), () ->
-            minecraft.setScreenAndShow(new ColorPickerScreen(this, cfg.cpsColor, color -> cfg.cpsColor = color)))).active = !cfg.cpsRainbow;
+        addRenderableWidget(new ModernButtonWidget(x, y, 180, 20, Component.literal("Color..."),
+                () -> minecraft.setScreenAndShow(new ColorPickerScreen(this, cfg.cpsColor,
+                        color -> cfg.cpsColor = color)))).active = !cfg.cpsRainbow;
 
         addRenderableWidget(new ModernButtonWidget(this.width - PANEL_W + 20, height - 35, 60, 20,
-            Component.literal("Done"), () -> {
-            PvpTweaksConfig.save();
-            minecraft.setScreenAndShow(parent);
-        }));
+                Component.literal("Done"), () -> {
+                    PvpTweaksConfig.save();
+                    minecraft.setScreenAndShow(parent);
+                }));
     }
 
     private void refresh() {
@@ -67,14 +73,13 @@ public class CpsScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-    }
+    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {}
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor ctx, int mx, int my, float delta) {
         RenderUtils.drawGradientRect(ctx, width - PANEL_W, 0, PANEL_W, height, UiPalette.BACKGROUND, 0xCC050505);
         RenderUtils.drawOutline(ctx, width - PANEL_W - 1, 0, 1, height, 1, UiPalette.BORDER);
-        ctx.text(font, Component.literal("\u00a7lCPS HUD"), width - PANEL_W + 20, 15, UiStyle.highlight());
+        ctx.text(font, Component.literal("§lCPS HUD"), width - PANEL_W + 20, 15, UiStyle.highlight());
         super.extractRenderState(ctx, mx, my, delta);
     }
 
@@ -88,5 +93,6 @@ public class CpsScreen extends Screen {
         return super.keyPressed(input);
     }
 
-    @Override public boolean isPauseScreen() { return false; }
+    @Override
+    public boolean isPauseScreen() { return false; }
 }

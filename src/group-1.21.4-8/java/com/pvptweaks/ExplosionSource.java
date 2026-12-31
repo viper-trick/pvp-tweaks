@@ -1,5 +1,6 @@
 package com.pvptweaks;
 
+import java.util.ArrayDeque;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
@@ -15,8 +16,6 @@ import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.ArrayDeque;
 
 /**
  * Finds out what exploded. Before 1.21.9 the server does not send the size of an explosion,
@@ -39,7 +38,8 @@ public final class ExplosionSource {
     }
 
     public static void record(ClientLevel level, Vec3 c, ParticleOptions particle) {
-        if (particle.getType() == ParticleTypes.GUST_EMITTER_SMALL || particle.getType() == ParticleTypes.GUST_EMITTER_LARGE) {
+        if (particle.getType() == ParticleTypes.GUST_EMITTER_SMALL
+                || particle.getType() == ParticleTypes.GUST_EMITTER_LARGE) {
             ExplosionTracker.recordOther(c.x, c.y, c.z, ExplosionTracker.OtherType.WIND_CHARGE);
             return;
         }
@@ -71,7 +71,8 @@ public final class ExplosionSource {
         ExplosionTracker.OtherType type = ExplosionTracker.OtherType.GENERIC;
         for (Entity entity : level.getEntities((Entity) null, AABB.ofSize(c, 5, 5, 5))) {
             if (entity instanceof Creeper) type = ExplosionTracker.OtherType.CREEPER;
-            else if (entity instanceof LargeFireball || entity instanceof WitherSkull) type = ExplosionTracker.OtherType.GHAST;
+            else if (entity instanceof LargeFireball || entity instanceof WitherSkull)
+                type = ExplosionTracker.OtherType.GHAST;
             else continue;
             break;
         }

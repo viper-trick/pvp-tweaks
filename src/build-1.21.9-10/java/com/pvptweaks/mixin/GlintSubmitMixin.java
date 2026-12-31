@@ -14,12 +14,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class GlintSubmitMixin implements GlintHolder {
     @Unique private int pvptweaks$glint;
 
-    @Override public int pvptweaks$getGlint() { return pvptweaks$glint; }
+    @Override
+    public int pvptweaks$getGlint() { return pvptweaks$glint; }
 
-    @Override public void pvptweaks$setGlint(int glint) { pvptweaks$glint = glint; }
+    @Override
+    public void pvptweaks$setGlint(int glint) { pvptweaks$glint = glint; }
 
     @Inject(method = "<init>", at = @At("RETURN"))
-    private void pvptweaks$takeGlint(CallbackInfo ci) {
-        pvptweaks$glint = MaceGlint.drawing;
-    }
+    private void pvptweaks$takeGlint(CallbackInfo ci) { pvptweaks$glint = MaceGlint.drawing; }
 }

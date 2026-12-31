@@ -1,7 +1,11 @@
 package com.pvptweaks.resources;
 
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import com.pvptweaks.PvpTweaksMod;
 import com.pvptweaks.config.PvpTweaksConfig;
+import com.pvptweaks.sound.CustomSoundManager;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -9,15 +13,18 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
+import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.resources.IoSupplier;
 
@@ -27,14 +34,11 @@ public class PvpTweaksDynamicPack implements PackResources {
     public static String loadedFire = "vanilla";
     public static PvpTweaksDynamicPack INSTANCE;
 
-    public PvpTweaksDynamicPack() {
-        INSTANCE = this;
-    }
+    public PvpTweaksDynamicPack() { INSTANCE = this; }
 
     private static final PackLocationInfo INFO = new PackLocationInfo(
-        "pvptweaks:dynamic", Component.literal("PVP Tweaks Dynamic"),
-        PackSource.BUILT_IN, Optional.empty()
-    );
+            "pvptweaks:dynamic", Component.literal("PVP Tweaks Dynamic"),
+            PackSource.BUILT_IN, Optional.empty());
 
     @Override
     public IoSupplier<InputStream> getRootResource(String... segments) {
@@ -49,7 +53,7 @@ public class PvpTweaksDynamicPack implements PackResources {
     public IoSupplier<InputStream> getResource(PackType type, ResourceLocation id) {
         if (type != PackType.CLIENT_RESOURCES) return null;
 
-        String ns   = id.getNamespace();
+        String ns = id.getNamespace();
         String path = id.getPath();
 
         if (ns.equals("pvptweaks")) {
@@ -66,20 +70,23 @@ public class PvpTweaksDynamicPack implements PackResources {
                     try {
                         List<Path> allOggs;
                         try (var stream = Files.list(dir)) {
-                            allOggs = stream.filter(p -> p.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".ogg")).toList();
+                            allOggs = stream
+                                    .filter(p -> p.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".ogg"))
+                                    .toList();
                         }
                         PvpTweaksMod.LOGGER.debug("[PVP Tweaks] Found {} .ogg files in sounds dir", allOggs.size());
-                        
+
                         Optional<Path> found = allOggs.stream()
-                            .filter(p -> {
-                                String fn = p.getFileName().toString().toLowerCase(java.util.Locale.ROOT);
-                                String base = fn.substring(0, fn.length() - 4);
-                                String safe = com.pvptweaks.sound.CustomSoundManager.safeId(base) + ".ogg";
-                                return safe.equals(requestedFn);
-                            })
-                            .findFirst();
+                                .filter(p -> {
+                                    String fn = p.getFileName().toString().toLowerCase(Locale.ROOT);
+                                    String base = fn.substring(0, fn.length() - 4);
+                                    String safe = CustomSoundManager.safeId(base) + ".ogg";
+                                    return safe.equals(requestedFn);
+                                })
+                                .findFirst();
                         if (found.isPresent()) {
-                            PvpTweaksMod.LOGGER.debug("[PVP Tweaks] Serving custom sound file: {} -> {}", path, found.get().getFileName());
+                            PvpTweaksMod.LOGGER.debug("[PVP Tweaks] Serving custom sound file: {} -> {}", path,
+                                    found.get().getFileName());
                             return () -> Files.newInputStream(found.get());
                         } else {
                             PvpTweaksMod.LOGGER.warn("[PVP Tweaks] No match found for safe name: {}", requestedFn);
@@ -97,11 +104,16 @@ public class PvpTweaksDynamicPack implements PackResources {
             String preset = PvpTweaksConfig.get().firePreset;
             if (preset == null || preset.equals("vanilla")) return null;
             String res = switch (path) {
-                case "models/block/template_fire_floor.json"    -> "/assets/pvptweaks/models/fire/" + preset + "/template_fire_floor.json";
-                case "models/block/template_fire_side.json"     -> "/assets/pvptweaks/models/fire/" + preset + "/template_fire_side.json";
-                case "models/block/template_fire_side_alt.json" -> "/assets/pvptweaks/models/fire/" + preset + "/template_fire_side_alt.json";
-                case "models/block/template_fire_up.json"       -> "/assets/pvptweaks/models/fire/" + preset + "/template_fire_up.json";
-                case "models/block/template_fire_up_alt.json"   -> "/assets/pvptweaks/models/fire/" + preset + "/template_fire_up_alt.json";
+                case "models/block/template_fire_floor.json" ->
+                    "/assets/pvptweaks/models/fire/" + preset + "/template_fire_floor.json";
+                case "models/block/template_fire_side.json" ->
+                    "/assets/pvptweaks/models/fire/" + preset + "/template_fire_side.json";
+                case "models/block/template_fire_side_alt.json" ->
+                    "/assets/pvptweaks/models/fire/" + preset + "/template_fire_side_alt.json";
+                case "models/block/template_fire_up.json" ->
+                    "/assets/pvptweaks/models/fire/" + preset + "/template_fire_up.json";
+                case "models/block/template_fire_up_alt.json" ->
+                    "/assets/pvptweaks/models/fire/" + preset + "/template_fire_up_alt.json";
                 default -> null;
             };
             if (res == null) return null;
@@ -121,31 +133,32 @@ public class PvpTweaksDynamicPack implements PackResources {
 
         if (namespace.equals("pvptweaks")) {
             PvpTweaksMod.LOGGER.debug("[PVP Tweaks] findResources called: namespace={}, prefix={}", namespace, prefix);
-            
+
             // Serve sounds.json if it matches prefix
             if ("sounds.json".startsWith(prefix)) {
                 PvpTweaksMod.LOGGER.debug("[PVP Tweaks] Providing sounds.json via findResources");
                 consumer.accept(ResourceLocation.fromNamespaceAndPath("pvptweaks", "sounds.json"), buildSoundsJson());
             }
-            
-            // Discover custom sounds
+
             Path dir = PvpTweaksConfig.SOUNDS_DIR;
             if (Files.exists(dir)) {
                 try {
                     try (var stream = Files.list(dir)) {
-                    stream
-                        .filter(p -> p.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".ogg"))
-                        .forEach(p -> {
-                            String fn = p.getFileName().toString().toLowerCase(java.util.Locale.ROOT);
-                            String base = fn.substring(0, fn.length() - 4);
-                            String safe = com.pvptweaks.sound.CustomSoundManager.safeId(base) + ".ogg";
-                            String relPath = "sounds/custom/" + safe;
-                            if (relPath.startsWith(prefix)) {
-                                ResourceLocation id = ResourceLocation.fromNamespaceAndPath("pvptweaks", relPath);
-                                PvpTweaksMod.LOGGER.debug("[PVP Tweaks] Providing sound resource via findResources: {}", id);
-                                consumer.accept(id, () -> Files.newInputStream(p));
-                            }
-                        });
+                        stream
+                                .filter(p -> p.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".ogg"))
+                                .forEach(p -> {
+                                    String fn = p.getFileName().toString().toLowerCase(Locale.ROOT);
+                                    String base = fn.substring(0, fn.length() - 4);
+                                    String safe = CustomSoundManager.safeId(base) + ".ogg";
+                                    String relPath = "sounds/custom/" + safe;
+                                    if (relPath.startsWith(prefix)) {
+                                        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("pvptweaks",
+                                                relPath);
+                                        PvpTweaksMod.LOGGER.debug(
+                                                "[PVP Tweaks] Providing sound resource via findResources: {}", id);
+                                        consumer.accept(id, () -> Files.newInputStream(p));
+                                    }
+                                });
                     }
                 } catch (Exception e) {
                     PvpTweaksMod.LOGGER.error("[PVP Tweaks] findResources error: {}", e.getMessage());
@@ -156,9 +169,10 @@ public class PvpTweaksDynamicPack implements PackResources {
 
         if (!namespace.equals("minecraft")) return;
         String preset = PvpTweaksConfig.get().firePreset;
-        if ("models/block/template_fire_floor.json".startsWith(prefix)) loadedFire = preset == null ? "vanilla" : preset;
+        if ("models/block/template_fire_floor.json".startsWith(prefix))
+            loadedFire = preset == null ? "vanilla" : preset;
         if (preset == null || preset.equals("vanilla")) return;
-        for (String m : new String[]{
+        for (String m : new String[] {
             "models/block/template_fire_floor.json",
             "models/block/template_fire_side.json",
             "models/block/template_fire_side_alt.json",
@@ -182,45 +196,49 @@ public class PvpTweaksDynamicPack implements PackResources {
     @Override
     @SuppressWarnings("unchecked")
     public <T> T getMetadataSection(MetadataSectionType<T> type) throws IOException {
-        if (!net.minecraft.server.packs.metadata.pack.PackMetadataSection.TYPE.equals(type)) return null;
-        return (T) new net.minecraft.server.packs.metadata.pack.PackMetadataSection(INFO.title(),
-            net.minecraft.SharedConstants.RESOURCE_PACK_FORMAT, java.util.Optional.empty());
+        if (!PackMetadataSection.TYPE.equals(type)) return null;
+        return (T) new PackMetadataSection(INFO.title(),
+                SharedConstants.RESOURCE_PACK_FORMAT, Optional.empty());
     }
-    @Override public PackLocationInfo location() { return INFO; }
-    @Override public void close() {}
+
+    @Override
+    public PackLocationInfo location() { return INFO; }
+
+    @Override
+    public void close() {}
 
     private IoSupplier<InputStream> buildSoundsJson() {
         Path dir = PvpTweaksConfig.SOUNDS_DIR;
-        com.google.gson.JsonObject root = new com.google.gson.JsonObject();
+        JsonObject root = new JsonObject();
         try {
             if (Files.exists(dir)) {
                 List<Path> files;
                 try (var stream = Files.list(dir)) {
                     files = stream
-                    .filter(p -> p.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".ogg"))
-                    .sorted().collect(Collectors.toList());
+                            .filter(p -> p.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".ogg"))
+                            .sorted().collect(Collectors.toList());
                 }
                 for (Path p : files) {
-                    String name = p.getFileName().toString().toLowerCase(java.util.Locale.ROOT);
+                    String name = p.getFileName().toString().toLowerCase(Locale.ROOT);
                     String base = name.substring(0, name.length() - 4);
-                    String safeId = com.pvptweaks.sound.CustomSoundManager.safeId(base);
-                    
-                    com.google.gson.JsonObject entry = new com.google.gson.JsonObject();
-                    com.google.gson.JsonArray sounds = new com.google.gson.JsonArray();
-                    com.google.gson.JsonObject soundObj = new com.google.gson.JsonObject();
+                    String safeId = CustomSoundManager.safeId(base);
+
+                    JsonObject entry = new JsonObject();
+                    JsonArray sounds = new JsonArray();
+                    JsonObject soundObj = new JsonObject();
                     // name is relative to assets/pvptweaks/sounds/
                     soundObj.addProperty("name", "pvptweaks:custom/" + safeId);
                     soundObj.addProperty("stream", false);
                     sounds.add(soundObj);
                     entry.add("sounds", sounds);
-                    
+
                     root.add("custom/" + safeId, entry);
                 }
             }
         } catch (Exception e) {
             PvpTweaksMod.LOGGER.error("[PVP Tweaks] buildSoundsJson error: {}", e.getMessage());
         }
-        String json = new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(root);
+        String json = new GsonBuilder().setPrettyPrinting().create().toJson(root);
         PvpTweaksMod.LOGGER.debug("[PVP Tweaks] Generated dynamic sounds.json for pvptweaks:\n{}", json);
         byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
         return () -> new ByteArrayInputStream(bytes);

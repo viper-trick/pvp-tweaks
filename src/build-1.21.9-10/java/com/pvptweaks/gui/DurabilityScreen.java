@@ -1,6 +1,7 @@
 package com.pvptweaks.gui;
 
 import com.pvptweaks.config.PvpTweaksConfig;
+import java.util.function.Consumer;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
@@ -23,45 +24,52 @@ public class DurabilityScreen extends Screen {
         int y = 45;
 
         addRenderableWidget(new ModernButtonWidget(x, y, 180, 20,
-            Component.literal("Durability HUD: " + (cfg.durabilityHudEnabled ? "ON" : "OFF")), () -> {
-            cfg.durabilityHudEnabled = !cfg.durabilityHudEnabled;
-            refresh();
-        })); y += 26;
+                Component.literal("Durability HUD: " + (cfg.durabilityHudEnabled ? "ON" : "OFF")), () -> {
+                    cfg.durabilityHudEnabled = !cfg.durabilityHudEnabled;
+                    refresh();
+                }));
+        y += 26;
 
         addRenderableWidget(new ModernButtonWidget(x, y, 180, 20,
-            Component.literal("Alert Sound Once: " + (cfg.durabilityAlertSoundOnce ? "ON" : "OFF")), () -> {
-            cfg.durabilityAlertSoundOnce = !cfg.durabilityAlertSoundOnce;
-            refresh();
-        })); y += 26;
+                Component.literal("Alert Sound Once: " + (cfg.durabilityAlertSoundOnce ? "ON" : "OFF")), () -> {
+                    cfg.durabilityAlertSoundOnce = !cfg.durabilityAlertSoundOnce;
+                    refresh();
+                }));
+        y += 26;
 
         addRenderableWidget(new ModernButtonWidget(x, y, 180, 20,
-            Component.literal("\u26E8 Move Durability"), () -> {
-            minecraft.setScreen(new DurabilityAdjusterScreen(this));
-        })); y += 26;
+                Component.literal("⛨ Move Durability"), () -> {
+                    minecraft.setScreen(new DurabilityAdjusterScreen(this));
+                }));
+        y += 26;
 
         addRenderableWidget(new ModernButtonWidget(x, y, 180, 20,
-            Component.literal("\ud83d\udd14 Alert Sound..."), () -> {
-            minecraft.setScreen(new ModernSoundPickerScreen(this, cfg.soundDurabilityLow, "Durability Low", PvpTweaksConfig::save));
-        })); y += 26;
+                Component.literal("🔔 Alert Sound..."), () -> {
+                    minecraft.setScreen(new ModernSoundPickerScreen(this, cfg.soundDurabilityLow, "Durability Low",
+                            PvpTweaksConfig::save));
+                }));
+        y += 26;
 
         toggle(x, y, "Armor", cfg.durabilityHudShowArmor, on -> cfg.durabilityHudShowArmor = on);
-        toggle(x + 92, y, "Main Hand", cfg.durabilityHudShowMainHand, on -> cfg.durabilityHudShowMainHand = on); y += 26;
+        toggle(x + 92, y, "Main Hand", cfg.durabilityHudShowMainHand, on -> cfg.durabilityHudShowMainHand = on);
+        y += 26;
         toggle(x, y, "Off Hand", cfg.durabilityHudShowOffHand, on -> cfg.durabilityHudShowOffHand = on);
         toggle(x + 92, y, "Low Alert", cfg.durabilityHudLowAlert, on -> cfg.durabilityHudLowAlert = on);
 
         addRenderableWidget(new ModernButtonWidget(this.width - PANEL_W + 20, height - 35, 60, 20,
-            Component.literal("Done"), () -> {
-            PvpTweaksConfig.save();
-            minecraft.setScreen(parent);
-        }));
+                Component.literal("Done"), () -> {
+                    PvpTweaksConfig.save();
+                    minecraft.setScreen(parent);
+                }));
     }
 
     /** Half a row wide: two of these share a row. */
-    private void toggle(int x, int y, String label, boolean on, java.util.function.Consumer<Boolean> set) {
-        addRenderableWidget(new ModernButtonWidget(x, y, 88, 20, Component.literal(label + ": " + (on ? "ON" : "OFF")), () -> {
-            set.accept(!on);
-            refresh();
-        }));
+    private void toggle(int x, int y, String label, boolean on, Consumer<Boolean> set) {
+        addRenderableWidget(
+                new ModernButtonWidget(x, y, 88, 20, Component.literal(label + ": " + (on ? "ON" : "OFF")), () -> {
+                    set.accept(!on);
+                    refresh();
+                }));
     }
 
     private void refresh() {
@@ -70,14 +78,13 @@ public class DurabilityScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
-    }
+    public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {}
 
     @Override
     public void render(GuiGraphics ctx, int mx, int my, float delta) {
         RenderUtils.drawGradientRect(ctx, width - PANEL_W, 0, PANEL_W, height, UiPalette.BACKGROUND, 0xCC050505);
         RenderUtils.drawOutline(ctx, width - PANEL_W - 1, 0, 1, height, 1, UiPalette.BORDER);
-        ctx.drawString(font, Component.literal("\u00a7lDURABILITY HUD"), width - PANEL_W + 20, 15, UiStyle.highlight());
+        ctx.drawString(font, Component.literal("§lDURABILITY HUD"), width - PANEL_W + 20, 15, UiStyle.highlight());
         super.render(ctx, mx, my, delta);
     }
 
@@ -91,5 +98,6 @@ public class DurabilityScreen extends Screen {
         return super.keyPressed(input);
     }
 
-    @Override public boolean isPauseScreen() { return false; }
+    @Override
+    public boolean isPauseScreen() { return false; }
 }

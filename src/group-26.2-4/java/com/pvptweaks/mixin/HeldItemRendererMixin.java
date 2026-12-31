@@ -1,7 +1,7 @@
 package com.pvptweaks.mixin;
 
-import com.pvptweaks.config.PvpTweaksConfig;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.pvptweaks.config.PvpTweaksConfig;
 import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
@@ -32,8 +32,7 @@ public class HeldItemRendererMixin {
             PoseStack matrices,
             SubmitNodeCollector collector,
             int light,
-            CallbackInfo ci
-    ) {
+            CallbackInfo ci) {
         if (matrices == null || itemStack == null || itemStack.isEmpty()) return;
 
         float scale = PvpTweaksConfig.get().getItemScale(itemStack);

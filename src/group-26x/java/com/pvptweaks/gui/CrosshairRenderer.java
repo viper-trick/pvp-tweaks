@@ -11,32 +11,36 @@ public final class CrosshairRenderer {
         int color = argb(cfg.crosshairAlpha, cfg.crosshairRed, cfg.crosshairGreen, cfg.crosshairBlue);
         int outline = argb(cfg.crosshairAlpha, 0, 0, 0);
 
-        float size  = Math.max(0.0f, cfg.crosshairSize) * pixelScale;
-        float gap   = cfg.crosshairGap * pixelScale;
+        float size = Math.max(0.0f, cfg.crosshairSize) * pixelScale;
+        float gap = cfg.crosshairGap * pixelScale;
         float split = Math.max(0.0f, cfg.crosshairSplitDistance) * pixelScale;
         float thick = Math.max(0.5f, cfg.crosshairThickness * pixelScale);
-        float outT  = Math.max(0.0f, cfg.crosshairOutlineThickness);
+        float outT = Math.max(0.0f, cfg.crosshairOutlineThickness);
 
         float gapExt = Math.max(-gap, 0.0f);
         float halfThick = thick * 0.5f;
         float xo = (float) Math.floor(halfThick); // keeps the squares of the X style around the center
 
-        float rightX  = cx + gap + split;
-        float rightW  = size + gapExt;
-        float leftX   = cx - gap - split - size - gapExt;
-        float leftW   = size + gapExt;
-        float downY   = cy + gap + split;
-        float downH   = size + gapExt;
-        float upY     = cy - gap - split - size - gapExt;
-        float upH     = size + gapExt;
+        float rightX = cx + gap + split;
+        float rightW = size + gapExt;
+        float leftX = cx - gap - split - size - gapExt;
+        float leftW = size + gapExt;
+        float downY = cy + gap + split;
+        float downH = size + gapExt;
+        float upY = cy - gap - split - size - gapExt;
+        float upH = size + gapExt;
 
         if (cfg.crosshairOutline) {
             switch (cfg.crosshairStyle) {
-                case 1 -> fillRectF(ctx, cx - halfThick - outT, cy - halfThick - outT, thick + 2.0f * outT, thick + 2.0f * outT, outline);
+                case 1 -> fillRectF(ctx, cx - halfThick - outT, cy - halfThick - outT, thick + 2.0f * outT,
+                        thick + 2.0f * outT, outline);
                 case 2 -> {
-                    fillRectF(ctx, leftX - outT, cy - halfThick - outT, leftW + 2.0f * outT, thick + 2.0f * outT, outline);
-                    fillRectF(ctx, rightX - outT, cy - halfThick - outT, rightW + 2.0f * outT, thick + 2.0f * outT, outline);
-                    fillRectF(ctx, cx - halfThick - outT, downY - outT, thick + 2.0f * outT, downH + 2.0f * outT, outline);
+                    fillRectF(ctx, leftX - outT, cy - halfThick - outT, leftW + 2.0f * outT, thick + 2.0f * outT,
+                            outline);
+                    fillRectF(ctx, rightX - outT, cy - halfThick - outT, rightW + 2.0f * outT, thick + 2.0f * outT,
+                            outline);
+                    fillRectF(ctx, cx - halfThick - outT, downY - outT, thick + 2.0f * outT, downH + 2.0f * outT,
+                            outline);
                 }
                 case 3 -> {
                     float start = gap + split;
@@ -50,10 +54,13 @@ public final class CrosshairRenderer {
                     }
                 }
                 default -> {
-                    fillRectF(ctx, leftX - outT, cy - halfThick - outT, leftW + 2.0f * outT, thick + 2.0f * outT, outline);
-                    fillRectF(ctx, rightX - outT, cy - halfThick - outT, rightW + 2.0f * outT, thick + 2.0f * outT, outline);
+                    fillRectF(ctx, leftX - outT, cy - halfThick - outT, leftW + 2.0f * outT, thick + 2.0f * outT,
+                            outline);
+                    fillRectF(ctx, rightX - outT, cy - halfThick - outT, rightW + 2.0f * outT, thick + 2.0f * outT,
+                            outline);
                     fillRectF(ctx, cx - halfThick - outT, upY - outT, thick + 2.0f * outT, upH + 2.0f * outT, outline);
-                    fillRectF(ctx, cx - halfThick - outT, downY - outT, thick + 2.0f * outT, downH + 2.0f * outT, outline);
+                    fillRectF(ctx, cx - halfThick - outT, downY - outT, thick + 2.0f * outT, downH + 2.0f * outT,
+                            outline);
                 }
             }
             if (cfg.crosshairDot) {
@@ -110,10 +117,10 @@ public final class CrosshairRenderer {
             return;
         }
 
-        float leftCov  = 1.0f - (x - ix1);
+        float leftCov = 1.0f - (x - ix1);
         float rightCov = x2 - (ix2 - 1);
-        float topCov   = 1.0f - (y - iy1);
-        float botCov   = y2 - (iy2 - 1);
+        float topCov = 1.0f - (y - iy1);
+        float botCov = y2 - (iy2 - 1);
 
         if (ix2 - ix1 <= 2 || iy2 - iy1 <= 2) {
             for (int row = iy1; row < iy2; row++) {
@@ -124,7 +131,7 @@ public final class CrosshairRenderer {
                     float colCov = Math.min(x2, col + 1) - Math.max(x, col);
                     if (colCov <= 0.0f) continue;
                     ctx.fill(col, row, col + 1, row + 1,
-                        mulAlpha(color, Math.min(1.0f, rowCov * colCov)));
+                            mulAlpha(color, Math.min(1.0f, rowCov * colCov)));
                 }
             }
             return;

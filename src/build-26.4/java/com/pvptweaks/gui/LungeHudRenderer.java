@@ -8,7 +8,6 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -51,12 +50,10 @@ public final class LungeHudRenderer {
         return new Box(Math.clamp(x, 0, Math.max(0, screenW - w)), Math.clamp(y, 0, Math.max(0, screenH - h)), w, h);
     }
 
-    private static float scale(PvpTweaksConfig cfg) {
-        return Math.clamp(cfg.lungeCounterScalePct, 50, 300) / 100.0f;
-    }
+    private static float scale(PvpTweaksConfig cfg) { return Math.clamp(cfg.lungeCounterScalePct, 50, 300) / 100.0f; }
 
     public static void draw(GuiGraphicsExtractor graphics, Minecraft client, PvpTweaksConfig cfg,
-                            Box box, ItemStack icon, String text, int color) {
+            Box box, ItemStack icon, String text, int color) {
         Matrix3x2fStack matrices = graphics.pose();
         matrices.pushMatrix();
         matrices.translate(box.x(), box.y());
@@ -79,7 +76,8 @@ public final class LungeHudRenderer {
         if (client.gui.screen() instanceof LungeAdjusterScreen || AllHudsScreen.isShown()) return; // it draws its own preview
         LocalPlayer player = client.player;
         if (player == null || client.gui.hud.isHidden() || player.isSpectator()
-                || player.getAbilities().invulnerable) return;
+                || player.getAbilities().invulnerable)
+            return;
         // On a mount its hearts take over this spot, and Lunge doesn't work there anyway.
         if (player.getVehicle() instanceof LivingEntity) return;
 

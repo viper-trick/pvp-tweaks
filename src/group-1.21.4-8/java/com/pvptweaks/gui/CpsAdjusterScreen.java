@@ -24,23 +24,31 @@ public class CpsAdjusterScreen extends Screen {
     @Override
     protected void init() {
         int btnY = height - 35;
-        addRenderableWidget(new ModernButtonWidget(width / 2 - 125, btnY, 80, 20, (Component)Component.literal("Reset"), () -> {
-            config.cpsX = 20f; config.cpsY = 15f; config.cpsScale = 1.0f;
-        }));
-        addRenderableWidget(new ModernButtonWidget(width / 2 - 40, btnY, 80, 20, (Component)Component.literal("Save"), () -> {
-            PvpTweaksConfig.save(); minecraft.setScreen(parent);
-        }));
-        addRenderableWidget(new ModernButtonWidget(width / 2 + 45, btnY, 80, 20, (Component)Component.literal("Cancel"), () -> {
-            onClose();
-        }));
+        addRenderableWidget(
+                new ModernButtonWidget(width / 2 - 125, btnY, 80, 20, (Component) Component.literal("Reset"), () -> {
+                    config.cpsX = 20f;
+                    config.cpsY = 15f;
+                    config.cpsScale = 1.0f;
+                }));
+        addRenderableWidget(
+                new ModernButtonWidget(width / 2 - 40, btnY, 80, 20, (Component) Component.literal("Save"), () -> {
+                    PvpTweaksConfig.save();
+                    minecraft.setScreen(parent);
+                }));
+        addRenderableWidget(
+                new ModernButtonWidget(width / 2 + 45, btnY, 80, 20, (Component) Component.literal("Cancel"), () -> {
+                    onClose();
+                }));
     }
 
     @Override
     public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
         RenderUtils.drawGradientRect(context, 0, 0, width, 40, 0x88000000, 0x00000000);
         RenderUtils.drawGradientRect(context, 0, height - 50, width, 50, 0x00000000, 0x88000000);
-        context.drawCenteredString(font, Component.literal("\u00a7lCPS ADJUSTER"), width / 2, 10, UiStyle.highlight());
-        context.drawCenteredString(font, Component.literal("Drag to move, scroll to resize (" + Math.round(config.cpsScale * 100) + "%)"), width / 2, 22, UiPalette.TEXT_SECONDARY);
+        context.drawCenteredString(font, Component.literal("§lCPS ADJUSTER"), width / 2, 10, UiStyle.highlight());
+        context.drawCenteredString(font,
+                Component.literal("Drag to move, scroll to resize (" + Math.round(config.cpsScale * 100) + "%)"),
+                width / 2, 22, UiPalette.TEXT_SECONDARY);
         int renderX = (int) (width * (config.cpsX / 100.0f));
         int renderY = (int) (height * (config.cpsY / 100.0f));
         String text = config.cpsShowLabel ? "L: 0  R: 0" : "0 | 0";
@@ -74,7 +82,8 @@ public class CpsAdjusterScreen extends Screen {
         if (this.dragging) {
             config.cpsX = (float) (((mouseX - dragOffsetX) * 100.0) / width);
             config.cpsY = (float) (((mouseY - dragOffsetY) * 100.0) / height);
-            float w = font.width(config.cpsShowLabel ? "L: 0  R: 0" : "0 | 0") * config.cpsScale, h = 8 * config.cpsScale;
+            float w = font.width(config.cpsShowLabel ? "L: 0  R: 0" : "0 | 0") * config.cpsScale,
+                    h = 8 * config.cpsScale;
             config.cpsX = Math.max(0, Math.min(config.cpsX, (width - w) * 100 / width));
             config.cpsY = Math.max(0, Math.min(config.cpsY, (height - h) * 100 / height));
             return true;
@@ -90,14 +99,18 @@ public class CpsAdjusterScreen extends Screen {
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) { this.dragging = false; return super.mouseReleased(mouseX, mouseY, button); }
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        this.dragging = false;
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
 
     @Override
     public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
-        // Empty override to remove background blur/shading
+        // No blur and no shading, so the game view stays clear
     }
 
-    @Override public boolean isPauseScreen() { return false; }
+    @Override
+    public boolean isPauseScreen() { return false; }
 
     @Override
     public void onClose() {

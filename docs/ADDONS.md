@@ -177,7 +177,7 @@ If your addon had its own toggle with the key `enabled`, remove the toggle and g
 | `onTick(listener)` | runs 20 times a second |
 | `onProfileLoaded(listener)` | runs after a profile is loaded, with its name |
 | `isAddonLoaded(modId)` | another addon is installed and working |
-| `isAddonEnabled(modId)` | the same, and the player has it turned on |
+| `isAddonEnabled(modId)` | the same, and the player has it turned on. Needs PvP Tweaks 1.9.12 |
 | `modVersion()`, `API_VERSION` | what is installed |
 
 Call all of these on the client thread. For anything about the game itself (entities, items, chat), use Minecraft and Fabric API as in any other mod.

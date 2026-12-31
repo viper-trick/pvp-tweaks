@@ -1,18 +1,20 @@
 package com.pvptweaks.mixin;
 
+import com.llamalad7.mixinextras.sugar.Local;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import com.pvptweaks.config.PvpTweaksConfig;
 import com.pvptweaks.util.ShieldSampleStack;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import org.joml.Quaternionf;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.blaze3d.vertex.PoseStack;
 
 @Mixin(ItemInHandRenderer.class)
 public class ShieldRendererMixin {
@@ -34,7 +36,6 @@ public class ShieldRendererMixin {
             CallbackInfo ci,
             @Local(argsOnly = true) PoseStack matrices,
             @Local(argsOnly = true) ItemStack item) {
-
         if (matrices == null || item == null || item.isEmpty()) return;
         if (item.getItem() != Items.SHIELD) return;
 
@@ -47,19 +48,19 @@ public class ShieldRendererMixin {
             matrices.translate(ox, oy, oz);
         }
         if (cfg.shieldRotX != 0) {
-            pvptweaks$rotate(matrices, com.mojang.math.Axis.XP.rotationDegrees(cfg.shieldRotX));
+            pvptweaks$rotate(matrices, Axis.XP.rotationDegrees(cfg.shieldRotX));
         }
         if (cfg.shieldRotY != 0) {
-            pvptweaks$rotate(matrices, com.mojang.math.Axis.YP.rotationDegrees(cfg.shieldRotY));
+            pvptweaks$rotate(matrices, Axis.YP.rotationDegrees(cfg.shieldRotY));
         }
         if (cfg.shieldRotZ != 0) {
-            pvptweaks$rotate(matrices, com.mojang.math.Axis.ZP.rotationDegrees(cfg.shieldRotZ));
+            pvptweaks$rotate(matrices, Axis.ZP.rotationDegrees(cfg.shieldRotZ));
         }
     }
 
     /** Does what PoseStack.mulPose does. That method differs between 1.21.4 and 1.21.5, which share a jar. */
     @Unique
-    private static void pvptweaks$rotate(PoseStack matrices, org.joml.Quaternionf rotation) {
+    private static void pvptweaks$rotate(PoseStack matrices, Quaternionf rotation) {
         matrices.last().pose().rotate(rotation);
         matrices.last().normal().rotate(rotation);
     }

@@ -16,7 +16,9 @@ public class ColorPickerScreen extends Screen {
         0x007AFF, 0xAF52DE, 0xFF2D55, 0xFFFFFF, 0x1C1C1E
     };
 
-    private enum Area { NONE, SQUARE, HUE, OPACITY }
+    private enum Area {
+        NONE, SQUARE, HUE, OPACITY
+    }
 
     private final Screen parent;
     private final Consumer<Integer> onSave;
@@ -64,8 +66,9 @@ public class ColorPickerScreen extends Screen {
         addRenderableWidget(hexField);
 
         int y = top + SQUARE_H + 12;
-        addRenderableWidget(new ModernButtonWidget(width / 2 - 84, y, 80, 20, Component.literal("Cancel"), this::onClose));
-        saveButton = new ModernButtonWidget(width / 2 + 4, y, 80, 20, Component.literal("\u00a7aSave"), this::save);
+        addRenderableWidget(
+                new ModernButtonWidget(width / 2 - 84, y, 80, 20, Component.literal("Cancel"), this::onClose));
+        saveButton = new ModernButtonWidget(width / 2 + 4, y, 80, 20, Component.literal("§aSave"), this::save);
         addRenderableWidget(saveButton);
     }
 
@@ -87,8 +90,7 @@ public class ColorPickerScreen extends Screen {
     private int hueX() { return left + SQUARE_W + GAP; }
     private int opacityX() { return hueX() + BAR + GAP; }
 
-    // ---- color ----
-
+    // color
     private void setRgb(int value) {
         rgb = value;
         float r = (value >> 16 & 255) / 255f, g = (value >> 8 & 255) / 255f, b = (value & 255) / 255f;
@@ -112,7 +114,8 @@ public class ColorPickerScreen extends Screen {
 
     private void showHex() {
         settingText = true;
-        hexField.setValue(withOpacity ? String.format(Locale.ROOT, "%08X", color()) : String.format(Locale.ROOT, "%06X", rgb));
+        hexField.setValue(
+                withOpacity ? String.format(Locale.ROOT, "%08X", color()) : String.format(Locale.ROOT, "%06X", rgb));
         settingText = false;
         setValid(true);
     }
@@ -135,8 +138,7 @@ public class ColorPickerScreen extends Screen {
         setValid(valid);
     }
 
-    // ---- mouse ----
-
+    // mouse
     private Area areaAt(double x, double y) {
         if (y < top || y >= top + SQUARE_H) return Area.NONE;
         if (x >= left && x < left + SQUARE_W) return Area.SQUARE;
@@ -218,8 +220,7 @@ public class ColorPickerScreen extends Screen {
         return true;
     }
 
-    // ---- drawing ----
-
+    // drawing
     @Override
     public void renderBackground(GuiGraphics ctx, int mouseX, int mouseY, float delta) {
         super.renderBackground(ctx, mouseX, mouseY, delta);
@@ -229,7 +230,7 @@ public class ColorPickerScreen extends Screen {
     @Override
     public void render(GuiGraphics ctx, int mouseX, int mouseY, float delta) {
         super.render(ctx, mouseX, mouseY, delta);
-        ctx.drawCenteredString(font, Component.literal("\u00a7lCOLOR PICKER"), width / 2, 14, UiStyle.highlight());
+        ctx.drawCenteredString(font, Component.literal("§lCOLOR PICKER"), width / 2, 14, UiStyle.highlight());
 
         // every column fades from its full color at the top to black at the bottom
         for (int i = 0; i < SQUARE_W; i++) {
@@ -237,18 +238,21 @@ public class ColorPickerScreen extends Screen {
             ctx.fillGradient(left + i, top, left + i + 1, top + SQUARE_H, full, 0xFF000000);
         }
         for (int i = 0; i < SQUARE_H; i++) {
-            ctx.fill(hueX(), top + i, hueX() + BAR, top + i + 1, 0xFF000000 | fromHsv(Math.min(i / (SQUARE_H - 1f), 0.9999f), 1, 1));
+            ctx.fill(hueX(), top + i, hueX() + BAR, top + i + 1,
+                    0xFF000000 | fromHsv(Math.min(i / (SQUARE_H - 1f), 0.9999f), 1, 1));
         }
         frame(ctx, left, top, SQUARE_W, SQUARE_H);
         frame(ctx, hueX(), top, BAR, SQUARE_H);
-        marker(ctx, left + Math.round(saturation * (SQUARE_W - 1)) - 2, top + Math.round((1 - brightness) * (SQUARE_H - 1)) - 2, 5, 5);
+        marker(ctx, left + Math.round(saturation * (SQUARE_W - 1)) - 2,
+                top + Math.round((1 - brightness) * (SQUARE_H - 1)) - 2, 5, 5);
         marker(ctx, hueX() - 1, top + Math.round(hue * (SQUARE_H - 1)) - 1, BAR + 2, 3);
         if (withOpacity) {
             checkers(ctx, opacityX(), top, BAR, SQUARE_H);
             ctx.fillGradient(opacityX(), top, opacityX() + BAR, top + SQUARE_H, 0xFF000000 | rgb, rgb);
             frame(ctx, opacityX(), top, BAR, SQUARE_H);
             marker(ctx, opacityX() - 1, top + Math.round((1 - alpha / 255f) * (SQUARE_H - 1)) - 1, BAR + 2, 3);
-            ctx.drawString(font, Component.literal("Opacity: " + Math.round(alpha / 2.55f) + "%"), side, top + SQUARE_H - 9, UiPalette.TEXT_SECONDARY);
+            ctx.drawString(font, Component.literal("Opacity: " + Math.round(alpha / 2.55f) + "%"), side,
+                    top + SQUARE_H - 9, UiPalette.TEXT_SECONDARY);
         }
 
         // the color before, and the color now

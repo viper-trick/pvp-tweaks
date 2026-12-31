@@ -2,8 +2,8 @@ package com.pvptweaks.zoom;
 
 import com.pvptweaks.PvpTweaksClient;
 import com.pvptweaks.config.PvpTweaksConfig;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
-import com.mojang.blaze3d.platform.InputConstants;
 
 public class ZoomManager {
     public static float currentZoomProgress = 1.0f;
@@ -13,10 +13,10 @@ public class ZoomManager {
     public static boolean isZooming() {
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
         if (!cfg.zoomEnabled) return false;
-        if ("zoomify".equals(cfg.zoomManagementMode) && net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("zoomify")) {
+        if ("zoomify".equals(cfg.zoomManagementMode) && FabricLoader.getInstance().isModLoaded("zoomify")) {
             return false;
         }
-        
+
         Minecraft client = Minecraft.getInstance();
         if (client.gui.screen() != null) return false;
 
@@ -49,7 +49,6 @@ public class ZoomManager {
 
     public static void onMouseScroll(double amount) {
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
-        // Increase/decrease zoomLevel
         double step = cfg.zoomLevel < 5.0 ? 0.5 : 1.0;
         cfg.zoomLevel = Math.max(1.5, Math.min(40.0, cfg.zoomLevel + amount * step));
     }

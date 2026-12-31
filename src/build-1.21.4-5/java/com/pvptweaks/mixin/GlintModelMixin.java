@@ -16,14 +16,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ItemModelResolver.class)
 public class GlintModelMixin {
     @Inject(method = "appendItemLayers", at = @At("HEAD"))
-    private void pvptweaks$chooseGlint(ItemStackRenderState state, ItemStack stack, ItemDisplayContext context, Level level,
-                                       LivingEntity owner, int seed, CallbackInfo ci) {
+    private void pvptweaks$chooseGlint(ItemStackRenderState state, ItemStack stack, ItemDisplayContext context,
+            Level level, LivingEntity owner, int seed, CallbackInfo ci) {
         MaceGlint.building = MaceGlint.of(stack, context, owner);
     }
 
     @Inject(method = "appendItemLayers", at = @At("RETURN"))
-    private void pvptweaks$forgetGlint(ItemStackRenderState state, ItemStack stack, ItemDisplayContext context, Level level,
-                                       LivingEntity owner, int seed, CallbackInfo ci) {
+    private void pvptweaks$forgetGlint(ItemStackRenderState state, ItemStack stack, ItemDisplayContext context,
+            Level level, LivingEntity owner, int seed, CallbackInfo ci) {
         MaceGlint.building = MaceGlint.NONE;
     }
 }

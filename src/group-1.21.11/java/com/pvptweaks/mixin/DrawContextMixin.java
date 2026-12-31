@@ -3,6 +3,7 @@ package com.pvptweaks.mixin;
 import com.pvptweaks.config.PvpTweaksConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -27,7 +28,7 @@ public class DrawContextMixin {
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
         if (!shouldShowBackground(cfg.itemBackgroundMode)) return;
         Item item = stack.getItem();
-        String itemPath = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).toString();
+        String itemPath = BuiltInRegistries.ITEM.getKey(item).toString();
 
         int color = 0;
         boolean drawBg = false;
@@ -49,16 +50,13 @@ public class DrawContextMixin {
     }
 
     @Inject(method = "renderItem(Lnet/minecraft/world/item/ItemStack;II)V", at = @At("HEAD"))
-    private void onDrawPlainItem(ItemStack stack, int x, int y, CallbackInfo ci) {
-        drawBackground(stack, x, y);
-    }
+    private void onDrawPlainItem(ItemStack stack, int x, int y, CallbackInfo ci) { drawBackground(stack, x, y); }
 
     @Inject(method = "renderItem(Lnet/minecraft/world/item/ItemStack;III)V", at = @At("HEAD"))
-    private void onDrawItem(ItemStack stack, int x, int y, int seed, CallbackInfo ci) {
-        drawBackground(stack, x, y);
-    }
+    private void onDrawItem(ItemStack stack, int x, int y, int seed, CallbackInfo ci) { drawBackground(stack, x, y); }
 
-    @Inject(method = "renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;III)V", at = @At("HEAD"), require = 0)
+    @Inject(method = "renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;III)V",
+            at = @At("HEAD"), require = 0)
     private void onDrawItemWithEntity(LivingEntity entity, ItemStack stack, int x, int y, int seed, CallbackInfo ci) {
         drawBackground(stack, x, y);
     }

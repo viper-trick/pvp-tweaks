@@ -29,9 +29,10 @@ public final class GlintTypes {
 
     private static RenderType create(boolean translucent, int kind) {
         var setup = RenderSetup.builder(RenderPipelines.GLINT)
-            .withTexture("Sampler0", MaceGlint.texture(kind))
-            .setTextureTransform(TextureTransform.GLINT_TEXTURING);
+                .withTexture("Sampler0", MaceGlint.texture(kind))
+                .setTextureTransform(TextureTransform.GLINT_TEXTURING);
         if (translucent) setup.setOutputTarget(OutputTarget.ITEM_ENTITY_TARGET);
-        return RenderTypeInvoker.pvptweaks$create("pvptweaks_glint_" + kind + (translucent ? "_translucent" : ""), setup.createRenderSetup());
+        return RenderTypeInvoker.pvptweaks$create("pvptweaks_glint_" + kind + (translucent ? "_translucent" : ""),
+                setup.createRenderSetup());
     }
 }

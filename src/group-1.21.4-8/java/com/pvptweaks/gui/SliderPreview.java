@@ -5,6 +5,8 @@ import com.pvptweaks.ExplosionTracker;
 import com.pvptweaks.config.PvpTweaksConfig;
 import com.pvptweaks.mixin.DisplayAccessor;
 import com.pvptweaks.mixin.ItemDisplayAccessor;
+import java.util.List;
+import java.util.Locale;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -25,8 +27,6 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
-
-import java.util.List;
 
 /**
  * While a slider is held, the menu fades away and the game shows what the slider changes:
@@ -56,13 +56,12 @@ public final class SliderPreview {
 
     private SliderPreview() {}
 
-    // ── Called while a screen is drawn ────────────────────────────────────────
-
+    // Called while a screen is drawn
     /** Before a screen is drawn. Returns true if only the slider should be drawn. */
     public static boolean begin(Screen screen) {
         Minecraft mc = Minecraft.getInstance();
         CustomSliderWidget held = mc.level != null && mc.player != null && screen.isDragging()
-            && screen.getFocused() instanceof CustomSliderWidget s && s.sample != null ? s : null;
+                && screen.getFocused() instanceof CustomSliderWidget s && s.sample != null ? s : null;
         if (held != null && active == null) start(mc, screen, held);
         else if (held == null && active != null) stop();
         if (active == null && alpha >= 1f) return false;
@@ -131,8 +130,7 @@ public final class SliderPreview {
         return drawingMenu ? Math.round((color >>> 24) * alpha) << 24 | color & 0xFFFFFF : color;
     }
 
-    // ── Asked by the game while a slider is held ──────────────────────────────
-
+    // Asked by the game while a slider is held
     /** The item to show in a hand, or null to show the real one. */
     public static ItemStack handItem(boolean offHand) {
         return active instanceof Hands h ? offHand ? h.off : h.main : null;
@@ -142,8 +140,7 @@ public final class SliderPreview {
 
     public static boolean brightness() { return active instanceof Bright; }
 
-    // ── Samples ───────────────────────────────────────────────────────────────
-
+    // Samples
     public static Sample fireOverlay() { return new Burning(); }
 
     public static Sample gamma() { return new Bright(); }
@@ -199,10 +196,12 @@ public final class SliderPreview {
             case "totem" -> List.of(Items.TOTEM_OF_UNDYING);
             case "goldenApple" -> List.of(Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE);
             case "anchor" -> List.of(Items.RESPAWN_ANCHOR);
-            default -> List.of(Items.ENDER_PEARL, Items.END_CRYSTAL, Items.OBSIDIAN, Items.COBWEB, Items.EXPERIENCE_BOTTLE);
+            default ->
+                List.of(Items.ENDER_PEARL, Items.END_CRYSTAL, Items.OBSIDIAN, Items.COBWEB, Items.EXPERIENCE_BOTTLE);
         };
         for (Item item : items) {
-            if (!PvpTweaksConfig.get().customItemScales.containsKey(BuiltInRegistries.ITEM.getKey(item).toString())) return new ItemStack(item);
+            if (!PvpTweaksConfig.get().customItemScales.containsKey(BuiltInRegistries.ITEM.getKey(item).toString()))
+                return new ItemStack(item);
         }
         return new ItemStack(items.get(0));
     }
@@ -211,29 +210,39 @@ public final class SliderPreview {
     private static Vec3 inFront(Minecraft mc, double distance) {
         Vec3 eye = mc.player.getEyePosition(), look = mc.player.getViewVector(1f);
         HitResult hit = mc.level.clip(new ClipContext(eye, eye.add(look.scale(distance)),
-            ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, mc.player));
+                ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, mc.player));
         if (hit.getType() != HitResult.Type.MISS) distance = Math.max(1.5, hit.getLocation().distanceTo(eye) - 0.6);
         return eye.add(look.scale(distance));
     }
 
     private static final class Hands extends Sample {
         final ItemStack main, off;
-        Hands(ItemStack main, ItemStack off) { this.main = main; this.off = off; }
-        @Override boolean firstPerson() { return true; }
+
+        Hands(ItemStack main, ItemStack off) {
+            this.main = main;
+            this.off = off;
+        }
+
+        @Override
+        boolean firstPerson() { return true; }
     }
 
     private static final class Burning extends Sample {
-        @Override boolean firstPerson() { return true; }
+        @Override
+        boolean firstPerson() { return true; }
     }
 
     private static final class Bright extends Sample {}
 
     private static final class Totem extends Sample {
-        @Override void step(Minecraft mc, int step) {
+        @Override
+        void step(Minecraft mc, int step) {
             if (step % 40 == 0) SliderHooks.showTotem(mc, new ItemStack(Items.TOTEM_OF_UNDYING));
             else if (mc.isPaused()) SliderHooks.tickTotem(mc);
         }
-        @Override void stop(Minecraft mc) { SliderHooks.hideTotem(mc); }
+
+        @Override
+        void stop(Minecraft mc) { SliderHooks.hideTotem(mc); }
     }
 
     /** An entity that only this client knows. */
@@ -251,14 +260,16 @@ public final class SliderPreview {
             entity.zo = entity.zOld = pos.z;
         }
 
-        @Override void start(Minecraft mc) {
+        @Override
+        void start(Minecraft mc) {
             level = mc.level;
             entity = create(level, mc);
             entity.setId(ID);
             level.addEntity(entity);
         }
 
-        @Override void stop(Minecraft mc) {
+        @Override
+        void stop(Minecraft mc) {
             if (level != null) level.removeEntity(ID, Entity.RemovalReason.DISCARDED);
             level = null;
             entity = null;
@@ -266,14 +277,17 @@ public final class SliderPreview {
     }
 
     private static final class Crystal extends EntitySample<EndCrystal> {
-        @Override EndCrystal create(ClientLevel level, Minecraft mc) {
+        @Override
+        EndCrystal create(ClientLevel level, Minecraft mc) {
             Vec3 pos = inFront(mc, 4.5).subtract(0, 1, 0);
             EndCrystal crystal = new EndCrystal(level, pos.x, pos.y, pos.z);
             crystal.setShowBottom(false); // like the ones players place
             place(crystal, pos);
             return crystal;
         }
-        @Override void step(Minecraft mc, int step) { if (mc.isPaused()) entity.time++; }
+
+        @Override
+        void step(Minecraft mc, int step) { if (mc.isPaused()) entity.time++; }
     }
 
     /** An item that looks like fire, because the real fire models only change with a resource reload before 26.1. */
@@ -281,8 +295,10 @@ public final class SliderPreview {
         private String shown;
 
         @SuppressWarnings("unchecked")
-        @Override Display.ItemDisplay create(ClientLevel level, Minecraft mc) {
-            var type = (EntityType<Display.ItemDisplay>) BuiltInRegistries.ENTITY_TYPE.getValue(ResourceLocation.withDefaultNamespace("item_display"));
+        @Override
+        Display.ItemDisplay create(ClientLevel level, Minecraft mc) {
+            var type = (EntityType<Display.ItemDisplay>) BuiltInRegistries.ENTITY_TYPE
+                    .getValue(ResourceLocation.withDefaultNamespace("item_display"));
             Display.ItemDisplay fire = new Display.ItemDisplay(type, level);
             place(fire, inFront(mc, 3.5).subtract(0, 0.5, 0));
             ((DisplayAccessor) fire).pvptweaks$setBrightness(Brightness.FULL_BRIGHT);
@@ -290,7 +306,8 @@ public final class SliderPreview {
             return fire;
         }
 
-        @Override void step(Minecraft mc, int step) {
+        @Override
+        void step(Minecraft mc, int step) {
             String preset = PvpTweaksConfig.get().firePreset;
             if (!preset.equals(shown)) {
                 shown = preset;
@@ -298,11 +315,12 @@ public final class SliderPreview {
                 ItemStack stack = ItemStack.EMPTY;
                 if (height > 0f) {
                     stack = new ItemStack(Items.FLINT_AND_STEEL);
-                    stack.set(DataComponents.ITEM_MODEL, ResourceLocation.fromNamespaceAndPath("pvptweaks", "sample_fire_" + SliderHooks.fireModel()));
+                    stack.set(DataComponents.ITEM_MODEL, ResourceLocation.fromNamespaceAndPath("pvptweaks",
+                            "sample_fire_" + SliderHooks.fireModel()));
                 }
                 ((ItemDisplayAccessor) entity).pvptweaks$setItemStack(stack);
                 ((DisplayAccessor) entity).pvptweaks$setTransformation(new Transformation(
-                    new Vector3f(0f, height / 2f, 0f), null, new Vector3f(1f, height, 1f), null));
+                        new Vector3f(0f, height / 2f, 0f), null, new Vector3f(1f, height, 1f), null));
             }
             if (mc.isPaused()) entity.tick();
         }
@@ -310,18 +328,22 @@ public final class SliderPreview {
 
     private static final class Particles extends Sample {
         private final String kind;
+
         Particles(String kind) { this.kind = kind; }
 
-        @Override void step(Minecraft mc, int step) {
+        @Override
+        void step(Minecraft mc, int step) {
             if (kind.equals("totem")) {
-                if (step % 40 == 0) mc.particleEngine.createTrackingEmitter(mc.player, ParticleTypes.TOTEM_OF_UNDYING, 30);
+                if (step % 40 == 0)
+                    mc.particleEngine.createTrackingEmitter(mc.player, ParticleTypes.TOTEM_OF_UNDYING, 30);
                 return;
             }
             if (kind.equals("endRod")) {
                 Vec3 p = inFront(mc, 3.5);
                 var random = mc.level.getRandom();
-                for (int i = 0; i < 2; i++) mc.level.addParticle(ParticleTypes.END_ROD, p.x + random.nextGaussian() * 0.4,
-                    p.y + random.nextGaussian() * 0.4, p.z + random.nextGaussian() * 0.4, 0, 0.02, 0);
+                for (int i = 0; i < 2; i++)
+                    mc.level.addParticle(ParticleTypes.END_ROD, p.x + random.nextGaussian() * 0.4,
+                            p.y + random.nextGaussian() * 0.4, p.z + random.nextGaussian() * 0.4, 0, 0.02, 0);
                 return;
             }
             boolean small = kind.equals("ghast");
@@ -330,10 +352,11 @@ public final class SliderPreview {
             switch (kind) {
                 case "crystal" -> ExplosionTracker.recordCrystal(p.x, p.y, p.z);
                 case "anchor" -> ExplosionTracker.recordAnchor(p.x, p.y, p.z);
-                default -> ExplosionTracker.recordOther(p.x, p.y, p.z, ExplosionTracker.OtherType.valueOf(kind.toUpperCase(java.util.Locale.ROOT)));
+                default -> ExplosionTracker.recordOther(p.x, p.y, p.z,
+                        ExplosionTracker.OtherType.valueOf(kind.toUpperCase(Locale.ROOT)));
             }
             mc.level.addParticle(kind.equals("wind_charge") ? ParticleTypes.GUST_EMITTER_SMALL
-                : small ? ParticleTypes.EXPLOSION : ParticleTypes.EXPLOSION_EMITTER, p.x, p.y, p.z, 1, 0, 0);
+                    : small ? ParticleTypes.EXPLOSION : ParticleTypes.EXPLOSION_EMITTER, p.x, p.y, p.z, 1, 0, 0);
         }
     }
 }

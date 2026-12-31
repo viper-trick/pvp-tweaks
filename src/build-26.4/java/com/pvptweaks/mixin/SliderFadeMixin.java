@@ -13,12 +13,17 @@ public class SliderFadeMixin {
     private int pvptweaks$fadeColor(int color) { return SliderPreview.fade(color); }
 
     @ModifyVariable(method = "innerFill", at = @At("HEAD"), argsOnly = true, ordinal = 0)
-    private Integer pvptweaks$fadeSecondColor(Integer color) { return color == null ? null : SliderPreview.fade(color); }
+    private Integer pvptweaks$fadeSecondColor(Integer color) {
+        return color == null ? null : SliderPreview.fade(color);
+    }
 
-    @ModifyVariable(method = "text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)V", at = @At("HEAD"), argsOnly = true, ordinal = 2)
+    @ModifyVariable(method = "text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)V",
+            at = @At("HEAD"), argsOnly = true, ordinal = 2)
     private int pvptweaks$fadeText(int color) { return SliderPreview.fade(color); }
 
-    @ModifyVariable(method = "innerBlit(Lnet/minecraft/client/gui/GuiPipeline;Lcom/mojang/renderpearl/api/textures/GpuTextureView;Lcom/mojang/renderpearl/api/textures/GpuSampler;IIIIFFFFI)V", at = @At("HEAD"), argsOnly = true, ordinal = 4)
+    @ModifyVariable(
+            method = "innerBlit(Lnet/minecraft/client/gui/GuiPipeline;Lcom/mojang/renderpearl/api/textures/GpuTextureView;Lcom/mojang/renderpearl/api/textures/GpuSampler;IIIIFFFFI)V",
+            at = @At("HEAD"), argsOnly = true, ordinal = 4)
     private int pvptweaks$fadeTexture(int color) { return SliderPreview.fade(color); }
 
     @ModifyVariable(method = "innerTiledBlit", at = @At("HEAD"), argsOnly = true, ordinal = 6)

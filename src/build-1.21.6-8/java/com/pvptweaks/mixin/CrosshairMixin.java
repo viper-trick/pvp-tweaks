@@ -2,6 +2,7 @@ package com.pvptweaks.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.Window;
 import com.pvptweaks.config.PvpTweaksConfig;
 import com.pvptweaks.gui.CrosshairRenderer;
@@ -17,13 +18,12 @@ public class CrosshairMixin {
 
     /** Only the crosshair itself is replaced: Minecraft still draws its attack indicator below it. */
     @WrapOperation(
-        method = "renderCrosshair",
-        at = @At(value = "INVOKE", ordinal = 0,
-            target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/ResourceLocation;IIII)V"),
-        require = 0
-    )
-    private void pvptweaks$drawCrosshair(GuiGraphics context, com.mojang.blaze3d.pipeline.RenderPipeline pipeline, ResourceLocation sprite,
-                                         int x, int y, int width, int height, Operation<Void> original) {
+            method = "renderCrosshair",
+            at = @At(value = "INVOKE", ordinal = 0,
+                    target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/ResourceLocation;IIII)V"),
+            require = 0)
+    private void pvptweaks$drawCrosshair(GuiGraphics context, RenderPipeline pipeline, ResourceLocation sprite,
+            int x, int y, int width, int height, Operation<Void> original) {
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
         Minecraft mc = Minecraft.getInstance();
         if (!cfg.customCrosshairEnabled || mc.player == null || mc.player.isSpectator()) {
@@ -34,7 +34,8 @@ public class CrosshairMixin {
         float scale = (float) window.getGuiScale();
         context.pose().pushMatrix();
         context.pose().scale(1.0f / scale, 1.0f / scale);
-        CrosshairRenderer.drawNative(context, window.getWidth() / 2, window.getHeight() / 2, cfg, window.getHeight() / 1080.0f);
+        CrosshairRenderer.drawNative(context, window.getWidth() / 2, window.getHeight() / 2, cfg,
+                window.getHeight() / 1080.0f);
         context.pose().popMatrix();
     }
 }

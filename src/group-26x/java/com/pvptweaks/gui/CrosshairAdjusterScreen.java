@@ -1,222 +1,235 @@
 package com.pvptweaks.gui;
 
 import com.pvptweaks.config.PvpTweaksConfig;
-import net.minecraft.client.gui.components.AbstractWidget;
+import java.lang.reflect.Field;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.Consumer;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.network.chat.Component;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
 public class CrosshairAdjusterScreen extends Screen {
 
     private final Screen parent;
     private float fit = 1;
-    private static final String[] STYLE_NAMES = { "Cross", "Dot", "T-Shape", "X-Cross" };
+    private static final String[] STYLE_NAMES = {"Cross", "Dot", "T-Shape", "X-Cross"};
     private EditBox codeField;
     private String importStatus = "";
-    private final java.util.IdentityHashMap<AbstractWidget, String> tooltips = new java.util.IdentityHashMap<>();
+    private final IdentityHashMap<AbstractWidget, String> tooltips = new IdentityHashMap<>();
     private long flashUntil = 0;
     private ModernButtonWidget customBtn;
     private ModernButtonWidget colorBtn;
 
-    private final java.util.Map<java.lang.reflect.Field, Object> before = new java.util.HashMap<>();
+    private final Map<Field, Object> before = new HashMap<>();
 
     public CrosshairAdjusterScreen(Screen parent) {
         super(Component.literal("Crosshair Adjuster"));
         this.parent = parent;
         // remembered so Cancel and Escape can put things back
-        for (java.lang.reflect.Field f : PvpTweaksConfig.class.getFields()) {
+        for (Field f : PvpTweaksConfig.class.getFields()) {
             if (f.getName().startsWith("crosshair") || f.getName().equals("customCrosshairEnabled")) {
-                try { before.put(f, f.get(PvpTweaksConfig.get())); } catch (IllegalAccessException ignored) {}
+                try {
+                    before.put(f, f.get(PvpTweaksConfig.get()));
+                } catch (IllegalAccessException ignored) {}
             }
         }
     }
 
     @Override
     protected void init() {
-        String existingText = (codeField != null) ? codeField.getValue() : "";
-        boolean wasFocused = (codeField != null) && codeField.isFocused();
+        String text = (codeField != null) ? codeField.getValue() : "";
+        boolean focused = (codeField != null) && codeField.isFocused();
 
         this.clearWidgets();
         tooltips.clear();
+
+        addToggles();
+        addSliders();
+        addColor();
+        addCode(text, focused);
+        addBottomButtons();
+        fit = UiFit.narrow(this);
+    }
+
+    private void addToggles() {
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
-        boolean customOff = !cfg.customCrosshairEnabled;
+        int cx = width / 2;
+        customBtn = addTooltipped(cx - 190, 32, 90, 20,
+                "Custom: " + (cfg.customCrosshairEnabled ? "§aON" : "§7OFF"),
+                "Enable or disable the custom crosshair",
+                () -> {
+                    cfg.customCrosshairEnabled = !cfg.customCrosshairEnabled;
+                    init();
+                });
 
-        int cx = this.width / 2;
-        int btnH = 20;
-        int sldH = 20;
+        var styleBtn = addTooltipped(cx - 95, 32, 90, 20,
+                "Style: §e" + STYLE_NAMES[Math.max(0, Math.min(cfg.crosshairStyle, STYLE_NAMES.length - 1))],
+                "Switch crosshair shape (Cross / Dot / T / X)",
+                () -> {
+                    cfg.crosshairStyle = (cfg.crosshairStyle + 1) % STYLE_NAMES.length;
+                    init();
+                });
+        needsCustom(styleBtn);
 
-        // ── TOP TOGGLES ROW (Y = 32) ──
-        Runnable flashCustom = () -> flashUntil = System.currentTimeMillis() + 600;
-        customBtn = addTooltipped(cx - 190, 32, 90, btnH,
-            "Custom: " + (cfg.customCrosshairEnabled ? "§aON" : "§7OFF"),
-            "Enable or disable the custom crosshair",
-            () -> { cfg.customCrosshairEnabled = !cfg.customCrosshairEnabled; init(); });
+        var dotBtn = addTooltipped(cx + 5, 32, 90, 20,
+                "Dot: " + (cfg.crosshairDot ? "§aON" : "§7OFF"),
+                "Toggle center dot on or off",
+                () -> {
+                    cfg.crosshairDot = !cfg.crosshairDot;
+                    init();
+                });
+        needsCustom(dotBtn);
 
-        var styleBtn = addTooltipped(cx - 95, 32, 90, btnH,
-            "Style: §e" + STYLE_NAMES[Math.max(0, Math.min(cfg.crosshairStyle, STYLE_NAMES.length-1))],
-            "Switch crosshair shape (Cross / Dot / T / X)",
-            () -> { cfg.crosshairStyle = (cfg.crosshairStyle + 1) % STYLE_NAMES.length; init(); });
-        styleBtn.active = !customOff;
-        if (customOff) styleBtn.setOnDisabledClick(flashCustom);
+        var outlineBtn = addTooltipped(cx + 100, 32, 90, 20,
+                "Outline: " + (cfg.crosshairOutline ? "§aON" : "§7OFF"),
+                "Toggle black outline around arms",
+                () -> {
+                    cfg.crosshairOutline = !cfg.crosshairOutline;
+                    init();
+                });
+        needsCustom(outlineBtn);
+    }
 
-        var dotBtn = addTooltipped(cx + 5, 32, 90, btnH,
-            "Dot: " + (cfg.crosshairDot ? "§aON" : "§7OFF"),
-            "Toggle center dot on or off",
-            () -> { cfg.crosshairDot = !cfg.crosshairDot; init(); });
-        dotBtn.active = !customOff;
-        if (customOff) dotBtn.setOnDisabledClick(flashCustom);
-
-        var outlineBtn = addTooltipped(cx + 100, 32, 90, btnH,
-            "Outline: " + (cfg.crosshairOutline ? "§aON" : "§7OFF"),
-            "Toggle black outline around arms",
-            () -> { cfg.crosshairOutline = !cfg.crosshairOutline; init(); });
-        outlineBtn.active = !customOff;
-        if (customOff) outlineBtn.setOnDisabledClick(flashCustom);
-
-        // ── SLIDERS ──
-        var sizeSld = addSlider(cx - 190, 56, 160, "Size", cfg.crosshairSize, 0.0, 30.0, false,
-            v -> cfg.crosshairSize = v.floatValue(), "Arm length in pixels (at 1080p), or use the mouse wheel");
-        sizeSld.active = !customOff;
-        var sizeReset = addTooltipped(cx - 28, 56, 22, sldH, "↺",
-            "Reset Size to default (3.0)",
-            () -> { cfg.crosshairSize = 3.0f; init(); });
-        sizeReset.active = !customOff;
-        if (customOff) sizeReset.setOnDisabledClick(flashCustom);
-
-        var gapSld = addSlider(cx - 190, 78, 160, "Gap", cfg.crosshairGap, -10.0, 30.0, false,
-            v -> cfg.crosshairGap = v.floatValue(), "Arm offset from center (negative = overlap)");
-        gapSld.active = !customOff;
-        var gapReset = addTooltipped(cx - 28, 78, 22, sldH, "↺",
-            "Reset Gap to default (-2.0)",
-            () -> { cfg.crosshairGap = -2.0f; init(); });
-        gapReset.active = !customOff;
-        if (customOff) gapReset.setOnDisabledClick(flashCustom);
-
-        var thickSld = addSlider(cx - 190, 100, 160, "Thickness", cfg.crosshairThickness, 0.0, 15.0, false,
-            v -> cfg.crosshairThickness = v.floatValue(), "Arm width in pixels");
-        thickSld.active = !customOff;
-        var thickReset = addTooltipped(cx - 28, 100, 22, sldH, "↺",
-            "Reset Thickness to default (1.0)",
-            () -> { cfg.crosshairThickness = 1.0f; init(); });
-        thickReset.active = !customOff;
-        if (customOff) thickReset.setOnDisabledClick(flashCustom);
-
-        var splitSld = addSlider(cx - 190, 122, 160, "Split", cfg.crosshairSplitDistance, 0.0, 10.0, false,
-            v -> cfg.crosshairSplitDistance = v.floatValue(), "Extra outward offset for each arm");
-        splitSld.active = !customOff;
-        var splitReset = addTooltipped(cx - 28, 122, 22, sldH, "↺",
-            "Reset Split to default (0.0)",
-            () -> { cfg.crosshairSplitDistance = 0.0f; init(); });
-        splitReset.active = !customOff;
-        if (customOff) splitReset.setOnDisabledClick(flashCustom);
+    private void addSliders() {
+        PvpTweaksConfig cfg = PvpTweaksConfig.get();
+        addSliderRow(56, "Size", cfg.crosshairSize, 0.0, 30.0, 3.0f,
+                v -> cfg.crosshairSize = v, "Arm length in pixels (at 1080p), or use the mouse wheel");
+        addSliderRow(78, "Gap", cfg.crosshairGap, -10.0, 30.0, -2.0f,
+                v -> cfg.crosshairGap = v, "Arm offset from center (negative = overlap)");
+        addSliderRow(100, "Thickness", cfg.crosshairThickness, 0.0, 15.0, 1.0f,
+                v -> cfg.crosshairThickness = v, "Arm width in pixels");
+        addSliderRow(122, "Split", cfg.crosshairSplitDistance, 0.0, 10.0, 0.0f,
+                v -> cfg.crosshairSplitDistance = v, "Extra outward offset for each arm");
 
         if (cfg.crosshairOutline) {
-            var outlineSld = addSlider(cx - 190, 144, 160, "Outline px", cfg.crosshairOutlineThickness, 0.5, 3.5, false,
-                v -> cfg.crosshairOutlineThickness = v.floatValue(), "Outline border thickness in pixels");
-            outlineSld.active = !customOff;
-            var outlineReset = addTooltipped(cx - 28, 144, 22, sldH, "↺",
-                "Reset Outline to default (1.0)",
-                () -> { cfg.crosshairOutlineThickness = 1.0f; init(); });
-            outlineReset.active = !customOff;
-            if (customOff) outlineReset.setOnDisabledClick(flashCustom);
+            addSliderRow(144, "Outline px", cfg.crosshairOutlineThickness, 0.5, 3.5, 1.0f,
+                    v -> cfg.crosshairOutlineThickness = v, "Outline border thickness in pixels");
         }
+    }
 
-        // RIGHT Column (color, with the preview below it)
-        colorBtn = addTooltipped(cx + 5, 56, 160, btnH, "Color",
-            "Pick the color and opacity",
-            () -> minecraft.setScreen(new ColorPickerScreen(this, color(cfg), picked -> {
-                cfg.crosshairAlpha = picked >>> 24;
-                cfg.crosshairRed = picked >> 16 & 255;
-                cfg.crosshairGreen = picked >> 8 & 255;
-                cfg.crosshairBlue = picked & 255;
-                importStatus = "";
-            })));
-        colorBtn.active = !customOff;
-        var colorReset = addTooltipped(cx + 168, 56, 22, btnH, "↺",
-            "Reset Color to default (green)",
-            () -> {
-                cfg.crosshairRed = 0;
-                cfg.crosshairGreen = 255;
-                cfg.crosshairBlue = 0;
-                cfg.crosshairAlpha = 255;
-                init();
-            });
-        colorReset.active = !customOff;
-        if (customOff) {
-            colorBtn.setOnDisabledClick(flashCustom);
-            colorReset.setOnDisabledClick(flashCustom);
-        }
+    private void addColor() {
+        PvpTweaksConfig cfg = PvpTweaksConfig.get();
+        int cx = width / 2;
+        colorBtn = addTooltipped(cx + 5, 56, 160, 20, "Color",
+                "Pick the color and opacity",
+                () -> minecraft.setScreen(new ColorPickerScreen(this, color(cfg), picked -> {
+                    cfg.crosshairAlpha = picked >>> 24;
+                    cfg.crosshairRed = picked >> 16 & 255;
+                    cfg.crosshairGreen = picked >> 8 & 255;
+                    cfg.crosshairBlue = picked & 255;
+                    importStatus = "";
+                })));
+        needsCustom(colorBtn);
+        var colorReset = addTooltipped(cx + 168, 56, 22, 20, "↺",
+                "Reset Color to default (green)",
+                () -> {
+                    cfg.crosshairRed = 0;
+                    cfg.crosshairGreen = 255;
+                    cfg.crosshairBlue = 0;
+                    cfg.crosshairAlpha = 255;
+                    init();
+                });
+        needsCustom(colorReset);
+    }
 
-        // ── IMPORT/EXPORT ──
-        int bottomY = 190;
-        codeField = new EditBox(font, cx - 190, bottomY + 2, 220, 18, Component.literal(""));
+    /** The field for a crosshair code, with Import and Export. */
+    private void addCode(String text, boolean focused) {
+        PvpTweaksConfig cfg = PvpTweaksConfig.get();
+        int cx = width / 2;
+        codeField = new EditBox(font, cx - 190, 192, 220, 18, Component.literal(""));
         codeField.setMaxLength(200);
         codeField.setHint(Component.literal("CS2 code (CSGO-... / CS...) or PVP1;..."));
-        codeField.setValue(existingText);
-        if (wasFocused) {
-            codeField.setFocused(true);
-        }
+        codeField.setValue(text);
+        codeField.setFocused(focused);
         addRenderableWidget(codeField);
 
-        int btnY = bottomY + 1;
-        addTooltipped(cx + 35, btnY, 75, btnH,
-            "⬇ Import",
-            "Import a CS2 share code or a PVP1 string",
-            () -> {
-                String raw = codeField.getValue().trim();
-                if (raw.isEmpty()) { importStatus = "§cNothing to import"; return; }
-                boolean ok = importPvpFormat(raw, cfg);
-                importStatus = ok ? "§aImported!" : "§cInvalid format";
-                init();
-            });
+        addTooltipped(cx + 35, 191, 75, 20,
+                "⬇ Import",
+                "Import a CS2 share code or a PVP1 string",
+                () -> {
+                    String raw = codeField.getValue().trim();
+                    if (raw.isEmpty()) {
+                        importStatus = "§cNothing to import";
+                        return;
+                    }
+                    boolean ok = importCode(raw, cfg);
+                    importStatus = ok ? "§aImported!" : "§cInvalid format";
+                    init();
+                });
 
-        addTooltipped(cx + 115, btnY, 75, btnH,
-            "📋 Export",
-            "Copy current settings as a PVP format string",
-            () -> {
-                String code = exportPvpFormat(cfg);
-                minecraft.keyboardHandler.setClipboard(code);
-                importStatus = "§aCopied to clipboard!";
-            });
+        addTooltipped(cx + 115, 191, 75, 20,
+                "📋 Export",
+                "Copy current settings as a PVP format string",
+                () -> {
+                    String code = exportPvpFormat(cfg);
+                    minecraft.keyboardHandler.setClipboard(code);
+                    importStatus = "§aCopied to clipboard!";
+                });
+    }
 
-        addTooltipped(cx - 160, this.height - 24, 100, btnH,
-            "↺ Reset All",
-            "Restore all crosshair settings to defaults",
-            () -> {
-                cfg.crosshairSize = 3.0f;
-                cfg.crosshairGap = -2.0f;
-                cfg.crosshairThickness = 1.0f;
-                cfg.crosshairOutlineThickness = 1.0f;
-                cfg.crosshairRed = 0;
-                cfg.crosshairGreen = 255;
-                cfg.crosshairBlue = 0;
-                cfg.crosshairAlpha = 255;
-                cfg.crosshairDot = false;
-                cfg.crosshairOutline = false;
-                cfg.crosshairStyle = 0;
-                cfg.crosshairSplitDistance = 0.0f;
-                cfg.crosshairFollowRecoil = false;
-                cfg.crosshairFixedGap = false;
-                cfg.crosshairGapUseWeapon = false;
-                cfg.crosshairSplitSizeRatio = 0.0f;
-                importStatus = "§eReset crosshair settings";
-                init();
-            });
+    private void addBottomButtons() {
+        PvpTweaksConfig cfg = PvpTweaksConfig.get();
+        int cx = width / 2;
+        addTooltipped(cx - 160, height - 24, 100, 20,
+                "↺ Reset All",
+                "Restore all crosshair settings to defaults",
+                () -> {
+                    cfg.crosshairSize = 3.0f;
+                    cfg.crosshairGap = -2.0f;
+                    cfg.crosshairThickness = 1.0f;
+                    cfg.crosshairOutlineThickness = 1.0f;
+                    cfg.crosshairRed = 0;
+                    cfg.crosshairGreen = 255;
+                    cfg.crosshairBlue = 0;
+                    cfg.crosshairAlpha = 255;
+                    cfg.crosshairDot = false;
+                    cfg.crosshairOutline = false;
+                    cfg.crosshairStyle = 0;
+                    cfg.crosshairSplitDistance = 0.0f;
+                    cfg.crosshairFollowRecoil = false;
+                    cfg.crosshairFixedGap = false;
+                    cfg.crosshairGapUseWeapon = false;
+                    cfg.crosshairSplitSizeRatio = 0.0f;
+                    importStatus = "§eReset crosshair settings";
+                    init();
+                });
+        addTooltipped(cx - 50, height - 24, 100, 20,
+                "Save & Close",
+                "Save crosshair config to disk and close",
+                () -> {
+                    PvpTweaksConfig.save();
+                    minecraft.setScreen(parent);
+                });
+        addTooltipped(cx + 60, height - 24, 100, 20,
+                "Cancel",
+                "Close without saving changes",
+                this::onClose);
+    }
 
-        // ── SAVE & CANCEL ──
-        int bY = this.height - 24;
-        addTooltipped(cx - 50, bY, 100, btnH,
-            "Save & Close",
-            "Save crosshair config to disk and close",
-            () -> { PvpTweaksConfig.save(); minecraft.setScreen(parent); });
-        addTooltipped(cx + 60, bY, 100, btnH,
-            "Cancel",
-            "Close without saving changes",
-            () -> onClose());
-        fit = UiFit.narrow(this);
+    /** A slider with its reset button. */
+    private void addSliderRow(int y, String label, float value, double min, double max, float normal,
+            Consumer<Float> setter, String tip) {
+        int cx = width / 2;
+        addSlider(cx - 190, y, 160, label, value, min, max, false, v -> setter.accept(v.floatValue()),
+                tip).active = PvpTweaksConfig.get().customCrosshairEnabled;
+        needsCustom(addTooltipped(cx - 28, y, 22, 20, "↺",
+                "Reset " + label.replace(" px", "") + " to default (" + normal + ")", () -> {
+                    setter.accept(normal);
+                    init();
+                }));
+    }
+
+    /** Gray while the custom crosshair is off. A click on it then points at the button that turns it on. */
+    private void needsCustom(ModernButtonWidget button) {
+        button.active = PvpTweaksConfig.get().customCrosshairEnabled;
+        if (!button.active) button.setOnDisabledClick(() -> flashUntil = System.currentTimeMillis() + 600);
     }
 
     private ModernButtonWidget addTooltipped(int x, int y, int w, int h, String label, String tip, Runnable action) {
@@ -226,35 +239,41 @@ public class CrosshairAdjusterScreen extends Screen {
     }
 
     private CustomSliderWidget addSlider(int x, int y, int w, String label, double val, double min, double max,
-                           boolean isInt, java.util.function.Consumer<Double> setter, String tip) {
+            boolean isInt, Consumer<Double> setter, String tip) {
         var slider = addRenderableWidget(new CustomSliderWidget(x, y, w, 20, label, val, min, max, isInt, setter));
         tooltips.put(slider, tip);
         return slider;
     }
 
+    private static boolean importCode(String text, PvpTweaksConfig cfg) {
+        return CrosshairCodes.looksLikeShareCode(text) ? importShareCode(text, cfg) : importPvpFormat(text, cfg);
+    }
+
+    /** A crosshair code of CS2 or CS:GO. */
+    private static boolean importShareCode(String text, PvpTweaksConfig cfg) {
+        CrosshairCodes.Result r = CrosshairCodes.decode(text);
+        if (r == null) return false;
+        cfg.crosshairSize = Math.min(r.size, 30f);
+        cfg.crosshairGap = Math.max(-10f, Math.min(r.gap, 30f));
+        cfg.crosshairThickness = Math.min(r.thickness, 15f);
+        cfg.crosshairOutline = r.outline;
+        cfg.crosshairOutlineThickness = Math.max(0.5f, Math.min(r.outlineThickness, 3.5f));
+        cfg.crosshairRed = r.red;
+        cfg.crosshairGreen = r.green;
+        cfg.crosshairBlue = r.blue;
+        cfg.crosshairAlpha = r.alpha;
+        cfg.crosshairDot = r.dot;
+        cfg.crosshairStyle = r.tShape ? 2 : 0;
+        cfg.crosshairSplitDistance = 0f;
+        cfg.crosshairSplitSizeRatio = 0f;
+        cfg.crosshairFollowRecoil = r.followRecoil;
+        cfg.crosshairFixedGap = false;
+        cfg.crosshairGapUseWeapon = false;
+        cfg.customCrosshairEnabled = true;
+        return true;
+    }
+
     private static boolean importPvpFormat(String text, PvpTweaksConfig cfg) {
-        if (CrosshairCodes.looksLikeShareCode(text)) {
-            CrosshairCodes.Result r = CrosshairCodes.decode(text);
-            if (r == null) return false;
-            cfg.crosshairSize = Math.min(r.size, 30f);
-            cfg.crosshairGap = Math.max(-10f, Math.min(r.gap, 30f));
-            cfg.crosshairThickness = Math.min(r.thickness, 15f);
-            cfg.crosshairOutline = r.outline;
-            cfg.crosshairOutlineThickness = Math.max(0.5f, Math.min(r.outlineThickness, 3.5f));
-            cfg.crosshairRed = r.red;
-            cfg.crosshairGreen = r.green;
-            cfg.crosshairBlue = r.blue;
-            cfg.crosshairAlpha = r.alpha;
-            cfg.crosshairDot = r.dot;
-            cfg.crosshairStyle = r.tShape ? 2 : 0;
-            cfg.crosshairSplitDistance = 0f;
-            cfg.crosshairSplitSizeRatio = 0f;
-            cfg.crosshairFollowRecoil = r.followRecoil;
-            cfg.crosshairFixedGap = false;
-            cfg.crosshairGapUseWeapon = false;
-            cfg.customCrosshairEnabled = true;
-            return true;
-        }
         String[] parts = text.trim().split(";");
         if (parts.length < 12 || !parts[0].equals("PVP1")) return false;
         try {
@@ -293,11 +312,12 @@ public class CrosshairAdjusterScreen extends Screen {
     }
 
     private static String exportPvpFormat(PvpTweaksConfig cfg) {
-        return String.format(java.util.Locale.ROOT, "PVP1;%s;%s;%s;%s;%d;%d;%d;%d;%d;%d;%s;%d",
-            fmt(cfg.crosshairSize), fmt(cfg.crosshairGap), fmt(cfg.crosshairThickness),
-            fmt(cfg.crosshairOutlineThickness),
-            cfg.crosshairRed, cfg.crosshairGreen, cfg.crosshairBlue, cfg.crosshairAlpha,
-            cfg.crosshairStyle, cfg.crosshairDot ? 1 : 0, fmt(cfg.crosshairSplitDistance), cfg.crosshairOutline ? 1 : 0);
+        return String.format(Locale.ROOT, "PVP1;%s;%s;%s;%s;%d;%d;%d;%d;%d;%d;%s;%d",
+                fmt(cfg.crosshairSize), fmt(cfg.crosshairGap), fmt(cfg.crosshairThickness),
+                fmt(cfg.crosshairOutlineThickness),
+                cfg.crosshairRed, cfg.crosshairGreen, cfg.crosshairBlue, cfg.crosshairAlpha,
+                cfg.crosshairStyle, cfg.crosshairDot ? 1 : 0, fmt(cfg.crosshairSplitDistance),
+                cfg.crosshairOutline ? 1 : 0);
     }
 
     private static int color(PvpTweaksConfig cfg) {
@@ -338,14 +358,14 @@ public class CrosshairAdjusterScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor ctx, int mouseX, int mouseY, float delta) {
         RenderUtils.drawGradientRect(ctx, 0, 0, this.width, this.height,
-            UiPalette.GRADIENT_START, UiPalette.GRADIENT_END);
+                UiPalette.GRADIENT_START, UiPalette.GRADIENT_END);
 
         ctx.centeredText(font,
-            Component.literal("§lCrosshair Adjuster"), this.width / 2, 10, UiStyle.highlight());
+                Component.literal("§lCrosshair Adjuster"), this.width / 2, 10, UiStyle.highlight());
 
         if (!importStatus.isEmpty()) {
             ctx.centeredText(font,
-                Component.literal(importStatus), this.width / 2, 22, 0xFFFFFFFF);
+                    Component.literal(importStatus), this.width / 2, 22, 0xFFFFFFFF);
         }
 
         int prevW = (int) (185 * fit), prevH = 106;
@@ -370,16 +390,15 @@ public class CrosshairAdjusterScreen extends Screen {
 
         if (flashUntil > System.currentTimeMillis()) {
             float flashAlpha = Math.min(1f, (flashUntil - System.currentTimeMillis()) / 600f);
-            int flashColor = ((int)(flashAlpha * 160) << 24) | 0xFFFF00;
+            int flashColor = ((int) (flashAlpha * 160) << 24) | 0xFFFF00;
             RenderUtils.drawRoundedOutline(ctx, customBtn.getX() - 2, customBtn.getY() - 2,
-                customBtn.getWidth() + 4, customBtn.getHeight() + 4, 10, 3, flashColor);
+                    customBtn.getWidth() + 4, customBtn.getHeight() + 4, 10, 3, flashColor);
         }
 
         int sx = colorBtn.getX() + colorBtn.getWidth() - 17, sy = colorBtn.getY() + 4;
         ctx.fill(sx, sy, sx + 12, sy + 12, 0xFF000000);
         ctx.fill(sx + 1, sy + 1, sx + 11, sy + 11, color(cfg));
 
-        // ── TOOLTIP ON HOVER ──
         AbstractWidget hovered = null;
         for (AbstractWidget cw : tooltips.keySet()) {
             if (cw.isHovered()) {
@@ -402,7 +421,11 @@ public class CrosshairAdjusterScreen extends Screen {
 
     @Override
     public void onClose() {
-        before.forEach((f, v) -> { try { f.set(PvpTweaksConfig.get(), v); } catch (IllegalAccessException ignored) {} });
+        before.forEach((f, v) -> {
+            try {
+                f.set(PvpTweaksConfig.get(), v);
+            } catch (IllegalAccessException ignored) {}
+        });
         minecraft.setScreen(parent);
     }
 }

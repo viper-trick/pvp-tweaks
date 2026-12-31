@@ -13,9 +13,13 @@ public class SliderFadeMixin {
     private int pvptweaks$fadeColor(int color) { return SliderPreview.fade(color); }
 
     @ModifyVariable(method = "submitColoredRectangle", at = @At("HEAD"), argsOnly = true, ordinal = 0)
-    private Integer pvptweaks$fadeSecondColor(Integer color) { return color == null ? null : SliderPreview.fade(color); }
+    private Integer pvptweaks$fadeSecondColor(Integer color) {
+        return color == null ? null : SliderPreview.fade(color);
+    }
 
-    @ModifyVariable(method = "drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)V", at = @At("HEAD"), argsOnly = true, ordinal = 2)
+    @ModifyVariable(
+            method = "drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)V",
+            at = @At("HEAD"), argsOnly = true, ordinal = 2)
     private int pvptweaks$fadeText(int color) { return SliderPreview.fade(color); }
 
     @ModifyVariable(method = "submitBlit", at = @At("HEAD"), argsOnly = true, ordinal = 4)

@@ -1,7 +1,14 @@
 package com.pvptweaks.mixin;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import com.pvptweaks.config.PvpTweaksConfig;
 import com.pvptweaks.util.ShieldSampleStack;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.spongepowered.asm.mixin.Mixin;
@@ -9,8 +16,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+
 @Mixin(ItemInHandRenderer.class)
 public class ShieldRendererMixin {
     @Shadow private ItemStack offHandItem;
@@ -20,10 +26,9 @@ public class ShieldRendererMixin {
             final float tickDelta,
             final PoseStack matrices,
             final SubmitNodeCollector collector,
-            final net.minecraft.client.player.LocalPlayer player,
+            final LocalPlayer player,
             final int light,
-            final CallbackInfo ci
-    ) {
+            final CallbackInfo ci) {
         PvpTweaksConfig cfg = PvpTweaksConfig.get();
         if (cfg.shieldSampleShield && PvpTweaksConfig.adjusterOpen) {
             if (offHandItem == null || offHandItem.isEmpty()) {
@@ -34,14 +39,13 @@ public class ShieldRendererMixin {
 
     @Inject(method = "renderItem", at = @At("HEAD"))
     private void pvptweaks$shieldOffset(
-            final net.minecraft.world.entity.LivingEntity entity,
+            final LivingEntity entity,
             final ItemStack itemStack,
-            final net.minecraft.world.item.ItemDisplayContext displayContext,
+            final ItemDisplayContext displayContext,
             final PoseStack matrices,
             final SubmitNodeCollector collector,
             final int light,
-            final CallbackInfo ci
-    ) {
+            final CallbackInfo ci) {
         if (matrices == null || itemStack == null || itemStack.isEmpty()) return;
         if (itemStack.getItem() != Items.SHIELD) return;
 
@@ -54,13 +58,13 @@ public class ShieldRendererMixin {
             matrices.translate(ox, oy, oz);
         }
         if (cfg.shieldRotX != 0) {
-            matrices.mulPose(com.mojang.math.Axis.XP.rotationDegrees(cfg.shieldRotX));
+            matrices.mulPose(Axis.XP.rotationDegrees(cfg.shieldRotX));
         }
         if (cfg.shieldRotY != 0) {
-            matrices.mulPose(com.mojang.math.Axis.YP.rotationDegrees(cfg.shieldRotY));
+            matrices.mulPose(Axis.YP.rotationDegrees(cfg.shieldRotY));
         }
         if (cfg.shieldRotZ != 0) {
-            matrices.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(cfg.shieldRotZ));
+            matrices.mulPose(Axis.ZP.rotationDegrees(cfg.shieldRotZ));
         }
     }
 }
